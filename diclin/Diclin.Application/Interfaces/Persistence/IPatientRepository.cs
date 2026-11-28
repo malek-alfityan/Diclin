@@ -16,6 +16,9 @@ public interface IPatientRepository : IGenericRepository<Patient>
     /// </summary>
     Task<Patient?> GetFileAsync(int patientId, CancellationToken cancellationToken = default);
 
+    /// <summary>Patient with User and active (not archived) dependents with their User (read-only). Null when not found.</summary>
+    Task<Patient?> GetWithDependentsAsync(int patientId, CancellationToken cancellationToken = default);
+
     /// <summary>Patient with User and Guardian (tracked, for editing). Null when not found.</summary>
     Task<Patient?> GetForUpdateAsync(int patientId, CancellationToken cancellationToken = default);
 

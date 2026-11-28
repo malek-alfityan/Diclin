@@ -30,6 +30,13 @@ public class PatientRepository(ClinicDbContext dbContext) : GenericRepository<Pa
             .Include(p => p.Invoices)
             .FirstOrDefaultAsync(p => p.Id == patientId, cancellationToken);
 
+    public Task<Patient?> GetWithDependentsAsync(int patientId, CancellationToken cancellationToken = default)
+        => EntitySet
+            .AsNoTracking()
+            .Include(p => p.User)
+            .Include(p => p.Dependents.Where(d => !d.IsArchived)).ThenInclude(d => d.User)
+            .FirstOrDefaultAsync(p => p.Id == patientId, cancellationToken);
+
     public Task<Patient?> GetForUpdateAsync(int patientId, CancellationToken cancellationToken = default)
         => EntitySet
             .Include(p => p.User)

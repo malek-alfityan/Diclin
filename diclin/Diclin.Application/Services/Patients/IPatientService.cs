@@ -25,6 +25,12 @@ public interface IPatientService
     /// <summary>Full patient file. Staff: any patient. Patient: own file or a dependent's file only.</summary>
     Task<PatientDetailsDto> GetFileAsync(int patientId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// The signed-in patient and their active dependents, for the "book for" dropdown
+    /// (my name first, then my children by first name).
+    /// </summary>
+    Task<IReadOnlyList<FamilyMemberDto>> GetMyFamilyAsync(CancellationToken cancellationToken = default);
+
     /// <summary>The signed-in patient's own file.</summary>
     Task<PatientDetailsDto> GetMyFileAsync(CancellationToken cancellationToken = default);
 

@@ -10,6 +10,7 @@ namespace Diclin.Application.Mapping;
 ///
 ///   Patient          → PatientDto         (patient lists, search results)
 ///   Patient          → PatientDetailsDto  (patient file: visits, plans, invoices, dependents)
+///   Patient          → FamilyMemberDto    ("book for" dropdown: me + my dependents)
 ///   CreatePatientDto → User + Patient     (Secretary registers a patient: account part + medical part)
 ///   UpdatePatientDto → User + Patient     (Secretary edits a patient)
 ///
@@ -40,6 +41,12 @@ public class PatientMappingProfile : Profile
             .ForMember(dto => dto.Treatments, options => options.MapFrom(patient => patient.Treatments.OrderByDescending(t => t.VisitDate)))
             .ForMember(dto => dto.TreatmentPlans, options => options.MapFrom(patient => patient.TreatmentPlans.OrderByDescending(p => p.CreatedAt)))
             .ForMember(dto => dto.Invoices, options => options.MapFrom(patient => patient.Invoices.OrderByDescending(i => i.IssueDate)));
+
+        // "Book for" dropdown row; IsSelf is set by the service
+        CreateMap<Patient, FamilyMemberDto>()
+            .ForMember(dto => dto.PatientId, options => options.MapFrom(patient => patient.Id))
+            .ForMember(dto => dto.FullName, options => options.MapFrom(patient => patient.User.FullName))
+            .ForMember(dto => dto.IsSelf, options => options.Ignore());
 
         MapPatientForm<CreatePatientDto>();
         MapPatientForm<UpdatePatientDto>();

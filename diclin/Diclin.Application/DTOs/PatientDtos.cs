@@ -163,3 +163,19 @@ public class ArchivePatientDto
     [MaxLength(300)]
     public string? Reason { get; set; }
 }
+
+/// <summary>
+/// One person a patient can book for: the patient themself or one of their dependents (children).
+/// Used by: Patient (booking form dropdown).
+/// Used for: GET patients/me/family → the "book for" dropdown: my name first, then my dependents.
+/// The chosen PatientId is sent as RequestAppointmentDto.PatientId (the server still checks it).
+/// </summary>
+public class FamilyMemberDto
+{
+    public int PatientId { get; set; }
+    public string FullName { get; set; } = string.Empty;
+    public int Age { get; set; }
+
+    /// <summary>True for the signed-in patient (first row), false for a dependent.</summary>
+    public bool IsSelf { get; set; }
+}

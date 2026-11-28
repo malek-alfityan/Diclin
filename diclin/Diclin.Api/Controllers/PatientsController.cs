@@ -18,6 +18,7 @@ namespace Diclin.Api.Controllers;
 ///   POST /{patientId}/restore      (Secretary/Admin)  bring back from the archive
 ///   GET  /{patientId}              (Staff or Patient) full patient file; a patient may open only own file or a dependent's
 ///   GET  /me                       (Patient)          the signed-in patient's own file
+///   GET  /me/family                (Patient)          me + my active dependents → the "book for" dropdown when requesting appointments
 ///   POST /                         (Secretary/Admin)  register a patient → 201 with the new file
 ///   PUT  /{patientId}              (Secretary/Admin)  edit personal and medical data
 ///   POST /{patientId}/login        (Secretary/Admin)  give the patient a login (phone + password)
@@ -40,6 +41,7 @@ namespace Diclin.Api.Controllers;
 // linkGuardianDto            = patient id + guardian id
 // updateNotificationPhoneDto = custom notification phone, or reset to default
 // archivePatientDto          = optional reason for moving the patient to the archive
+// familyMembers              = final "book for" list returned to the patient (me first, then my dependents)
 [ApiController]
 [Route("api/v1/patients")]
 [Produces("application/json")]
@@ -86,6 +88,16 @@ public class PatientsController(IPatientService patientService) : ControllerBase
     {
         var patientFile = await patientService.RestoreAsync(patientId, cancellationToken);
         return Ok(patientFile);
+    }
+
+    /// <summary>Me + my active dependents, for the "book for" dropdown.</summary>
+    [HttpGet("me/family")]
+    [Authorize(Policy = AuthorizationPolicies.PatientOnly)]
+    [ProducesResponseType<IReadOnlyList<FamilyMemberDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<FamilyMemberDto>>> GetMyFamily(CancellationToken cancellationToken)
+    {
+        var familyMembers = await patientService.GetMyFamilyAsync(cancellationToken);
+        return Ok(familyMembers);
     }
 
     /// <summary>The signed-in patient's own file.</summary>

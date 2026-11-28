@@ -202,6 +202,7 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 | `GET /` | Staff | قائمة المرضى **النشطين** مقسّمة: `pageNumber`، `pageSize` (حد أقصى 50)، `searchTerm` (كل كلمة تطابق جزءاً من الاسم أو الهاتف)، `name`، `phoneNumber`، `sortBy` (`firstName` افتراضي، `lastName`، `dateOfBirth`، `createdAt`)، `sortDescending` |
 | `GET /{patientId}` | Staff أو المريض | ملف المريض الكامل؛ المريض يفتح ملفه أو ملف من هو وليّ أمره فقط (وإلا 403) |
 | `GET /me` | Patient | ملف المريض المسجّل |
+| `GET /me/family` | Patient | **قائمة "احجز لـ"**: اسمي أولاً ثم أبنائي النشطون (للـ Dropdown في نموذج طلب الموعد) |
 | `GET /archive` | Staff (طبيب، سكرتيرة، Admin) | قائمة **الأرشيف** بنفس خيارات البحث (+ `sortBy=archivedAt`) |
 | `POST /{patientId}/archive` | Secretary/Admin | نقل إلى الأرشيف مع سبب اختياري |
 | `POST /{patientId}/restore` | Secretary/Admin | إرجاع من الأرشيف |
@@ -231,7 +232,7 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 | `GET /` | Staff | قائمة مقسّمة: `period=Daily\|Weekly\|Monthly` أو `fromDate`/`toDate` (حد 366 يوماً)، `dentistId`، `patientId`، `status`، `patientName`، `sortBy` (`date` افتراضي، `patientName`، `dentistName`، `status`، `createdAt`) |
 | `GET /mine` | Patient | مواعيده ومواعيد أبنائه (نفس الفلاتر) |
 | `GET /{appointmentId}` | مسجّل | موعد واحد إن كان مسموحاً له رؤيته |
-| `POST /requests` | Patient | طلب موعد ← **Pending**؛ `patientId` فارغ = لنفسه، أو رقم ابن قاصر هو وليّ أمره |
+| `POST /requests` | Patient | طلب موعد ← **Pending**؛ `patientId` = الاختيار من `GET /patients/me/family` (فارغ = لنفسه). الخادم يتحقق دائماً من الأبوّة (403) حتى لو عُدّل الطلب يدوياً |
 | `POST /` | Staff | حجز مباشر ← Approved (أو Pending) |
 | `PUT /{appointmentId}` | Staff | نقل/تعديل موعد Pending أو Approved |
 | `POST /{appointmentId}/status` | مسجّل | موافقة / رفض / إلغاء / إنهاء (المريض: إلغاء فقط، **بسبب إلزامي**، والموعد المؤكد قبل **24 ساعة** على الأقل) |

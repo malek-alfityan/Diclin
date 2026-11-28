@@ -120,6 +120,26 @@ public class PatientService(
         return mapper.Map<PatientDetailsDto>(patientFile);
     }
 
+    public async Task<IReadOnlyList<FamilyMemberDto>> GetMyFamilyAsync(CancellationToken cancellationToken = default)
+    {
+        var myPatientId = currentUser.PatientId
+            ?? throw new ForbiddenException("Only patients have a family list.");
+
+        var patientWithDependents = await patientRepository.GetWithDependentsAsync(myPatientId, cancellationToken)
+            ?? throw new NotFoundException(nameof(Patient), myPatientId);
+
+        // familyMembers = final dropdown list: me first, then my active dependents A→Z
+        var myself = mapper.Map<FamilyMemberDto>(patientWithDependents);
+        myself.IsSelf = true;
+
+        var familyMembers = new List<FamilyMemberDto> { myself };
+        familyMembers.AddRange(patientWithDependents.Dependents
+            .OrderBy(d => d.User.FirstName)
+            .Select(mapper.Map<FamilyMemberDto>));
+
+        return familyMembers;
+    }
+
     public Task<PatientDetailsDto> GetMyFileAsync(CancellationToken cancellationToken = default)
     {
         var myPatientId = currentUser.PatientId
