@@ -23,10 +23,20 @@ namespace Diclin.Web.Controllers
             return View();
         }
 
+        /// <summary>
+        /// Friendly error page for unexpected errors and empty error statuses (404, 403...).
+        /// Shows a reference number that matches {TraceId} in the log file; never shows error details.
+        /// </summary>
+        // ───── Value reference ─────
+        // statusCode = HTTP status passed by UseStatusCodePagesWithReExecute (null → unexpected error = 500)
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
+        public IActionResult Error(int? statusCode)
         {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            return View(new ErrorViewModel
+            {
+                RequestId = Activity.Current?.TraceId.ToString() ?? HttpContext.TraceIdentifier,
+                StatusCode = statusCode ?? StatusCodes.Status500InternalServerError
+            });
         }
     }
 }

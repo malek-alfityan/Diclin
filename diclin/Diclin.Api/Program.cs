@@ -1,34 +1,67 @@
+using Diclin.Api.ErrorHandling;
 using Diclin.Application;
 using Diclin.Infrastructure;
+using Serilog;
 
-var builder = WebApplication.CreateBuilder(args);
+// Temporary logger so that errors during startup (bad config, database down) are also written to the console.
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateBootstrapLogger();
 
-// REST controllers (added per module in phase 6)
-builder.Services.AddControllers();
-
-// Application layer: services and mapping (filled in phases 5-6)
-builder.Services.AddApplication();
-
-// Infrastructure layer: database, repositories (connection string: appsettings.json → ConnectionStrings:ClinicDb)
-builder.Services.AddInfrastructure(builder.Configuration);
-
-// Phase 7 replaces this with Swagger + API versioning
-builder.Services.AddOpenApi();
-
-var app = builder.Build();
-
-// Development only: bring the database up to date and create the first admin.
-await app.InitializeDatabaseAsync();
-
-if (app.Environment.IsDevelopment())
+try
 {
-    app.MapOpenApi();
+    var builder = WebApplication.CreateBuilder(args);
+
+    // Logging: Serilog reads its settings from appsettings.json → "Serilog" (console + daily file in Logs/)
+    builder.Host.UseSerilog((context, services, loggerConfiguration) => loggerConfiguration
+        .ReadFrom.Configuration(context.Configuration)
+        .ReadFrom.Services(services));
+
+    // Central error handling: one error shape (ProblemDetails) for every failure
+    builder.Services.AddDiclinErrorHandling();
+
+    // REST controllers (added per module in phase 6)
+    builder.Services.AddControllers();
+
+    // Application layer: services and mapping (filled in phases 5-6)
+    builder.Services.AddApplication();
+
+    // Infrastructure layer: database, repositories (connection string: appsettings.json → ConnectionStrings:ClinicDb)
+    builder.Services.AddInfrastructure(builder.Configuration);
+
+    // Phase 7 replaces this with Swagger + API versioning
+    builder.Services.AddOpenApi();
+
+    var app = builder.Build();
+
+    // Must be first: catches exceptions from every middleware and controller below
+    app.UseDiclinErrorHandling();
+
+    // One log line per request: method, path, status code, duration
+    app.UseSerilogRequestLogging();
+
+    // Development only: bring the database up to date and create the first admin.
+    await app.InitializeDatabaseAsync();
+
+    if (app.Environment.IsDevelopment())
+    {
+        app.MapOpenApi();
+    }
+
+    app.UseHttpsRedirection();
+
+    app.UseAuthorization();
+
+    app.MapControllers();
+
+    app.Run();
 }
-
-app.UseHttpsRedirection();
-
-app.UseAuthorization();
-
-app.MapControllers();
-
-app.Run();
+catch (Exception exception) when (exception is not HostAbortedException)
+{
+    // HostAbortedException is thrown on purpose by "dotnet ef" tools; anything else here means the app could not start
+    Log.Fatal(exception, "Diclin.Api failed to start");
+}
+finally
+{
+    Log.CloseAndFlush();
+}
