@@ -1,4 +1,6 @@
+using System.Text.Json.Serialization;
 using Diclin.Api.ErrorHandling;
+using Diclin.Api.Security;
 using Diclin.Application;
 using Diclin.Infrastructure;
 using Serilog;
@@ -21,13 +23,22 @@ try
     builder.Services.AddDiclinErrorHandling();
 
     // REST controllers (added per module in phase 6)
-    builder.Services.AddControllers();
+    // Enums are sent and received as text ("Admin", "Pending"), the same way they are stored in the database
+    builder.Services.AddControllers()
+        .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
     // Application layer: services and mapping (filled in phases 5-6)
     builder.Services.AddApplication();
 
     // Infrastructure layer: database, repositories (connection string: appsettings.json → ConnectionStrings:ClinicDb)
     builder.Services.AddInfrastructure(builder.Configuration);
+
+    // Security: JWT sign-in (15 min access token + 1 hour rotating refresh token), role policies, login rate limit.
+    // Every endpoint requires a signed-in user unless marked [AllowAnonymous].
+    builder.Services.AddJwtTokens(builder.Configuration);
+    builder.Services.AddJwtAuthService();
+    builder.Services.AddDiclinJwtAuthentication(builder.Configuration);
+    builder.Services.AddDiclinAuthorization();
 
     // Phase 7 replaces this with Swagger + API versioning
     builder.Services.AddOpenApi();
@@ -45,12 +56,16 @@ try
 
     if (app.Environment.IsDevelopment())
     {
-        app.MapOpenApi();
+        // API description must be readable without signing in (development only)
+        app.MapOpenApi().AllowAnonymous();
     }
 
     app.UseHttpsRedirection();
 
+    // Who is calling (JWT) → may they call this endpoint (policies) → are they calling too often (login limit)
+    app.UseAuthentication();
     app.UseAuthorization();
+    app.UseRateLimiter();
 
     app.MapControllers();
 

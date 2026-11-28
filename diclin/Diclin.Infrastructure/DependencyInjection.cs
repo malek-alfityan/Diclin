@@ -1,6 +1,9 @@
+using Diclin.Application.Common.Security;
 using Diclin.Application.Interfaces.Persistence;
+using Diclin.Application.Interfaces.Security;
 using Diclin.Infrastructure.Data;
 using Diclin.Infrastructure.Repositories;
+using Diclin.Infrastructure.Security;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -12,7 +15,7 @@ namespace Diclin.Infrastructure;
 /// <summary>
 /// Single entry point for registering the Infrastructure layer.
 /// Used by: Diclin.Api and Diclin.Web (Program.cs).
-/// Used for: Registering the DbContext, repositories and unit of work (later: JWT, password hashing) and preparing the database at startup.
+/// Used for: Registering the DbContext, repositories, unit of work, password hashing and JWT tokens, and preparing the database at startup.
 /// </summary>
 public static class DependencyInjection
 {
@@ -28,6 +31,35 @@ public static class DependencyInjection
         // Data access: one repository type for every entity + one unit of work per request
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        // Module repositories (extra queries on top of the generic repository)
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+
+        // Password hashing (used by API login and, later, MVC cookie login)
+        services.AddSingleton<IPasswordHasher, PasswordHasherService>();
+
+        return services;
+    }
+
+    /// <summary>
+    /// JWT token creation. Called only by Diclin.Api (the MVC portals will use cookie sign-in).
+    /// Reads appsettings → "Jwt" and stops the app at startup if the signing key is missing or too short.
+    /// </summary>
+    public static IServiceCollection AddJwtTokens(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<JwtSettings>()
+            .Bind(configuration.GetSection(JwtSettings.SectionName))
+            .Validate(settings => settings.SecretKey.Length >= JwtSettings.MinimumSecretKeyLength,
+                $"Jwt:SecretKey must be at least {JwtSettings.MinimumSecretKeyLength} characters (set it in appsettings.Development.json or an environment variable).")
+            .Validate(settings => !string.IsNullOrWhiteSpace(settings.Issuer) && !string.IsNullOrWhiteSpace(settings.Audience),
+                "Jwt:Issuer and Jwt:Audience are required.")
+            .Validate(settings => settings.AccessTokenMinutes > 0 && settings.RefreshTokenMinutes > settings.AccessTokenMinutes,
+                "Jwt:RefreshTokenMinutes must be greater than Jwt:AccessTokenMinutes.")
+            .ValidateOnStart();
+
+        services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
+        services.AddSingleton<IRefreshTokenFactory, RefreshTokenFactory>();
 
         return services;
     }

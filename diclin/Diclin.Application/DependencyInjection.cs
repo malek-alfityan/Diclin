@@ -1,3 +1,4 @@
+using Diclin.Application.Services.Auth;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Diclin.Application;
@@ -9,8 +10,19 @@ namespace Diclin.Application;
 /// </summary>
 public static class DependencyInjection
 {
+    /// <summary>Services shared by the API and the MVC portals.</summary>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        return services;
+    }
+
+    /// <summary>
+    /// JWT sign-in service. Called only by Diclin.Api, together with Infrastructure's AddJwtTokens
+    /// (the MVC portals will use cookie sign-in and do not register the JWT services).
+    /// </summary>
+    public static IServiceCollection AddJwtAuthService(this IServiceCollection services)
+    {
+        services.AddScoped<IAuthService, AuthService>();
         return services;
     }
 }

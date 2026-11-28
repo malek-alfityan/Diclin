@@ -59,6 +59,7 @@ public static class ProblemDetailsSetup
         StatusCodes.Status403Forbidden        => "forbidden",
         StatusCodes.Status404NotFound         => "not_found",
         StatusCodes.Status405MethodNotAllowed => "method_not_allowed",
+        StatusCodes.Status429TooManyRequests  => "too_many_requests",
         _                                     => "server_error"
     };
 }

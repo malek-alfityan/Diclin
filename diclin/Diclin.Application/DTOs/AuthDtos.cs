@@ -141,3 +141,47 @@ public class UpdateUserDto : PersonInfoDto
     [RegularExpression(ValidationRules.PasswordPattern, ErrorMessage = ValidationRules.PasswordMessage)]
     public string? NewPassword { get; set; }
 }
+
+// ---------- JWT (Diclin.Api) ----------
+
+/// <summary>
+/// Tokens returned after login or refresh, plus who signed in.
+/// Used by: API clients (front-end, mobile).
+/// Used for: Response of POST auth/login and POST auth/refresh. The client sends AccessToken as
+/// "Authorization: Bearer ..." and uses RefreshToken to get new tokens before AccessTokenExpiresAt.
+/// </summary>
+public class AuthResponseDto
+{
+    public string AccessToken { get; set; } = string.Empty;
+    public DateTime AccessTokenExpiresAt { get; set; }
+    public string RefreshToken { get; set; } = string.Empty;
+    public DateTime RefreshTokenExpiresAt { get; set; }
+    public CurrentUserDto User { get; set; } = new();
+}
+
+/// <summary>
+/// Refresh token sent back by the client.
+/// Used by: API clients.
+/// Used for: POST auth/refresh (get new tokens) and POST auth/logout (end this session).
+/// </summary>
+public class RefreshTokenRequestDto
+{
+    [Required]
+    public string RefreshToken { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// The signed-in user: id, name, role and profile ids.
+/// Used by: API clients.
+/// Used for: Inside AuthResponseDto and GET auth/me; the front-end uses Role to choose the portal.
+/// </summary>
+public class CurrentUserDto
+{
+    public int UserId { get; set; }
+    public string FullName { get; set; } = string.Empty;
+    public UserRole Role { get; set; }
+    public int? DentistId { get; set; }
+    public bool IsHeadDentist { get; set; }
+    public int? SecretaryId { get; set; }
+    public int? PatientId { get; set; }
+}
