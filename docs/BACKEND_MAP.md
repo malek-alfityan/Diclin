@@ -3,7 +3,7 @@
 > مرجع واحد لهيكل المشروع: أين يوجد كل شيء، كيف يمر الطلب بين الطبقات، ومن يستطيع استدعاء ماذا.
 > حدّث هذا الملف مع كل وحدة جديدة.
 
-**الحالة:** المراحل 1–5 منتهية. المرحلة 6 جارية: ✅ المرضى — باقي الوحدات قادمة.
+**الحالة:** المراحل 1–5 منتهية. المرحلة 6 جارية: ✅ المرضى (+ الأرشيف) ✅ المواعيد ودوام الأطباء والجدول العام — باقي الوحدات قادمة.
 
 ---
 
@@ -53,10 +53,10 @@ diclin/
 │   │   └── Security/    JwtSettings، ClinicClaimTypes
 │   ├── DTOs/            ملف لكل وحدة
 │   ├── Interfaces/
-│   │   ├── Persistence/ IGenericRepository، IUnitOfWork، IUserRepository، IRefreshTokenRepository، IPatientRepository
+│   │   ├── Persistence/ IGenericRepository، IUnitOfWork، IUserRepository، IRefreshTokenRepository، IPatientRepository، IDentistRepository، IAppointmentRepository
 │   │   └── Security/    IJwtTokenGenerator، IRefreshTokenFactory، IPasswordHasher، ICurrentUser
 │   ├── Mapping/         AutoMapper Profile لكل وحدة (القسم 6)
-│   ├── Services/        Service لكل وحدة: Auth/، Patients/ (الباقي في المرحلة 6)
+│   ├── Services/        Service لكل وحدة: Auth/، Patients/، Appointments/ (+ BookingRules: كل أرقام الحجز)
 │   └── DependencyInjection.cs   AddApplication، AddJwtAuthService
 │
 ├── Diclin.Infrastructure/
@@ -223,15 +223,46 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
   - لا يُؤرشف من لديه مواعيد قادمة (Pending/Approved) أو أبناء نشطون (422).
   - السبب: الأرشيف في نفس الجدول لأن المريض مرتبط بالمواعيد والزيارات والفواتير والدفعات؛ نقله لجداول أخرى يكسر هذه الروابط.
 
+### ✅ جاهز — المواعيد (`/api/v1/appointments`)
+
+| الطلب | من | الوظيفة |
+|---|---|---|
+| `GET /today?dentistId=` | Staff | **مواعيد اليوم كاملة بدون Paging**، من أول موعد لآخر موعد |
+| `GET /` | Staff | قائمة مقسّمة: `period=Daily\|Weekly\|Monthly` أو `fromDate`/`toDate` (حد 366 يوماً)، `dentistId`، `patientId`، `status`، `patientName`، `sortBy` (`date` افتراضي، `patientName`، `dentistName`، `status`، `createdAt`) |
+| `GET /mine` | Patient | مواعيده ومواعيد أبنائه (نفس الفلاتر) |
+| `GET /{appointmentId}` | مسجّل | موعد واحد إن كان مسموحاً له رؤيته |
+| `POST /requests` | Patient | طلب موعد ← **Pending** |
+| `POST /` | Staff | حجز مباشر ← Approved (أو Pending) |
+| `PUT /{appointmentId}` | Staff | نقل/تعديل موعد Pending أو Approved |
+| `POST /{appointmentId}/status` | مسجّل | موافقة / رفض / إلغاء / إنهاء (المريض: إلغاء فقط) |
+
+**مسار الحالات:** `Pending → Approved | Rejected (سبب إلزامي) | Cancelled` ، `Approved → Completed (من يوم الموعد) | Cancelled`. غير ذلك ← 422.
+
+**قواعد الحجز (`AppointmentService` + `BookingRules`):**
+- الطبيب نشط ولديه دوام لذلك اليوم، والموعد داخل الدوام. المريض غير مؤرشف. التاريخ من اليوم حتى 90 يوماً.
+- طلب المريض: يبدأ بعد 30 دقيقة على الأقل، مدته = مدة موعد الطبيب، الوقت غير محجوز (409)، حد 3 طلبات معلّقة.
+- حجز الطاقم لا يُمنع عند التداخل (قرارك: الحجوزات تمر بالموافقة).
+- الأسبوع يبدأ السبت (`BookingRules.WeekStartDay`).
+- **الإشعارات:** الموافقة ← رسالة داخل التطبيق + تذكير SMS قبل 24 ساعة وقبل ساعة (إن كان الوقت لم يمضِ). الرفض ← رسالة. الإلغاء/الرفض/الإنهاء/النقل ← حذف التذكيرات غير المرسلة (والنقل يعيد جدولتها). النصوص في `AppointmentMessages.cs`.
+
+### ✅ جاهز — الأطباء ودوامهم (`/api/v1/dentists`)
+
+| الطلب | من | الوظيفة |
+|---|---|---|
+| `GET /` | مسجّل | الأطباء النشطون |
+| `GET /{dentistId}/working-hours` | **بدون دخول** | دوام الطبيب الأسبوعي (اليوم غير الموجود = عطلة) |
+| `GET /{dentistId}/available-slots?date=` | **بدون دخول** | المواعيد الفارغة في يوم |
+| `GET /me/working-hours` | Dentist | دوامي |
+| `PUT /me/working-hours` | Dentist | حفظ الدوام الأسبوعي كاملاً + مدة الموعد (10–240 دقيقة) |
+
+### ✅ جاهز — الجدول العام (`/api/v1/schedule`) — بدون دخول
+
+`GET /?dentistId=&fromDate=&toDate=` ← كل فترات أيام الدوام مع `isBooked`، افتراضياً 7 أيام، حد أقصى 31 يوماً. **لا يحتوي أي بيانات مرضى** (مختبر).
+
 ### ⏳ المرحلة 6 — الباقي
 
 | الوحدة | المسار | من | ملاحظات |
 |---|---|---|---|
-| المواعيد — اليوم | `/api/v1/appointments/today` | DentistOrSecretary | **بدون Paging**، مرتبة من أول موعد لآخر موعد |
-| المواعيد — قائمة | `/api/v1/appointments` | DentistOrSecretary | أسبوع/شهر/مدى + طبيب معيّن، **Paging** |
-| المواعيد — طلب | `/api/v1/appointments/requests` | PatientOnly | يُنشأ Pending ويحتاج موافقة |
-| الجدول العام | `/api/v1/schedule` | **بدون دخول** | لا بيانات مرضى |
-| دوام الطبيب | `/api/v1/dentists/me/working-hours` | DentistOnly | الطبيب يحدده بنفسه |
 | الطاقم | `/api/v1/users`، `/dentists` | AdminOnly | يشمل تعيين الطبيب المسؤول |
 | الزيارات والخطط | `/api/v1/treatments`، `/treatment-plans` | DentistOnly (قراءة: Staff + المريض لنفسه) | |
 | الفواتير والدفعات | `/api/v1/invoices`، `/payments` | SecretaryOrAdmin (المريض: لنفسه) | سجل دفعات مرتبط بملف المريض |
