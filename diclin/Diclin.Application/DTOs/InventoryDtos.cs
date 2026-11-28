@@ -1,0 +1,147 @@
+using System.ComponentModel.DataAnnotations;
+using Diclin.Domain.Enums;
+
+namespace Diclin.Application.DTOs;
+
+// ---------- Inventory ----------
+
+/// <summary>
+/// Read model of a stock item with low-stock flag.
+/// Used by: Secretary, Admin, Dentist (if permitted).
+/// Used for: Inventory list and low-stock list.
+/// </summary>
+public class InventoryItemDto
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string? Unit { get; set; }
+    public int Quantity { get; set; }
+    public int MinimumQuantity { get; set; }
+    public decimal Price { get; set; }
+    public bool IsLowStock { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// Adds a stock item.
+/// Used by: Secretary, Admin.
+/// Used for: Inventory → Create.
+/// </summary>
+public class CreateInventoryItemDto
+{
+    [Required, MaxLength(100)]
+    public string Name { get; set; } = string.Empty;
+
+    [MaxLength(20)]
+    public string? Unit { get; set; }
+
+    [Range(0, int.MaxValue)]
+    public int Quantity { get; set; }
+
+    [Range(0, int.MaxValue)]
+    public int MinimumQuantity { get; set; }
+
+    [Range(0, 1_000_000)]
+    public decimal Price { get; set; }
+}
+
+/// <summary>
+/// Edits a stock item.
+/// Used by: Secretary, Admin.
+/// Used for: Inventory → Edit.
+/// </summary>
+public class UpdateInventoryItemDto : CreateInventoryItemDto
+{
+}
+
+/// <summary>
+/// Adds or consumes stock (positive = add, negative = consume) with a reason.
+/// Used by: Secretary, Admin.
+/// Used for: Inventory → Adjust quantity.
+/// </summary>
+public class AdjustStockDto
+{
+    [Required]
+    public int Change { get; set; }
+
+    [MaxLength(200)]
+    public string? Reason { get; set; }
+}
+
+// ---------- Purchase Orders ----------
+
+/// <summary>
+/// Read model of a material purchase order with lines and total.
+/// Used by: Secretary, Admin.
+/// Used for: Purchase orders list and details.
+/// </summary>
+public class PurchaseOrderDto
+{
+    public int Id { get; set; }
+    public string OrderNumber { get; set; } = string.Empty;
+    public int CreatedByUserId { get; set; }
+    public string CreatedByName { get; set; } = string.Empty;
+    public PurchaseOrderStatus Status { get; set; }
+    public string? Notes { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime? ReceivedAt { get; set; }
+    public decimal TotalCost { get; set; }
+    public List<PurchaseOrderItemDto> Items { get; set; } = new();
+}
+
+/// <summary>
+/// Read model of one purchase order line.
+/// Used by: Secretary, Admin.
+/// Used for: Lines inside PurchaseOrderDto.
+/// </summary>
+public class PurchaseOrderItemDto
+{
+    public int Id { get; set; }
+    public int InventoryItemId { get; set; }
+    public string InventoryItemName { get; set; } = string.Empty;
+    public int Quantity { get; set; }
+    public decimal UnitPrice { get; set; }
+    public decimal LineTotal { get; set; }
+}
+
+/// <summary>
+/// Creates a material purchase order with its lines.
+/// Used by: Secretary, Admin, Dentist (if permitted).
+/// Used for: Purchase orders → Create.
+/// </summary>
+public class CreatePurchaseOrderDto
+{
+    [MaxLength(500)]
+    public string? Notes { get; set; }
+
+    [MinLength(1)]
+    public List<CreatePurchaseOrderItemDto> Items { get; set; } = new();
+}
+
+/// <summary>
+/// One material line in a new purchase order; price defaults to the item price.
+/// Used by: Secretary, Admin.
+/// Used for: Lines inside CreatePurchaseOrderDto.
+/// </summary>
+public class CreatePurchaseOrderItemDto
+{
+    [Required]
+    public int InventoryItemId { get; set; }
+
+    [Range(1, int.MaxValue)]
+    public int Quantity { get; set; }
+
+    /// <summary>If omitted, the item's current price is used.</summary>
+    [Range(0, 1_000_000)]
+    public decimal? UnitPrice { get; set; }
+}
+
+/// <summary>
+/// Edits a purchase order and changes its status.
+/// Used by: Secretary, Admin.
+/// Used for: Purchase orders → Edit.
+/// </summary>
+public class UpdatePurchaseOrderDto : CreatePurchaseOrderDto
+{
+    public PurchaseOrderStatus Status { get; set; }
+}

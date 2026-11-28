@@ -1,0 +1,24 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+*.user
+*.suo
+*.rsuser
+
+# Local-only settings: contain the SeedAdmin password and other secrets.
+# Copy appsettings.Development.example.json → appsettings.Development.json and fill it in.
+**/appsettings.Development.json
+**/appsettings.Local.json
+
+# Local backups
+_backup/
+
+# OS files
+Thumbs.db
+.DS_Store

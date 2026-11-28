@@ -1,0 +1,401 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1990" height="1526" viewBox="0 0 1990 1526">
+<rect x="0" y="0" width="1990" height="1526" fill="#FFFFFF"/>
+<text x="40.0" y="44.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="22" font-weight="bold" fill="#000000" text-anchor="start">Dental Clinic Management System — UML Class Diagram</text>
+<text x="40.0" y="68.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#5A5A5A" text-anchor="start">Domain model (diclin.Models) · 17 classes · 12 enumerations · generated 2026-11-27</text>
+<line x1="40" y1="82" x2="1950" y2="82" stroke="#1F3864" stroke-width="1.5"/>
+<path d="M 201.1 572.0 L 239.1 572.0 L 239.1 247.0 L 201.1 247.0" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 1749.5 895.3 L 1711.5 895.3 L 1711.5 548.7 L 1749.5 548.7" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 1272.5 922.0 L 1370.5 922.0 L 1370.5 814.0 L 1699.5 814.0 L 1699.5 585.3 L 1749.5 585.3" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 1432.5 532.7 L 1298.5 532.7 L 1298.5 442.0 L 918.6 442.0 L 918.6 287.0 L 880.6 287.0" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 499.2 533.2 L 537.2 533.2 L 537.2 328.7 L 659.2 328.7" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 499.2 237.0 L 525.2 237.0 L 525.2 245.3 L 659.2 245.3" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 1052.6 187.0 L 906.6 187.0 L 906.6 224.5 L 880.6 224.5" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 880.6 554.0 L 930.6 554.0 L 930.6 349.5 L 880.6 349.5" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 1272.5 544.5 L 1310.5 544.5 L 1310.5 197.0 L 1432.5 197.0" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 1272.5 609.5 L 1358.5 609.5 L 1358.5 553.3 L 1432.5 553.3" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 1749.5 198.7 L 1675.5 198.7 L 1675.5 574.0 L 1649.5 574.0" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 880.6 596.0 L 954.6 596.0 L 954.6 790.0 L 1322.5 790.0 L 1322.5 574.0 L 1432.5 574.0" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 1272.5 972.0 L 1394.5 972.0 L 1394.5 615.3 L 1432.5 615.3" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 880.6 892.4 L 978.6 892.4 L 978.6 802.0 L 1346.5 802.0 L 1346.5 594.7 L 1432.5 594.7" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 499.2 596.8 L 573.2 596.8 L 573.2 618.0 L 499.2 618.0" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 659.2 582.0 L 561.2 582.0 L 561.2 575.6 L 499.2 575.6" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 1052.6 922.0 L 1002.6 922.0 L 1002.6 766.0 L 585.2 766.0 L 585.2 660.4 L 499.2 660.4" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 499.2 998.7 L 633.2 998.7 L 633.2 681.6 L 499.2 681.6" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 1052.6 598.7 L 966.6 598.7 L 966.6 754.0 L 549.2 754.0 L 549.2 554.4 L 499.2 554.4" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 659.2 923.0 L 609.2 923.0 L 609.2 639.2 L 499.2 639.2" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 1432.5 935.3 L 1382.5 935.3 L 1382.5 778.0 L 597.2 778.0 L 597.2 702.8 L 499.2 702.8" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 201.1 542.0 L 227.1 542.0 L 227.1 237.0 L 265.1 237.0" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 1272.5 577.0 L 1334.5 577.0 L 1334.5 454.0 L 1687.5 454.0 L 1687.5 235.3 L 1749.5 235.3" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 499.2 935.3 L 621.2 935.3 L 621.2 652.0 L 659.2 652.0" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 1052.6 555.3 L 942.6 555.3 L 942.6 638.0 L 880.6 638.0" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 880.6 912.8 L 990.6 912.8 L 990.6 680.0 L 880.6 680.0" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 880.6 933.2 L 1014.6 933.2 L 1014.6 972.0 L 1052.6 972.0" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 1432.5 998.7 L 1406.5 998.7 L 1406.5 1092.0 L 1026.6 1092.0 L 1026.6 953.6 L 880.6 953.6" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<path d="M 1749.5 918.7 L 1723.5 918.7 L 1723.5 967.0 L 1649.5 967.0" fill="none" stroke="#2B2B2B" stroke-width="1.2"/>
+<text x="207.1" y="567.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">*</text>
+<text x="207.1" y="242.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">1</text>
+<text x="1743.5" y="890.3" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">*</text>
+<text x="1743.5" y="543.7" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">1</text>
+<text x="1278.5" y="917.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">*</text>
+<text x="1743.5" y="580.3" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">0..1</text>
+<text x="1426.5" y="527.7" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">0..1</text>
+<text x="886.6" y="282.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">1</text>
+<text x="505.2" y="528.2" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">0..1</text>
+<text x="653.2" y="323.7" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">1</text>
+<text x="505.2" y="232.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">*</text>
+<text x="653.2" y="240.3" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">1</text>
+<text x="653.2" y="259.3" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" fill="#5A5A5A" text-anchor="end" font-style="italic">createdByUser</text>
+<text x="1046.6" y="182.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">0..1</text>
+<text x="886.6" y="219.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">1</text>
+<text x="886.6" y="549.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">*</text>
+<text x="886.6" y="344.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">0..1</text>
+<text x="886.6" y="363.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" fill="#5A5A5A" text-anchor="start" font-style="italic">reviewedByUser</text>
+<text x="1278.5" y="539.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">*</text>
+<polygon points="1432.5,197.0 1423.5,191.0 1414.5,197.0 1423.5,203.0" fill="#2B2B2B" stroke="#2B2B2B"/>
+<text x="1408.5" y="192.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">1</text>
+<text x="1278.5" y="604.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">*</text>
+<text x="1426.5" y="548.3" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">1</text>
+<text x="1743.5" y="193.7" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">*</text>
+<text x="1655.5" y="569.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">0..1</text>
+<text x="1655.5" y="588.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" fill="#5A5A5A" text-anchor="start" font-style="italic">currentDentist</text>
+<text x="886.6" y="591.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">*</text>
+<text x="1426.5" y="569.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">1</text>
+<text x="1278.5" y="967.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">*</text>
+<text x="1426.5" y="610.3" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">1</text>
+<text x="886.6" y="887.4" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">*</text>
+<text x="1426.5" y="589.7" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">1</text>
+<text x="505.2" y="591.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">*</text>
+<text x="505.2" y="613.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">0..1</text>
+<text x="505.2" y="632.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" fill="#5A5A5A" text-anchor="start" font-style="italic">guardian</text>
+<text x="653.2" y="577.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">*</text>
+<text x="505.2" y="570.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">1</text>
+<text x="1046.6" y="917.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">*</text>
+<text x="505.2" y="655.4" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">1</text>
+<text x="505.2" y="993.7" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">*</text>
+<text x="505.2" y="676.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">1</text>
+<text x="1046.6" y="593.7" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">*</text>
+<text x="505.2" y="549.4" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">1</text>
+<text x="653.2" y="918.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">*</text>
+<text x="505.2" y="634.2" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">1</text>
+<text x="1426.5" y="930.3" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">*</text>
+<text x="505.2" y="697.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">1</text>
+<text x="207.1" y="537.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">*</text>
+<polygon points="265.1,237.0 256.1,231.0 247.1,237.0 256.1,243.0" fill="#2B2B2B" stroke="#2B2B2B"/>
+<text x="241.1" y="232.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">1</text>
+<text x="1278.5" y="572.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">*</text>
+<text x="1743.5" y="230.3" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">0..1</text>
+<text x="505.2" y="930.3" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">*</text>
+<text x="653.2" y="647.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">0..1</text>
+<text x="1046.6" y="550.3" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">0..1</text>
+<text x="886.6" y="633.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">0..1</text>
+<text x="886.6" y="907.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">0..1</text>
+<text x="886.6" y="675.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">0..1</text>
+<text x="886.6" y="928.2" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">*</text>
+<text x="1046.6" y="967.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">0..1</text>
+<text x="1426.5" y="993.7" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">0..1</text>
+<text x="886.6" y="948.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">0..1</text>
+<text x="1743.5" y="913.7" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="end">*</text>
+<polygon points="1649.5,967.0 1658.5,961.0 1667.5,967.0 1658.5,973.0" fill="#2B2B2B" stroke="#2B2B2B"/>
+<text x="1673.5" y="962.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start">1</text>
+<g><rect x="659.2" y="480" width="221.36000000000013" height="246" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="659.2" y="480" width="221.36000000000013" height="28" fill="#DCE6F2" stroke="#1F3864" stroke-width="1.4"/>
+<text x="769.9" y="499.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">Appointment</text>
+<text x="669.2" y="526.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Id : int</text>
+<text x="669.2" y="546.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Date : DateOnly</text>
+<text x="669.2" y="566.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ StartTime : TimeOnly</text>
+<text x="669.2" y="586.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ EndTime : TimeOnly</text>
+<text x="669.2" y="606.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Status : AppointmentStatus</text>
+<text x="669.2" y="626.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Reason : string [0..1]</text>
+<text x="669.2" y="646.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ RejectionReason : string [0..1]</text>
+<text x="669.2" y="666.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ CancellationReason : string [0..1]</text>
+<text x="669.2" y="686.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ CreatedAt : DateTime</text>
+<text x="669.2" y="706.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ UpdatedAt : DateTime [0..1]</text>
+<line x1="659.2" y1="716" x2="880.5600000000002" y2="716" stroke="#1F3864" stroke-width="1.1"/>
+</g>
+<g><rect x="1749.5200000000004" y="130" width="200.00000000000006" height="146" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="1749.5200000000004" y="130" width="200.00000000000006" height="28" fill="#DCE6F2" stroke="#1F3864" stroke-width="1.4"/>
+<text x="1849.5" y="149.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">DentalRoom</text>
+<text x="1759.5" y="176.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Id : int</text>
+<text x="1759.5" y="196.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Name : string</text>
+<text x="1759.5" y="216.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Status : RoomStatus</text>
+<text x="1759.5" y="236.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ StatusChangedAt : DateTime</text>
+<text x="1759.5" y="256.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ IsActive : bool</text>
+<line x1="1749.5200000000004" y1="266" x2="1949.5200000000004" y2="266" stroke="#1F3864" stroke-width="1.1"/>
+</g>
+<g><rect x="1432.4800000000002" y="480" width="217.04000000000008" height="160" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="1432.4800000000002" y="480" width="217.04000000000008" height="28" fill="#DCE6F2" stroke="#1F3864" stroke-width="1.4"/>
+<text x="1541.0" y="499.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">Dentist</text>
+<text x="1442.5" y="526.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Id : int</text>
+<text x="1442.5" y="546.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Specialization : string [0..1]</text>
+<text x="1442.5" y="566.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ LicenseNumber : string [0..1]</text>
+<line x1="1432.4800000000002" y1="630" x2="1649.5200000000004" y2="630" stroke="#1F3864" stroke-width="1.1"/>
+</g>
+<g><rect x="40" y="130" width="161.12" height="206" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="40" y="130" width="161.12" height="28" fill="#DCE6F2" stroke="#1F3864" stroke-width="1.4"/>
+<text x="120.6" y="149.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">InventoryItem</text>
+<text x="50.0" y="176.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Id : int</text>
+<text x="50.0" y="196.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Name : string</text>
+<text x="50.0" y="216.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Unit : string [0..1]</text>
+<text x="50.0" y="236.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Quantity : int</text>
+<text x="50.0" y="256.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ MinimumQuantity : int</text>
+<text x="50.0" y="276.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Price : decimal</text>
+<text x="50.0" y="296.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ UpdatedAt : DateTime</text>
+<text x="50.0" y="316.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start" font-style="italic">+ /IsLowStock : bool</text>
+<line x1="40" y1="326" x2="201.12" y2="326" stroke="#1F3864" stroke-width="1.1"/>
+</g>
+<g><rect x="265.12" y="840" width="234.0800000000001" height="226" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="265.12" y="840" width="234.0800000000001" height="28" fill="#DCE6F2" stroke="#1F3864" stroke-width="1.4"/>
+<text x="382.2" y="859.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">Notification</text>
+<text x="275.1" y="886.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Id : int</text>
+<text x="275.1" y="906.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Type : NotificationType</text>
+<text x="275.1" y="926.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Channel : NotificationChannel</text>
+<text x="275.1" y="946.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Status : NotificationStatus</text>
+<text x="275.1" y="966.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Message : string</text>
+<text x="275.1" y="986.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ SentToPhoneNumber : string [0..1]</text>
+<text x="275.1" y="1006.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ ScheduledAt : DateTime</text>
+<text x="275.1" y="1026.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ SentAt : DateTime [0..1]</text>
+<text x="275.1" y="1046.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ IsRead : bool</text>
+<line x1="265.12" y1="1056" x2="499.2000000000001" y2="1056" stroke="#1F3864" stroke-width="1.1"/>
+</g>
+<g><rect x="265.12" y="480" width="234.0800000000001" height="248" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="265.12" y="480" width="234.0800000000001" height="28" fill="#DCE6F2" stroke="#1F3864" stroke-width="1.4"/>
+<text x="382.2" y="499.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">Patient</text>
+<text x="275.1" y="526.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Id : int</text>
+<text x="275.1" y="546.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ DateOfBirth : DateOnly</text>
+<text x="275.1" y="566.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Gender : Gender</text>
+<text x="275.1" y="586.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ NotificationPhoneNumber : string</text>
+<text x="275.1" y="606.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ HasCustomNotificationPhone : bool</text>
+<text x="275.1" y="626.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ MedicalHistory : string [0..1]</text>
+<text x="275.1" y="646.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start" font-style="italic">+ /IsMinor : bool</text>
+<line x1="265.12" y1="718" x2="499.2000000000001" y2="718" stroke="#1F3864" stroke-width="1.1"/>
+</g>
+<g><rect x="1432.4800000000002" y="840" width="217.04000000000008" height="226" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="1432.4800000000002" y="840" width="217.04000000000008" height="28" fill="#DCE6F2" stroke="#1F3864" stroke-width="1.4"/>
+<text x="1541.0" y="859.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">PatientInvoice</text>
+<text x="1442.5" y="886.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Id : int</text>
+<text x="1442.5" y="906.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ InvoiceNumber : string</text>
+<text x="1442.5" y="926.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ IssueDate : DateTime</text>
+<text x="1442.5" y="946.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ TotalAmount : decimal</text>
+<text x="1442.5" y="966.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ PaidAmount : decimal</text>
+<text x="1442.5" y="986.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ PaymentStatus : PaymentStatus</text>
+<text x="1442.5" y="1006.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ PaidAt : DateTime [0..1]</text>
+<text x="1442.5" y="1026.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Notes : string [0..1]</text>
+<text x="1442.5" y="1046.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start" font-style="italic">+ /RemainingAmount : decimal</text>
+<line x1="1432.4800000000002" y1="1056" x2="1649.5200000000004" y2="1056" stroke="#1F3864" stroke-width="1.1"/>
+</g>
+<g><rect x="1749.5200000000004" y="840" width="200.00000000000006" height="106" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="1749.5200000000004" y="840" width="200.00000000000006" height="28" fill="#DCE6F2" stroke="#1F3864" stroke-width="1.4"/>
+<text x="1849.5" y="859.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">PatientInvoiceItem</text>
+<text x="1759.5" y="886.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Id : int</text>
+<text x="1759.5" y="906.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Price : decimal</text>
+<text x="1759.5" y="926.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ ToothNumber : string [0..1]</text>
+<line x1="1749.5200000000004" y1="936" x2="1949.5200000000004" y2="936" stroke="#1F3864" stroke-width="1.1"/>
+</g>
+<g><rect x="265.12" y="130" width="234.0800000000001" height="186" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="265.12" y="130" width="234.0800000000001" height="28" fill="#DCE6F2" stroke="#1F3864" stroke-width="1.4"/>
+<text x="382.2" y="149.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">PurchaseOrder</text>
+<text x="275.1" y="176.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Id : int</text>
+<text x="275.1" y="196.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ OrderNumber : string</text>
+<text x="275.1" y="216.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Status : PurchaseOrderStatus</text>
+<text x="275.1" y="236.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Notes : string [0..1]</text>
+<text x="275.1" y="256.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ CreatedAt : DateTime</text>
+<text x="275.1" y="276.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ ReceivedAt : DateTime [0..1]</text>
+<text x="275.1" y="296.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start" font-style="italic">+ /TotalCost : decimal</text>
+<line x1="265.12" y1="306" x2="499.2000000000001" y2="306" stroke="#1F3864" stroke-width="1.1"/>
+</g>
+<g><rect x="40" y="480" width="161.12" height="126" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="40" y="480" width="161.12" height="28" fill="#DCE6F2" stroke="#1F3864" stroke-width="1.4"/>
+<text x="120.6" y="499.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">PurchaseOrderItem</text>
+<text x="50.0" y="526.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Id : int</text>
+<text x="50.0" y="546.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Quantity : int</text>
+<text x="50.0" y="566.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ UnitPrice : decimal</text>
+<text x="50.0" y="586.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start" font-style="italic">+ /LineTotal : decimal</text>
+<line x1="40" y1="596" x2="201.12" y2="596" stroke="#1F3864" stroke-width="1.1"/>
+</g>
+<g><rect x="1052.5600000000002" y="480" width="219.92000000000007" height="166" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="1052.5600000000002" y="480" width="219.92000000000007" height="28" fill="#DCE6F2" stroke="#1F3864" stroke-width="1.4"/>
+<text x="1162.5" y="499.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">QueueTicket</text>
+<text x="1062.6" y="526.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Id : int</text>
+<text x="1062.6" y="546.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Status : QueueTicketStatus</text>
+<text x="1062.6" y="566.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ CheckInMethod : CheckInMethod</text>
+<text x="1062.6" y="586.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ CheckedInAt : DateTime</text>
+<text x="1062.6" y="606.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ CalledAt : DateTime [0..1]</text>
+<text x="1062.6" y="626.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ CompletedAt : DateTime [0..1]</text>
+<line x1="1052.5600000000002" y1="636" x2="1272.4800000000002" y2="636" stroke="#1F3864" stroke-width="1.1"/>
+</g>
+<g><rect x="1052.5600000000002" y="130" width="219.92000000000007" height="86" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="1052.5600000000002" y="130" width="219.92000000000007" height="28" fill="#DCE6F2" stroke="#1F3864" stroke-width="1.4"/>
+<text x="1162.5" y="149.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">Secretary</text>
+<text x="1062.6" y="176.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Id : int</text>
+<text x="1062.6" y="196.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ HireDate : DateOnly [0..1]</text>
+<line x1="1052.5600000000002" y1="206" x2="1272.4800000000002" y2="206" stroke="#1F3864" stroke-width="1.1"/>
+</g>
+<g><rect x="1749.5200000000004" y="480" width="200.00000000000006" height="146" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="1749.5200000000004" y="480" width="200.00000000000006" height="28" fill="#DCE6F2" stroke="#1F3864" stroke-width="1.4"/>
+<text x="1849.5" y="499.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">Service</text>
+<text x="1759.5" y="526.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Id : int</text>
+<text x="1759.5" y="546.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Name : string</text>
+<text x="1759.5" y="566.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Description : string [0..1]</text>
+<text x="1759.5" y="586.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Price : decimal</text>
+<text x="1759.5" y="606.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ IsActive : bool</text>
+<line x1="1749.5200000000004" y1="616" x2="1949.5200000000004" y2="616" stroke="#1F3864" stroke-width="1.1"/>
+</g>
+<g><rect x="659.2" y="840" width="221.36000000000013" height="138" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="659.2" y="840" width="221.36000000000013" height="28" fill="#DCE6F2" stroke="#1F3864" stroke-width="1.4"/>
+<text x="769.9" y="859.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">Treatment</text>
+<text x="669.2" y="886.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Id : int</text>
+<text x="669.2" y="906.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ VisitDate : DateTime</text>
+<text x="669.2" y="926.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Diagnosis : string [0..1]</text>
+<text x="669.2" y="946.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ MedicalNotes : string [0..1]</text>
+<line x1="659.2" y1="968" x2="880.5600000000002" y2="968" stroke="#1F3864" stroke-width="1.1"/>
+</g>
+<g><rect x="1052.5600000000002" y="840" width="219.92000000000007" height="186" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="1052.5600000000002" y="840" width="219.92000000000007" height="28" fill="#DCE6F2" stroke="#1F3864" stroke-width="1.4"/>
+<text x="1162.5" y="859.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">TreatmentPlan</text>
+<text x="1062.6" y="886.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Id : int</text>
+<text x="1062.6" y="906.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Title : string</text>
+<text x="1062.6" y="926.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Description : string [0..1]</text>
+<text x="1062.6" y="946.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ EstimatedCost : decimal</text>
+<text x="1062.6" y="966.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Status : TreatmentPlanStatus</text>
+<text x="1062.6" y="986.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ CreatedAt : DateTime</text>
+<text x="1062.6" y="1006.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ CompletedAt : DateTime [0..1]</text>
+<line x1="1052.5600000000002" y1="1016" x2="1272.4800000000002" y2="1016" stroke="#1F3864" stroke-width="1.1"/>
+</g>
+<g><rect x="659.2" y="130" width="221.36000000000013" height="286" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="659.2" y="130" width="221.36000000000013" height="28" fill="#DCE6F2" stroke="#1F3864" stroke-width="1.4"/>
+<text x="769.9" y="149.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">User</text>
+<text x="669.2" y="176.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Id : int</text>
+<text x="669.2" y="196.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ FirstName : string</text>
+<text x="669.2" y="216.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ MiddleName : string [0..1]</text>
+<text x="669.2" y="236.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ LastName : string</text>
+<text x="669.2" y="256.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ PhoneNumber : string [0..1]</text>
+<text x="669.2" y="276.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ PasswordHash : string [0..1]</text>
+<text x="669.2" y="296.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Email : string [0..1]</text>
+<text x="669.2" y="316.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Role : UserRole</text>
+<text x="669.2" y="336.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ IsActive : bool</text>
+<text x="669.2" y="356.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ CreatedAt : DateTime</text>
+<text x="669.2" y="376.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start" font-style="italic">+ /FullName : string</text>
+<text x="669.2" y="396.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start" font-style="italic">+ /CanLogin : bool</text>
+<line x1="659.2" y1="406" x2="880.5600000000002" y2="406" stroke="#1F3864" stroke-width="1.1"/>
+</g>
+<g><rect x="1432.4800000000002" y="130" width="217.04000000000008" height="106" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="1432.4800000000002" y="130" width="217.04000000000008" height="28" fill="#DCE6F2" stroke="#1F3864" stroke-width="1.4"/>
+<text x="1541.0" y="149.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">WaitingQueue</text>
+<text x="1442.5" y="176.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ Id : int</text>
+<text x="1442.5" y="196.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ QueueDate : DateOnly</text>
+<text x="1442.5" y="216.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">+ CheckInCode : string</text>
+<line x1="1432.4800000000002" y1="226" x2="1649.5200000000004" y2="226" stroke="#1F3864" stroke-width="1.1"/>
+</g>
+<g><rect x="40" y="1118" width="161.12" height="134" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="40" y="1118" width="161.12" height="46" fill="#EDEDED" stroke="#1F3864" stroke-width="1.4"/>
+<text x="120.6" y="1135.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="middle">«enumeration»</text>
+<text x="120.6" y="1150.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">UserRole</text>
+<text x="50.0" y="1182.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Admin</text>
+<text x="50.0" y="1202.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Dentist</text>
+<text x="50.0" y="1222.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Secretary</text>
+<text x="50.0" y="1242.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Patient</text>
+</g>
+<g><rect x="265.12" y="1118" width="234.0800000000001" height="94" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="265.12" y="1118" width="234.0800000000001" height="46" fill="#EDEDED" stroke="#1F3864" stroke-width="1.4"/>
+<text x="382.2" y="1135.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="middle">«enumeration»</text>
+<text x="382.2" y="1150.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">Gender</text>
+<text x="275.1" y="1182.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Male</text>
+<text x="275.1" y="1202.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Female</text>
+</g>
+<g><rect x="659.2" y="1118" width="221.36000000000013" height="154" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="659.2" y="1118" width="221.36000000000013" height="46" fill="#EDEDED" stroke="#1F3864" stroke-width="1.4"/>
+<text x="769.9" y="1135.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="middle">«enumeration»</text>
+<text x="769.9" y="1150.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">AppointmentStatus</text>
+<text x="669.2" y="1182.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Pending</text>
+<text x="669.2" y="1202.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Approved</text>
+<text x="669.2" y="1222.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Rejected</text>
+<text x="669.2" y="1242.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Cancelled</text>
+<text x="669.2" y="1262.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Completed</text>
+</g>
+<g><rect x="1052.5600000000002" y="1118" width="219.92000000000007" height="134" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="1052.5600000000002" y="1118" width="219.92000000000007" height="46" fill="#EDEDED" stroke="#1F3864" stroke-width="1.4"/>
+<text x="1162.5" y="1135.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="middle">«enumeration»</text>
+<text x="1162.5" y="1150.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">TreatmentPlanStatus</text>
+<text x="1062.6" y="1182.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Planned</text>
+<text x="1062.6" y="1202.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">InProgress</text>
+<text x="1062.6" y="1222.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Completed</text>
+<text x="1062.6" y="1242.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Cancelled</text>
+</g>
+<g><rect x="1432.4800000000002" y="1118" width="217.04000000000008" height="114" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="1432.4800000000002" y="1118" width="217.04000000000008" height="46" fill="#EDEDED" stroke="#1F3864" stroke-width="1.4"/>
+<text x="1541.0" y="1135.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="middle">«enumeration»</text>
+<text x="1541.0" y="1150.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">PaymentStatus</text>
+<text x="1442.5" y="1182.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Unpaid</text>
+<text x="1442.5" y="1202.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">PartiallyPaid</text>
+<text x="1442.5" y="1222.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Paid</text>
+</g>
+<g><rect x="1749.5200000000004" y="1118" width="200.00000000000006" height="114" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="1749.5200000000004" y="1118" width="200.00000000000006" height="46" fill="#EDEDED" stroke="#1F3864" stroke-width="1.4"/>
+<text x="1849.5" y="1135.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="middle">«enumeration»</text>
+<text x="1849.5" y="1150.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">CheckInMethod</text>
+<text x="1759.5" y="1182.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">ArrivedButton</text>
+<text x="1759.5" y="1202.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">QrCode</text>
+<text x="1759.5" y="1222.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Reception</text>
+</g>
+<g><rect x="40" y="1322" width="161.12" height="114" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="40" y="1322" width="161.12" height="46" fill="#EDEDED" stroke="#1F3864" stroke-width="1.4"/>
+<text x="120.6" y="1339.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="middle">«enumeration»</text>
+<text x="120.6" y="1354.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">RoomStatus</text>
+<text x="50.0" y="1386.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Available</text>
+<text x="50.0" y="1406.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Occupied</text>
+<text x="50.0" y="1426.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Sterilizing</text>
+</g>
+<g><rect x="265.12" y="1322" width="234.0800000000001" height="154" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="265.12" y="1322" width="234.0800000000001" height="46" fill="#EDEDED" stroke="#1F3864" stroke-width="1.4"/>
+<text x="382.2" y="1339.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="middle">«enumeration»</text>
+<text x="382.2" y="1354.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">QueueTicketStatus</text>
+<text x="275.1" y="1386.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Waiting</text>
+<text x="275.1" y="1406.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Called</text>
+<text x="275.1" y="1426.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">InService</text>
+<text x="275.1" y="1446.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Done</text>
+<text x="275.1" y="1466.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">NoShow</text>
+</g>
+<g><rect x="659.2" y="1322" width="221.36000000000013" height="154" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="659.2" y="1322" width="221.36000000000013" height="46" fill="#EDEDED" stroke="#1F3864" stroke-width="1.4"/>
+<text x="769.9" y="1339.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="middle">«enumeration»</text>
+<text x="769.9" y="1354.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">NotificationType</text>
+<text x="669.2" y="1386.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Reminder24Hours</text>
+<text x="669.2" y="1406.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Reminder1Hour</text>
+<text x="669.2" y="1426.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">AppointmentApproved</text>
+<text x="669.2" y="1446.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">AppointmentRejected</text>
+<text x="669.2" y="1466.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">General</text>
+</g>
+<g><rect x="1052.5600000000002" y="1322" width="219.92000000000007" height="94" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="1052.5600000000002" y="1322" width="219.92000000000007" height="46" fill="#EDEDED" stroke="#1F3864" stroke-width="1.4"/>
+<text x="1162.5" y="1339.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="middle">«enumeration»</text>
+<text x="1162.5" y="1354.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">NotificationChannel</text>
+<text x="1062.6" y="1386.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Sms</text>
+<text x="1062.6" y="1406.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">InApp</text>
+</g>
+<g><rect x="1432.4800000000002" y="1322" width="217.04000000000008" height="114" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="1432.4800000000002" y="1322" width="217.04000000000008" height="46" fill="#EDEDED" stroke="#1F3864" stroke-width="1.4"/>
+<text x="1541.0" y="1339.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="middle">«enumeration»</text>
+<text x="1541.0" y="1354.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">NotificationStatus</text>
+<text x="1442.5" y="1386.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Scheduled</text>
+<text x="1442.5" y="1406.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Sent</text>
+<text x="1442.5" y="1426.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Failed</text>
+</g>
+<g><rect x="1749.5200000000004" y="1322" width="200.00000000000006" height="154" fill="#FFFFFF" stroke="#1F3864" stroke-width="1.4"/>
+<rect x="1749.5200000000004" y="1322" width="200.00000000000006" height="46" fill="#EDEDED" stroke="#1F3864" stroke-width="1.4"/>
+<text x="1849.5" y="1339.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="middle">«enumeration»</text>
+<text x="1849.5" y="1354.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">PurchaseOrderStatus</text>
+<text x="1759.5" y="1386.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Draft</text>
+<text x="1759.5" y="1406.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Submitted</text>
+<text x="1759.5" y="1426.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Ordered</text>
+<text x="1759.5" y="1446.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Received</text>
+<text x="1759.5" y="1466.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">Cancelled</text>
+</g>
+<text x="40.0" y="100.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#000" text-anchor="start">Notation (UML 2.5):</text>
+<line x1="190" y1="96" x2="250" y2="96" stroke="#2B2B2B" stroke-width="1.2"/>
+<text x="258.0" y="100.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">association (1, 0..1, * = multiplicity)</text>
+<line x1="488.1600000000002" y1="96" x2="548.1600000000002" y2="96" stroke="#2B2B2B" stroke-width="1.2"/>
+<polygon points="488.2,96.0 497.2,90.0 506.2,96.0 497.2,102.0" fill="#2B2B2B" stroke="#2B2B2B"/>
+<text x="512.2" y="91.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#000" text-anchor="start"></text>
+<text x="556.2" y="100.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#000" text-anchor="start">composition (part is deleted with the whole)</text>
+<text x="830.2" y="100.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#5A5A5A" text-anchor="start">+ public · /name derived (computed, not stored) · [0..1] optional · italic role = association end name</text>
+</svg>

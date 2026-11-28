@@ -1,0 +1,142 @@
+using System.ComponentModel.DataAnnotations;
+using Diclin.Domain.Enums;
+
+using Diclin.Application.Common.Paging;
+
+namespace Diclin.Application.DTOs;
+
+/// <summary>
+/// Read model of an appointment with patient and dentist names.
+/// Used by: Patient (own), Secretary, Dentist.
+/// Used for: Schedules, lists, dashboards and the patient file.
+/// </summary>
+public class AppointmentDto
+{
+    public int Id { get; set; }
+    public int PatientId { get; set; }
+    public string PatientName { get; set; } = string.Empty;
+    public int DentistId { get; set; }
+    public string DentistName { get; set; } = string.Empty;
+    public DateOnly Date { get; set; }
+    public TimeOnly StartTime { get; set; }
+    public TimeOnly EndTime { get; set; }
+    public AppointmentStatus Status { get; set; }
+    public string? Reason { get; set; }
+    public string? RejectionReason { get; set; }
+    public string? CancellationReason { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+/// <summary>
+/// Patient's appointment request; always starts as Pending.
+/// Used by: Patient.
+/// Used for: Patient area → Request appointment.
+/// </summary>
+public class RequestAppointmentDto
+{
+    [Required]
+    public int DentistId { get; set; }
+
+    [Required]
+    public DateOnly Date { get; set; }
+
+    [Required]
+    public TimeOnly StartTime { get; set; }
+
+    [MaxLength(500)]
+    public string? Reason { get; set; }
+}
+
+/// <summary>
+/// Appointment added directly by staff; Approved by default.
+/// Used by: Secretary, Dentist.
+/// Used for: Secretary/Dentist area → Appointments → Create.
+/// </summary>
+public class CreateAppointmentDto
+{
+    [Required]
+    public int PatientId { get; set; }
+
+    [Required]
+    public int DentistId { get; set; }
+
+    [Required]
+    public DateOnly Date { get; set; }
+
+    [Required]
+    public TimeOnly StartTime { get; set; }
+
+    [Required]
+    public TimeOnly EndTime { get; set; }
+
+    [MaxLength(500)]
+    public string? Reason { get; set; }
+
+    public AppointmentStatus Status { get; set; } = AppointmentStatus.Approved;
+}
+
+/// <summary>
+/// Edits dentist, date or time of an appointment.
+/// Used by: Secretary, Dentist.
+/// Used for: Appointments → Edit.
+/// </summary>
+public class UpdateAppointmentDto
+{
+    [Required]
+    public int DentistId { get; set; }
+
+    [Required]
+    public DateOnly Date { get; set; }
+
+    [Required]
+    public TimeOnly StartTime { get; set; }
+
+    [Required]
+    public TimeOnly EndTime { get; set; }
+
+    [MaxLength(500)]
+    public string? Reason { get; set; }
+}
+
+/// <summary>
+/// Approve / reject / cancel / complete an appointment, with optional reason.
+/// Used by: Secretary and Dentist (all), Patient (cancel own).
+/// Used for: Appointment actions; approval schedules the reminders.
+/// </summary>
+public class ChangeAppointmentStatusDto
+{
+    [Required]
+    public AppointmentStatus NewStatus { get; set; }
+
+    /// <summary>Rejection or cancellation reason.</summary>
+    [MaxLength(500)]
+    public string? Reason { get; set; }
+}
+
+/// <summary>
+/// Filters for the appointment schedule: patient, dentist, date range, status.
+/// Used by: Secretary, Dentist.
+/// Used for: Schedule page and appointment search.
+/// </summary>
+public class AppointmentFilterDto : PagingParams
+{
+    public int? PatientId { get; set; }
+    public int? DentistId { get; set; }
+    public DateOnly? FromDate { get; set; }
+    public DateOnly? ToDate { get; set; }
+    public AppointmentStatus? Status { get; set; }
+    public string? PatientName { get; set; }
+}
+
+/// <summary>
+/// A free time slot for a dentist on a day.
+/// Used by: Patient and Secretary while booking.
+/// Used for: Time picker on the booking forms.
+/// </summary>
+public class AvailableSlotDto
+{
+    public int DentistId { get; set; }
+    public DateOnly Date { get; set; }
+    public TimeOnly StartTime { get; set; }
+    public TimeOnly EndTime { get; set; }
+}

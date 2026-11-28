@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Infrastructure layer: EF Core DbContext, configurations, migrations and seeding
+       (later: repositories, JWT token creation, password hashing). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Shared ASP.NET Core framework: configuration, logging, hosting, Identity PasswordHasher -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diclin.Application\Diclin.Application.csproj" />
+    <ProjectReference Include="..\Diclin.Domain\Diclin.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

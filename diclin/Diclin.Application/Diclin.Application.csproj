@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Application layer: DTOs, service interfaces, business services and mapping.
+       Depends only on Domain. Knows nothing about EF Core, HTTP or the database. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Only the abstractions: lets the layer register its own services without depending on ASP.NET Core -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diclin.Domain\Diclin.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
