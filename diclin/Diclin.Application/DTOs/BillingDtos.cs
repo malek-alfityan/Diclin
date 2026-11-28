@@ -78,6 +78,7 @@ public class PatientInvoiceDto : PatientInvoiceSummaryDto
     public DateTime? PaidAt { get; set; }
     public string? Notes { get; set; }
     public List<PatientInvoiceItemDto> Items { get; set; } = new();
+    public List<PatientPaymentDto> Payments { get; set; } = new();
 }
 
 /// <summary>
@@ -112,15 +113,35 @@ public class CreatePatientInvoiceItemDto
 }
 
 /// <summary>
-/// Payment amount and note for a patient invoice.
+/// Payment amount, method and note for a patient invoice (full or partial). Creates one PatientPayment row.
 /// Used by: Secretary.
 /// Used for: Secretary area → Invoice → Record payment.
 /// </summary>
 public class RecordPaymentDto
 {
+    public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.Cash;
+
     [Range(0.01, 1_000_000)]
     public decimal Amount { get; set; }
 
     [MaxLength(500)]
+    public string? Notes { get; set; }
+}
+
+/// <summary>
+/// One recorded payment: amount, method, date and who recorded it.
+/// Used by: Secretary, Admin; Patient for own payments.
+/// Used for: Payment history on the invoice page and in the patient file.
+/// </summary>
+public class PatientPaymentDto
+{
+    public int Id { get; set; }
+    public int PatientInvoiceId { get; set; }
+    public string InvoiceNumber { get; set; } = string.Empty;
+    public int PatientId { get; set; }
+    public decimal Amount { get; set; }
+    public PaymentMethod PaymentMethod { get; set; }
+    public DateTime PaidAt { get; set; }
+    public string RecordedByName { get; set; } = string.Empty;
     public string? Notes { get; set; }
 }

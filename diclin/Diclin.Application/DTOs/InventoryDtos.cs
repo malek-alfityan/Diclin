@@ -55,12 +55,15 @@ public class UpdateInventoryItemDto : CreateInventoryItemDto
 }
 
 /// <summary>
-/// Adds or consumes stock (positive = add, negative = consume) with a reason.
+/// Adds or consumes stock (positive = add, negative = consume) with a reason. Creates one StockMovement row.
 /// Used by: Secretary, Admin.
 /// Used for: Inventory → Adjust quantity.
 /// </summary>
 public class AdjustStockDto
 {
+    /// <summary>Usage, Adjustment or Damaged. PurchaseReceived is set automatically when an order is received.</summary>
+    public StockMovementType MovementType { get; set; } = StockMovementType.Adjustment;
+
     [Required]
     public int Change { get; set; }
 
@@ -144,4 +147,23 @@ public class CreatePurchaseOrderItemDto
 public class UpdatePurchaseOrderDto : CreatePurchaseOrderDto
 {
     public PurchaseOrderStatus Status { get; set; }
+}
+
+/// <summary>
+/// One row of an item's stock history: change, quantity after, reason and who did it.
+/// Used by: Secretary, Admin.
+/// Used for: Inventory → Item → Stock history.
+/// </summary>
+public class StockMovementDto
+{
+    public int Id { get; set; }
+    public int InventoryItemId { get; set; }
+    public string InventoryItemName { get; set; } = string.Empty;
+    public StockMovementType MovementType { get; set; }
+    public int QuantityChange { get; set; }
+    public int QuantityAfter { get; set; }
+    public string? Reason { get; set; }
+    public int? PurchaseOrderId { get; set; }
+    public string PerformedByName { get; set; } = string.Empty;
+    public DateTime CreatedAt { get; set; }
 }

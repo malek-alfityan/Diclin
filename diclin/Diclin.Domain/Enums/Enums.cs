@@ -157,3 +157,32 @@ public enum PurchaseOrderStatus
     Received,
     Cancelled
 }
+
+/// <summary>
+/// How a patient paid.
+/// Used by: Secretary (record payment form).
+/// Used for: PatientPayment.PaymentMethod and payment reports.
+/// </summary>
+public enum PaymentMethod
+{
+    Cash,
+    Card,
+    BankTransfer
+}
+
+/// <summary>
+/// Why an inventory quantity changed.
+/// Used by: Inventory service (Secretary, Admin).
+/// Used for: StockMovement.MovementType and the stock history page.
+/// </summary>
+public enum StockMovementType
+{
+    /// <summary>Added when a purchase order is received.</summary>
+    PurchaseReceived,
+    /// <summary>Materials used in treatments.</summary>
+    Usage,
+    /// <summary>Manual correction after a stock count (positive or negative).</summary>
+    Adjustment,
+    /// <summary>Damaged or expired materials thrown away.</summary>
+    Damaged
+}

@@ -43,3 +43,27 @@ public class PurchaseOrderItemConfiguration : IEntityTypeConfiguration<PurchaseO
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+/// <summary>StockMovements table: history per item (newest first), optional purchase order, who made the change.</summary>
+public class StockMovementConfiguration : IEntityTypeConfiguration<StockMovement>
+{
+    public void Configure(EntityTypeBuilder<StockMovement> b)
+    {
+        b.HasOne(m => m.InventoryItem)
+            .WithMany(i => i.StockMovements)
+            .HasForeignKey(m => m.InventoryItemId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        b.HasOne(m => m.PurchaseOrder)
+            .WithMany()
+            .HasForeignKey(m => m.PurchaseOrderId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        b.HasOne(m => m.PerformedByUser)
+            .WithMany()
+            .HasForeignKey(m => m.PerformedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        b.HasIndex(m => new { m.InventoryItemId, m.CreatedAt });
+    }
+}

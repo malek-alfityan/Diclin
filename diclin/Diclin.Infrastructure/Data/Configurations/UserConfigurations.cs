@@ -60,3 +60,19 @@ public class PatientConfiguration : IEntityTypeConfiguration<Patient>
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+/// <summary>DentistWorkingHours table: one row per dentist per day; removed with the dentist.</summary>
+public class DentistWorkingHoursConfiguration : IEntityTypeConfiguration<DentistWorkingHours>
+{
+    public void Configure(EntityTypeBuilder<DentistWorkingHours> b)
+    {
+        b.HasIndex(w => new { w.DentistId, w.DayOfWeek }).IsUnique();
+
+        b.HasOne(w => w.Dentist)
+            .WithMany(d => d.WorkingHours)
+            .HasForeignKey(w => w.DentistId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        b.ToTable(t => t.HasCheckConstraint("CK_DentistWorkingHours_EndAfterStart", "[EndTime] > [StartTime]"));
+    }
+}

@@ -42,6 +42,9 @@ public class User : BaseEntity
     public Secretary? Secretary { get; set; }
     public Patient? Patient { get; set; }
 
+    // Active and past sign-in sessions
+    public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
+
     [NotMapped]
     public string FullName => string.Join(" ",
         new[] { FirstName, MiddleName, LastName }.Where(p => !string.IsNullOrWhiteSpace(p)));

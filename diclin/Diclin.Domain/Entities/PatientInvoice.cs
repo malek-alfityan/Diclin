@@ -39,6 +39,9 @@ public class PatientInvoice : BaseEntity
 
     public ICollection<PatientInvoiceItem> Items { get; set; } = new List<PatientInvoiceItem>();
 
+    /// <summary>Payment history; PaidAmount = sum of these amounts.</summary>
+    public ICollection<PatientPayment> Payments { get; set; } = new List<PatientPayment>();
+
     [NotMapped]
     public decimal RemainingAmount => TotalAmount - PaidAmount;
 }

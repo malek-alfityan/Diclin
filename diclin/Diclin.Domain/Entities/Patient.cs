@@ -46,6 +46,7 @@ public class Patient : BaseEntity
     public ICollection<Treatment> Treatments { get; set; } = new List<Treatment>();
     public ICollection<TreatmentPlan> TreatmentPlans { get; set; } = new List<TreatmentPlan>();
     public ICollection<PatientInvoice> Invoices { get; set; } = new List<PatientInvoice>();
+    public ICollection<PatientPayment> Payments { get; set; } = new List<PatientPayment>();
     public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
     public ICollection<QueueTicket> QueueTickets { get; set; } = new List<QueueTicket>();
 

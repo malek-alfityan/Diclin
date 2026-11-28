@@ -19,6 +19,18 @@ public class Dentist : BaseEntity
     [MaxLength(50)]
     public string? LicenseNumber { get; set; }
 
+    /// <summary>
+    /// Head (responsible) dentist: may view the appointments of all other dentists.
+    /// Normal dentists see only their own appointments. Set by the Admin.
+    /// </summary>
+    public bool IsHeadDentist { get; set; }
+
+    /// <summary>Length of one appointment slot in minutes; used with WorkingHours to build free slots.</summary>
+    public int AppointmentSlotMinutes { get; set; } = 30;
+
+    /// <summary>Fixed weekly schedule set by the dentist (one row per working day).</summary>
+    public ICollection<DentistWorkingHours> WorkingHours { get; set; } = new List<DentistWorkingHours>();
+
     public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
     public ICollection<Treatment> Treatments { get; set; } = new List<Treatment>();
     public ICollection<TreatmentPlan> TreatmentPlans { get; set; } = new List<TreatmentPlan>();

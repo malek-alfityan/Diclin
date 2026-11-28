@@ -28,6 +28,9 @@ public class InventoryItem : BaseEntity
 
     public ICollection<PurchaseOrderItem> PurchaseOrderItems { get; set; } = new List<PurchaseOrderItem>();
 
+    /// <summary>Every quantity change of this item (who, when, why).</summary>
+    public ICollection<StockMovement> StockMovements { get; set; } = new List<StockMovement>();
+
     [NotMapped]
     public bool IsLowStock => Quantity <= MinimumQuantity;
 }

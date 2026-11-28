@@ -23,6 +23,10 @@ public class ClinicDbContext(DbContextOptions<ClinicDbContext> options) : DbCont
     public DbSet<InventoryItem> InventoryItems => Set<InventoryItem>();
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
     public DbSet<PurchaseOrderItem> PurchaseOrderItems => Set<PurchaseOrderItem>();
+    public DbSet<StockMovement> StockMovements => Set<StockMovement>();
+    public DbSet<PatientPayment> PatientPayments => Set<PatientPayment>();
+    public DbSet<DentistWorkingHours> DentistWorkingHours => Set<DentistWorkingHours>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     /// <summary>
     /// Stores every enum as readable text in the database ("Male", "Pending"...) instead of numbers.
@@ -41,6 +45,9 @@ public class ClinicDbContext(DbContextOptions<ClinicDbContext> options) : DbCont
         StoreAsText<NotificationChannel>(configurationBuilder);
         StoreAsText<NotificationStatus>(configurationBuilder);
         StoreAsText<PurchaseOrderStatus>(configurationBuilder);
+        StoreAsText<PaymentMethod>(configurationBuilder);
+        StoreAsText<StockMovementType>(configurationBuilder);
+        StoreAsText<DayOfWeek>(configurationBuilder);
     }
 
     private static void StoreAsText<TEnum>(ModelConfigurationBuilder builder) where TEnum : struct, Enum

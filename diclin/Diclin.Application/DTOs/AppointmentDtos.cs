@@ -114,9 +114,9 @@ public class ChangeAppointmentStatusDto
 }
 
 /// <summary>
-/// Filters for the appointment schedule: patient, dentist, date range, status.
-/// Used by: Secretary, Dentist.
-/// Used for: Schedule page and appointment search.
+/// Filters for the appointment schedule (paged): period or date range, dentist, patient, status.
+/// Used by: Secretary (all dentists, or one chosen dentist), Dentist (own only; a head dentist may pick any dentist).
+/// Used for: This week / this month / custom range lists. Today's full list uses its own unpaged endpoint.
 /// </summary>
 public class AppointmentFilterDto : PagingParams
 {
@@ -126,6 +126,9 @@ public class AppointmentFilterDto : PagingParams
     public DateOnly? ToDate { get; set; }
     public AppointmentStatus? Status { get; set; }
     public string? PatientName { get; set; }
+
+    /// <summary>Quick range: Daily = today, Weekly = this week, Monthly = this month. Ignored when FromDate/ToDate are sent.</summary>
+    public DashboardPeriod? Period { get; set; }
 }
 
 /// <summary>
@@ -139,4 +142,19 @@ public class AvailableSlotDto
     public DateOnly Date { get; set; }
     public TimeOnly StartTime { get; set; }
     public TimeOnly EndTime { get; set; }
+}
+
+/// <summary>
+/// One slot on the public schedule: dentist, time and whether it is taken. Contains NO patient data.
+/// Used by: Anyone, even without signing in (read-only).
+/// Used for: Public schedule page so visitors can see busy/free times before booking.
+/// </summary>
+public class PublicScheduleSlotDto
+{
+    public int DentistId { get; set; }
+    public string DentistName { get; set; } = string.Empty;
+    public DateOnly Date { get; set; }
+    public TimeOnly StartTime { get; set; }
+    public TimeOnly EndTime { get; set; }
+    public bool IsBooked { get; set; }
 }
