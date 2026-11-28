@@ -2,11 +2,12 @@ using System.Security.Claims;
 using Diclin.Application.Common.Security;
 using Diclin.Application.Interfaces.Security;
 using Diclin.Domain.Enums;
+using Microsoft.AspNetCore.Http;
 
-namespace Diclin.Api.Security;
+namespace Diclin.Infrastructure.Security;
 
 /// <summary>
-/// Reads the signed-in user from the validated JWT claims of the current HTTP request.
+/// Reads the signed-in user from the claims of the current HTTP request (JWT in the API, cookie in the MVC portals).
 /// Used by: Application services through ICurrentUser (they never touch HttpContext themselves).
 /// Used for: Permission checks such as "a dentist sees only own appointments unless head dentist".
 /// Returns null/false values for anonymous requests.

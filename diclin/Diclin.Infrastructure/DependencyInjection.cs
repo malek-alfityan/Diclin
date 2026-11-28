@@ -35,9 +35,14 @@ public static class DependencyInjection
         // Module repositories (extra queries on top of the generic repository)
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddScoped<IPatientRepository, PatientRepository>();
 
         // Password hashing (used by API login and, later, MVC cookie login)
         services.AddSingleton<IPasswordHasher, PasswordHasherService>();
+
+        // Who is calling: read from the request claims (JWT in the API, cookie in the MVC portals)
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUser, CurrentUserService>();
 
         return services;
     }

@@ -1,7 +1,6 @@
 using System.Text;
 using System.Threading.RateLimiting;
 using Diclin.Application.Common.Security;
-using Diclin.Application.Interfaces.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
@@ -12,7 +11,7 @@ namespace Diclin.Api.Security;
 /// Used by: Diclin.Api Program.cs.
 /// Used for:
 ///   - Validating "Authorization: Bearer ..." on every request (signature, issuer, audience, expiry).
-///   - Reading the signed-in user (ICurrentUser) inside Application services.
+///   - (The signed-in user, ICurrentUser, is registered in Infrastructure for both hosts.)
 ///   - Limiting login attempts per IP address to slow down password guessing.
 /// Missing/invalid token → 401, wrong role → 403; both get the standard error body (ProblemDetailsSetup).
 /// </summary>
@@ -52,9 +51,6 @@ public static class JwtAuthenticationSetup
                     RoleClaimType = ClinicClaimTypes.Role
                 };
             });
-
-        services.AddHttpContextAccessor();
-        services.AddScoped<ICurrentUser, CurrentUserService>();
 
         services.AddRateLimiter(options =>
         {

@@ -3,7 +3,7 @@
 > مرجع واحد لهيكل المشروع: أين يوجد كل شيء، كيف يمر الطلب بين الطبقات، ومن يستطيع استدعاء ماذا.
 > حدّث هذا الملف مع كل وحدة جديدة.
 
-**الحالة:** المراحل 1–5 منتهية (الطبقات، الأساسيات، الأخطاء والسجلات، JWT، الـ Mapping). المرحلة 6 (وحدات العمل) قادمة.
+**الحالة:** المراحل 1–5 منتهية. المرحلة 6 جارية: ✅ المرضى — باقي الوحدات قادمة.
 
 ---
 
@@ -49,26 +49,26 @@ diclin/
 ├── Diclin.Application/
 │   ├── Common/
 │   │   ├── Exceptions/  AppException وأنواعه الستة
-│   │   ├── Paging/      PagingParams، PagedResult، PagedQuery، SortExtensions
+│   │   ├── Paging/      PagingParams، PagedResult، PagedQuery، SortExtensions، FilterExpressions
 │   │   └── Security/    JwtSettings، ClinicClaimTypes
 │   ├── DTOs/            ملف لكل وحدة
 │   ├── Interfaces/
-│   │   ├── Persistence/ IGenericRepository، IUnitOfWork، IUserRepository، IRefreshTokenRepository
+│   │   ├── Persistence/ IGenericRepository، IUnitOfWork، IUserRepository، IRefreshTokenRepository، IPatientRepository
 │   │   └── Security/    IJwtTokenGenerator، IRefreshTokenFactory، IPasswordHasher، ICurrentUser
 │   ├── Mapping/         AutoMapper Profile لكل وحدة (القسم 6)
-│   ├── Services/        Service لكل وحدة (Auth جاهز، الباقي في المرحلة 6)
+│   ├── Services/        Service لكل وحدة: Auth/، Patients/ (الباقي في المرحلة 6)
 │   └── DependencyInjection.cs   AddApplication، AddJwtAuthService
 │
 ├── Diclin.Infrastructure/
 │   ├── Data/            ClinicDbContext، Configurations/، Migrations/، DbSeeder
 │   ├── Repositories/    GenericRepository، UnitOfWork، Repositories الوحدات
-│   ├── Security/        JwtTokenGenerator، RefreshTokenFactory، PasswordHasherService
+│   ├── Security/        JwtTokenGenerator، RefreshTokenFactory، PasswordHasherService، CurrentUserService
 │   └── DependencyInjection.cs   AddInfrastructure، AddJwtTokens، InitializeDatabaseAsync
 │
 ├── Diclin.Api/
 │   ├── Controllers/     Controller لكل وحدة
 │   ├── ErrorHandling/   GlobalExceptionHandler، ErrorStatusCodes، ProblemDetailsSetup
-│   ├── Security/        JwtAuthenticationSetup، AuthorizationPolicies، CurrentUserService
+│   ├── Security/        JwtAuthenticationSetup، AuthorizationPolicies
 │   └── Program.cs
 │
 ├── Diclin.Web/          بوابات MVC (Areas: Admin, Dentist, Secretary, Patient)
@@ -195,11 +195,30 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 | `POST change-password` | مطلوب | تغيير كلمة المرور + إنهاء كل الجلسات |
 | `GET me` | مطلوب | المستخدم الحالي |
 
-### ⏳ المرحلة 6 — الخطة
+### ✅ جاهز — المرضى (`/api/v1/patients`)
+
+| الطلب | من | الوظيفة |
+|---|---|---|
+| `GET /` | Staff | قائمة مقسّمة: `pageNumber`، `pageSize` (حد أقصى 50)، `searchTerm` (كل كلمة تطابق جزءاً من الاسم أو الهاتف)، `name`، `phoneNumber`، `sortBy` (`firstName` افتراضي، `lastName`، `dateOfBirth`، `createdAt`)، `sortDescending` |
+| `GET /{patientId}` | Staff أو المريض | ملف المريض الكامل؛ المريض يفتح ملفه أو ملف من هو وليّ أمره فقط (وإلا 403) |
+| `GET /me` | Patient | ملف المريض المسجّل |
+| `POST /` | Secretary/Admin | تسجيل مريض → 201 |
+| `PUT /{patientId}` | Secretary/Admin | تعديل البيانات الشخصية والطبية |
+| `POST /{patientId}/login` | Secretary/Admin | تفعيل دخول المريض (هاتف + كلمة مرور) |
+| `PUT /{patientId}/guardian` | Secretary/Admin | ربط المريض بوليّ أمر |
+| `PUT /{patientId}/notification-phone` | Secretary/Admin | رقم إشعارات خاص أو العودة للافتراضي |
+
+**قواعد المرضى (`PatientService`):**
+- البالغ (18+) يحتاج رقم هاتف للدخول؛ القاصر يحتاج وليّ أمر ويمكن أن يكون بلا رقم.
+- رقم الهاتف لحساب واحد فقط (409).
+- وليّ الأمر مريض بالغ آخر (422 إن كان قاصراً).
+- رقم الإشعارات: الرقم الخاص إن وُجد، وإلا البالغ ← رقمه، القاصر ← رقم إشعارات وليّ أمره. إذا تغيّر رقم وليّ الأمر يتبعه التابعون تلقائياً.
+- لا يمكن حذف رقم الدخول لمريض لديه كلمة مرور. لا يُحذف المرضى أبداً (السجل الطبي والمالي).
+
+### ⏳ المرحلة 6 — الباقي
 
 | الوحدة | المسار | من | ملاحظات |
 |---|---|---|---|
-| المرضى | `/api/v1/patients` | DentistOrSecretary (المريض: ملفه فقط) | **بحث + فلترة + Paging** (الأهم) |
 | المواعيد — اليوم | `/api/v1/appointments/today` | DentistOrSecretary | **بدون Paging**، مرتبة من أول موعد لآخر موعد |
 | المواعيد — قائمة | `/api/v1/appointments` | DentistOrSecretary | أسبوع/شهر/مدى + طبيب معيّن، **Paging** |
 | المواعيد — طلب | `/api/v1/appointments/requests` | PatientOnly | يُنشأ Pending ويحتاج موافقة |

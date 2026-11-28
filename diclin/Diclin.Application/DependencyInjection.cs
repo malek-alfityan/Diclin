@@ -1,4 +1,5 @@
 using Diclin.Application.Services.Auth;
+using Diclin.Application.Services.Patients;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Diclin.Application;
@@ -25,6 +26,9 @@ public static class DependencyInjection
             if (!string.IsNullOrWhiteSpace(autoMapperLicenseKey))
                 config.LicenseKey = autoMapperLicenseKey;
         }, typeof(DependencyInjection).Assembly);
+
+        // Business services (one per module)
+        services.AddScoped<IPatientService, PatientService>();
 
         return services;
     }
