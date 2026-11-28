@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Diclin.Application.Common.Paging;
 using Diclin.Domain.Enums;
 
 namespace Diclin.Application.DTOs;
@@ -25,6 +26,30 @@ public class TreatmentDto
     public string? MedicalNotes { get; set; }
     public int? InvoiceId { get; set; }
     public decimal? InvoiceTotal { get; set; }
+
+    /// <summary>
+    /// Services done in this visit (the lines of its invoice). Empty when nothing was billed.
+    /// Filled only on the single-visit page (GET /treatments/{id}); lists leave it empty and show InvoiceTotal.
+    /// </summary>
+    public List<PatientInvoiceItemDto> Services { get; set; } = new();
+}
+
+/// <summary>
+/// Filters + paging for the visits list. All filters are optional.
+/// Used by: Dentist, Secretary (GET /api/v1/treatments).
+/// Used for: Visit history of a patient, of a dentist, or of a date range.
+/// </summary>
+public class TreatmentSearchDto : PagingParams
+{
+    public int? PatientId { get; set; }
+    public int? DentistId { get; set; }
+    public int? TreatmentPlanId { get; set; }
+
+    /// <summary>First visit day to include (clinic local date).</summary>
+    public DateOnly? FromDate { get; set; }
+
+    /// <summary>Last visit day to include (clinic local date).</summary>
+    public DateOnly? ToDate { get; set; }
 }
 
 /// <summary>
@@ -68,6 +93,18 @@ public class UpdateTreatmentDto
 }
 
 // ---------- Treatment Plan ----------
+
+/// <summary>
+/// Filters + paging for the treatment plans list. All filters are optional.
+/// Used by: Dentist, Secretary (GET /api/v1/treatment-plans).
+/// Used for: Open plans of a patient, plans of a dentist, plans by status.
+/// </summary>
+public class TreatmentPlanSearchDto : PagingParams
+{
+    public int? PatientId { get; set; }
+    public int? DentistId { get; set; }
+    public TreatmentPlanStatus? Status { get; set; }
+}
 
 /// <summary>
 /// Read model of a treatment plan with patient, dentist and service names.

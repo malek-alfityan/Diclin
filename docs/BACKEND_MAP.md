@@ -3,7 +3,7 @@
 > مرجع واحد لهيكل المشروع: أين يوجد كل شيء، كيف يمر الطلب بين الطبقات، ومن يستطيع استدعاء ماذا.
 > حدّث هذا الملف مع كل وحدة جديدة.
 
-**الحالة:** المراحل 1–5 منتهية. المرحلة 6 جارية: ✅ المرضى (+ الأرشيف) ✅ المواعيد ودوام الأطباء والجدول العام ✅ الطاقم — باقي الوحدات قادمة.
+**الحالة:** المراحل 1–5 منتهية. المرحلة 6 جارية: ✅ المرضى (+ الأرشيف) ✅ المواعيد ودوام الأطباء والجدول العام ✅ الطاقم ✅ الزيارات وخطط العلاج وقائمة الخدمات — باقي الوحدات قادمة.
 
 ---
 
@@ -53,10 +53,10 @@ diclin/
 │   │   └── Security/    JwtSettings، ClinicClaimTypes
 │   ├── DTOs/            ملف لكل وحدة
 │   ├── Interfaces/
-│   │   ├── Persistence/ IGenericRepository، IUnitOfWork، IUserRepository، IRefreshTokenRepository، IPatientRepository، IDentistRepository، IAppointmentRepository
+│   │   ├── Persistence/ IGenericRepository، IUnitOfWork، IUserRepository، IRefreshTokenRepository، IPatientRepository، IDentistRepository، IAppointmentRepository، ITreatmentRepository، ITreatmentPlanRepository
 │   │   └── Security/    IJwtTokenGenerator، IRefreshTokenFactory، IPasswordHasher، ICurrentUser
 │   ├── Mapping/         AutoMapper Profile لكل وحدة (القسم 6)
-│   ├── Services/        Service لكل وحدة: Auth/، Patients/، Appointments/ (+ BookingRules: كل أرقام الحجز)، Staff/
+│   ├── Services/        Service لكل وحدة: Auth/، Patients/، Appointments/ (+ BookingRules: كل أرقام الحجز)، Staff/، Treatments/ (الزيارات والخطط)، Billing/ (قائمة الخدمات)
 │   └── DependencyInjection.cs   AddApplication، AddJwtAuthService
 │
 ├── Diclin.Infrastructure/
@@ -173,7 +173,7 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 | `StaffMappingProfile` | Dentist → DentistDto، DentistScheduleDto؛ Secretary → SecretaryDto؛ DentistWorkingHours → WorkingDayDto | WorkingDayDto → DentistWorkingHours؛ SetHeadDentistDto → Dentist | — |
 | `PatientMappingProfile` | Patient → PatientDto، PatientDetailsDto | Create/UpdatePatientDto → User + Patient | Password، NotificationPhoneNumber، Role |
 | `AppointmentMappingProfile` | Appointment → AppointmentDto، PublicScheduleSlotDto | Request/Create/UpdateAppointmentDto → Appointment | EndTime لطلبات المريض، PatientId، تغيير الحالة |
-| `TreatmentMappingProfile` | Treatment → TreatmentDto؛ TreatmentPlan → TreatmentPlanDto | Create/UpdateTreatmentDto، Create/UpdateTreatmentPlanDto | DentistId، بنود الفاتورة، CompletedAt |
+| `TreatmentMappingProfile` | Treatment → TreatmentDto؛ TreatmentPlan → TreatmentPlanDto | Create/UpdateTreatmentDto، Create/UpdateTreatmentPlanDto | DentistId، بنود الفاتورة، ربط الخطة عند التعديل، الحالة و CompletedAt |
 | `BillingMappingProfile` | Service، PatientInvoice (ملخص + تفاصيل)، PatientInvoiceItem، PatientPayment | Create/UpdateServiceDto، CreatePatientInvoiceItemDto، RecordPaymentDto | السعر الافتراضي، المجاميع، PaymentStatus، من سجّل الدفعة |
 | `InventoryMappingProfile` | InventoryItem، StockMovement، PurchaseOrder، PurchaseOrderItem | Create/UpdateInventoryItemDto، AdjustStockDto، Create/UpdatePurchaseOrderDto، CreatePurchaseOrderItemDto | بنود الطلب وأسعارها، تغيير الحالة، QuantityAfter |
 | `QueueMappingProfile` | QueueTicket → QueueTicketDto؛ DentalRoom → DentalRoomDto | CreateDentalRoomDto، UpdateRoomStatusDto | PeopleAhead، شاشات الملخص |
@@ -281,13 +281,57 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 - **لا حذف للطاقم — تعطيل** (المواعيد والزيارات والدفعات مرتبطة بهم). لا يمكنك تعطيل نفسك (لذلك يبقى Admin واحد على الأقل دائماً)، ولا تعطيل طبيب لديه مواعيد قادمة (422). الطبيب المعطّل يختفي من قائمة الحجز.
 - يمكن أن يكون أكثر من طبيب مسؤول؛ فقط الطبيب النشط. التغيير يصل لتوكن الطبيب عند التجديد التالي (15 دقيقة كحد أقصى).
 
+### ✅ جاهز — الزيارات (`/api/v1/treatments`)
+
+| الطلب | من | الوظيفة |
+|---|---|---|
+| `GET /` | Staff | زيارات مقسّمة: `patientId`، `dentistId`، `treatmentPlanId`، `fromDate`/`toDate` (حد 366 يوماً)، `sortBy` (`visitDate` — الأحدث أولاً افتراضياً، `patientName`، `dentistName`) |
+| `GET /mine` | المريض | زياراته وزيارات من هو وليّ أمرهم |
+| `GET /{treatmentId}` | مسجّل دخول | زيارة واحدة مع الخدمات (بنود فاتورتها)؛ المريض: لنفسه/لتابعيه فقط (403) |
+| `POST /` | الطبيب | تسجيل زيارة ← 201 |
+| `PUT /{treatmentId}` | الطبيب كاتبها فقط | تعديل التشخيص والملاحظات وربط الخطة |
+
+**سير تسجيل الزيارة (`TreatmentService.CreateAsync`) بالترتيب:**
+1. الطبيب من التوكن (`dentist_id`) — لا يُرسل من الواجهة. غير الطبيب ← 403.
+2. المريض موجود (404) وغير مؤرشف (422).
+3. الموعد (اختياري؛ فارغ = حالة طارئة/بدون موعد): لنفس المريض (400)، لنفس الطبيب (403)، Approved أو Completed، يومه اليوم أو قبله (422)، وليس له زيارة مسجلة (409 — زيارة واحدة لكل موعد).
+4. الخطة (اختيارية): لنفس المريض (400) وحالتها Planned أو InProgress (422).
+5. الخدمات: كل بند = خدمة **فعّالة** + رقم السن (حد 50 بنداً). السعر = سعر القائمة الآن، أو سعر يكتبه الطبيب (خصم مثلاً).
+6. الحفظ في **عملية واحدة** (`SaveChangesAsync` مرة واحدة — إما يُحفظ كل شيء أو لا شيء):
+   - صف الزيارة (`VisitDate` = الآن UTC).
+   - الموعد Approved ← **Completed** وتُحذف تذكيراته غير المرسلة.
+   - الخطة Planned ← **InProgress**.
+   - إذا وُجدت خدمات: **فاتورة** واحدة رقمها `INV-yyyyMMdd-0001` (تسلسل يومي)، المجموع = مجموع البنود، المدفوع 0، الحالة Unpaid. بدون خدمات ← بدون فاتورة.
+7. بنود الفاتورة لا تُعدّل من الزيارة؛ تصحيحها من وحدة الفواتير. تغيير سعر الخدمة لاحقاً لا يغيّر الفواتير القديمة (كل بند يحفظ سعره).
+- **القراءة:** كل الأطباء والسكرتيرة يقرؤون كل الزيارات (السجل الطبي يلزم من يعالج المريض) — قيد "الطبيب يرى مواعيده فقط" خاص بالجدول. ملف المؤرشف يُقرأ ولا تُضاف له زيارات.
+- **لا حذف للزيارات** — جزء من السجل الطبي والمالي.
+
+### ✅ جاهز — خطط العلاج (`/api/v1/treatment-plans`)
+
+| الطلب | من | الوظيفة |
+|---|---|---|
+| `GET /` | Staff | خطط مقسّمة: `patientId`، `dentistId`، `status`، `sortBy` (`createdAt` — الأحدث أولاً، `title`، `status`، `estimatedCost`) |
+| `GET /mine` | المريض | خططه وخطط تابعيه |
+| `GET /{treatmentPlanId}` | مسجّل دخول | خطة واحدة (المريض: لنفسه/تابعيه) — زياراتها: `GET /treatments?treatmentPlanId=` |
+| `POST /` | الطبيب | خطة جديدة ← Planned. التكلفة 0 + خدمة مختارة ← التكلفة = سعر الخدمة |
+| `PUT /{treatmentPlanId}` | الطبيب منشئها أو الطبيب المسؤول | تعديل + تقديم الحالة |
+
+**حالات الخطة:** `Planned → InProgress | Completed | Cancelled` ، `InProgress → Completed | Cancelled`. لا رجوع للخلف (422). Completed/Cancelled = خطة مغلقة: لا تعديل ولا زيارات جديدة (422). Completed يضع `CompletedAt`. أول زيارة تنقل Planned ← InProgress تلقائياً.
+
+### ✅ جاهز — قائمة الخدمات والأسعار (`/api/v1/services`)
+
+| الطلب | من | الوظيفة |
+|---|---|---|
+| `GET /?includeInactive=false` | Staff | الخدمات مرتبة بالاسم (قائمة صغيرة بدون Paging) |
+| `GET /{serviceId}` | Staff | خدمة واحدة |
+| `POST /` | Admin | إضافة خدمة — الاسم فريد (409) |
+| `PUT /{serviceId}` | Admin | تعديل الاسم/السعر، أو `isActive=false` لإيقافها (لا حذف — بنود الفواتير القديمة تشير إليها) |
+
 ### ⏳ المرحلة 6 — الباقي
 
 | الوحدة | المسار | من | ملاحظات |
 |---|---|---|---|
-| الزيارات والخطط | `/api/v1/treatments`، `/treatment-plans` | DentistOnly (قراءة: Staff + المريض لنفسه) | |
 | الفواتير والدفعات | `/api/v1/invoices`، `/payments` | SecretaryOrAdmin (المريض: لنفسه) | سجل دفعات مرتبط بملف المريض |
-| الخدمات | `/api/v1/services` | قراءة: Staff؛ تعديل: AdminOnly | |
 | المخزون | `/api/v1/inventory`، `/purchase-orders` | SecretaryOrAdmin | كل تغيير يكتب StockMovement |
 | الطابور والغرف | `/api/v1/queue`، `/rooms` | DentistOrSecretary (المريض: حالته) | |
 | الإشعارات | `/api/v1/notifications` | SecretaryOrAdmin (المريض: إشعاراته) | |

@@ -16,7 +16,8 @@ namespace Diclin.Application.Mapping;
 ///   UpdateTreatmentPlanDto → TreatmentPlan     (dentist edits a plan)
 ///
 /// Not mapped on purpose (set by the service): DentistId (the signed-in dentist),
-/// CreateTreatmentDto.Services (becomes the visit invoice lines), CompletedAt (set when Status becomes Completed).
+/// CreateTreatmentDto.Services (becomes the visit invoice lines), UpdateTreatmentDto.TreatmentPlanId (checked first),
+/// UpdateTreatmentPlanDto.Status and CompletedAt (allowed status changes are checked by TreatmentPlanService).
 /// </summary>
 public class TreatmentMappingProfile : Profile
 {
@@ -27,12 +28,16 @@ public class TreatmentMappingProfile : Profile
             .ForMember(dto => dto.DentistName, options => options.MapFrom(treatment => treatment.Dentist.User.FullName))
             .ForMember(dto => dto.TreatmentPlanTitle, options => options.MapFrom(treatment => treatment.TreatmentPlan != null ? treatment.TreatmentPlan.Title : null))
             .ForMember(dto => dto.InvoiceId, options => options.MapFrom(treatment => treatment.Invoice != null ? treatment.Invoice.Id : (int?)null))
-            .ForMember(dto => dto.InvoiceTotal, options => options.MapFrom(treatment => treatment.Invoice != null ? treatment.Invoice.TotalAmount : (decimal?)null));
+            .ForMember(dto => dto.InvoiceTotal, options => options.MapFrom(treatment => treatment.Invoice != null ? treatment.Invoice.TotalAmount : (decimal?)null))
+            .ForMember(dto => dto.Services, options => options.MapFrom(treatment => treatment.Invoice != null ? treatment.Invoice.Items : new List<PatientInvoiceItem>()));
 
         CreateMap<CreateTreatmentDto, Treatment>(MemberList.Source)
             .ForSourceMember(dto => dto.Services, options => options.DoNotValidate());
 
-        CreateMap<UpdateTreatmentDto, Treatment>(MemberList.Source);
+        // TreatmentPlanId is checked and set by the service (the plan must belong to the same patient)
+        CreateMap<UpdateTreatmentDto, Treatment>(MemberList.Source)
+            .ForSourceMember(dto => dto.TreatmentPlanId, options => options.DoNotValidate())
+            .ForMember(treatment => treatment.TreatmentPlanId, options => options.Ignore());
 
         CreateMap<TreatmentPlan, TreatmentPlanDto>()
             .ForMember(dto => dto.PatientName, options => options.MapFrom(plan => plan.Patient.User.FullName))
@@ -41,6 +46,9 @@ public class TreatmentMappingProfile : Profile
 
         CreateMap<CreateTreatmentPlanDto, TreatmentPlan>(MemberList.Source);
 
-        CreateMap<UpdateTreatmentPlanDto, TreatmentPlan>(MemberList.Source);
+        // Status goes through the service (allowed transitions, CompletedAt)
+        CreateMap<UpdateTreatmentPlanDto, TreatmentPlan>(MemberList.Source)
+            .ForSourceMember(dto => dto.Status, options => options.DoNotValidate())
+            .ForMember(plan => plan.Status, options => options.Ignore());
     }
 }
