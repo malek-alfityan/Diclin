@@ -1,6 +1,7 @@
 using Diclin.Application.Services.Appointments;
 using Diclin.Application.Services.Auth;
 using Diclin.Application.Services.Patients;
+using Diclin.Application.Services.Staff;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Diclin.Application;
@@ -32,6 +33,7 @@ public static class DependencyInjection
         services.AddScoped<IPatientService, PatientService>();
         services.AddScoped<IAppointmentService, AppointmentService>();
         services.AddScoped<IDentistScheduleService, DentistScheduleService>();
+        services.AddScoped<IStaffService, StaffService>();
 
         return services;
     }

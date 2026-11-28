@@ -3,7 +3,7 @@
 > مرجع واحد لهيكل المشروع: أين يوجد كل شيء، كيف يمر الطلب بين الطبقات، ومن يستطيع استدعاء ماذا.
 > حدّث هذا الملف مع كل وحدة جديدة.
 
-**الحالة:** المراحل 1–5 منتهية. المرحلة 6 جارية: ✅ المرضى (+ الأرشيف) ✅ المواعيد ودوام الأطباء والجدول العام — باقي الوحدات قادمة.
+**الحالة:** المراحل 1–5 منتهية. المرحلة 6 جارية: ✅ المرضى (+ الأرشيف) ✅ المواعيد ودوام الأطباء والجدول العام ✅ الطاقم — باقي الوحدات قادمة.
 
 ---
 
@@ -56,7 +56,7 @@ diclin/
 │   │   ├── Persistence/ IGenericRepository، IUnitOfWork، IUserRepository، IRefreshTokenRepository، IPatientRepository، IDentistRepository، IAppointmentRepository
 │   │   └── Security/    IJwtTokenGenerator، IRefreshTokenFactory، IPasswordHasher، ICurrentUser
 │   ├── Mapping/         AutoMapper Profile لكل وحدة (القسم 6)
-│   ├── Services/        Service لكل وحدة: Auth/، Patients/، Appointments/ (+ BookingRules: كل أرقام الحجز)
+│   ├── Services/        Service لكل وحدة: Auth/، Patients/، Appointments/ (+ BookingRules: كل أرقام الحجز)، Staff/
 │   └── DependencyInjection.cs   AddApplication، AddJwtAuthService
 │
 ├── Diclin.Infrastructure/
@@ -169,7 +169,7 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 
 | Profile | قراءة (Entity → DTO) | كتابة (DTO → Entity) | يُترك للـ Service |
 |---|---|---|---|
-| `UserMappingProfile` | User → UserDto، CurrentUserDto | CreateUserDto، UpdateUserDto → User | PasswordHash، بيانات ملف الطبيب |
+| `UserMappingProfile` | User → UserDto، StaffUserDto، CurrentUserDto | CreateUserDto، UpdateUserDto → User | PasswordHash، الدور، التفعيل، ملف الطبيب/السكرتيرة |
 | `StaffMappingProfile` | Dentist → DentistDto، DentistScheduleDto؛ Secretary → SecretaryDto؛ DentistWorkingHours → WorkingDayDto | WorkingDayDto → DentistWorkingHours؛ SetHeadDentistDto → Dentist | — |
 | `PatientMappingProfile` | Patient → PatientDto، PatientDetailsDto | Create/UpdatePatientDto → User + Patient | Password، NotificationPhoneNumber، Role |
 | `AppointmentMappingProfile` | Appointment → AppointmentDto، PublicScheduleSlotDto | Request/Create/UpdateAppointmentDto → Appointment | EndTime لطلبات المريض، PatientId، تغيير الحالة |
@@ -262,11 +262,29 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 
 `GET /?dentistId=&fromDate=&toDate=` ← كل فترات أيام الدوام مع `isBooked`، افتراضياً 7 أيام، حد أقصى 31 يوماً. **لا يحتوي أي بيانات مرضى** (مختبر).
 
+### ✅ جاهز — الطاقم (`/api/v1/users`) — Admin فقط
+
+| الطلب | الوظيفة |
+|---|---|
+| `GET /` | قائمة الطاقم المقسّمة: `role` (Admin/Dentist/Secretary)، `isActive`، `searchTerm` (اسم أو هاتف)، `sortBy` (`firstName` افتراضي، `lastName`، `role`، `createdAt`) |
+| `GET /{userId}` | حساب واحد مع ملفه (تخصص الطبيب، رقم الترخيص، طبيب مسؤول / تاريخ تعيين السكرتيرة) |
+| `POST /` | إنشاء حساب طاقم → 201 (يُنشأ ملف Dentist أو Secretary تلقائياً) |
+| `PUT /{userId}` | تعديل الاسم، البريد، رقم الدخول، بيانات الملف، وكلمة مرور جديدة اختيارية (تُنهي كل جلساته) |
+| `POST /{userId}/deactivate` | تعطيل الحساب (لا يدخل، تُنهى جلساته) |
+| `POST /{userId}/activate` | إعادة التفعيل |
+| `PUT /api/v1/dentists/{dentistId}/head-dentist` | تعيين/إلغاء **الطبيب المسؤول** |
+
+**قواعد الطاقم (`StaffService`):**
+- المرضى لا يُنشؤون هنا (400) ولا يظهرون في القائمة (404) — مكانهم `/patients`.
+- **الدور ثابت بعد الإنشاء** (تحويل طبيب لسكرتيرة يترك مواعيده وزياراته في المكان الخطأ — أنشئ حساباً جديداً).
+- رقم الدخول لحساب واحد فقط (409). كلمة المرور قوية (8+، كبير، صغير، رقم، رمز).
+- **لا حذف للطاقم — تعطيل** (المواعيد والزيارات والدفعات مرتبطة بهم). لا يمكنك تعطيل نفسك (لذلك يبقى Admin واحد على الأقل دائماً)، ولا تعطيل طبيب لديه مواعيد قادمة (422). الطبيب المعطّل يختفي من قائمة الحجز.
+- يمكن أن يكون أكثر من طبيب مسؤول؛ فقط الطبيب النشط. التغيير يصل لتوكن الطبيب عند التجديد التالي (15 دقيقة كحد أقصى).
+
 ### ⏳ المرحلة 6 — الباقي
 
 | الوحدة | المسار | من | ملاحظات |
 |---|---|---|---|
-| الطاقم | `/api/v1/users`، `/dentists` | AdminOnly | يشمل تعيين الطبيب المسؤول |
 | الزيارات والخطط | `/api/v1/treatments`، `/treatment-plans` | DentistOnly (قراءة: Staff + المريض لنفسه) | |
 | الفواتير والدفعات | `/api/v1/invoices`، `/payments` | SecretaryOrAdmin (المريض: لنفسه) | سجل دفعات مرتبط بملف المريض |
 | الخدمات | `/api/v1/services` | قراءة: Staff؛ تعديل: AdminOnly | |

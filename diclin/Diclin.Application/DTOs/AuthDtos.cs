@@ -118,10 +118,14 @@ public class CreateUserDto : PersonInfoDto
 
     [MaxLength(50)]
     public string? LicenseNumber { get; set; }
+
+    // Secretary only
+    public DateOnly? HireDate { get; set; }
 }
 
 /// <summary>
-/// Form input to edit a staff account; optional new password.
+/// Form input to edit a staff account: name, email, login phone, optional new password, profile fields.
+/// The role cannot be changed (create a new account instead); activation has its own endpoints.
 /// Used by: Admin.
 /// Used for: Admin area → Users → Edit.
 /// </summary>
@@ -131,15 +135,49 @@ public class UpdateUserDto : PersonInfoDto
     [RegularExpression(ValidationRules.PhonePattern, ErrorMessage = ValidationRules.PhoneMessage)]
     public string PhoneNumber { get; set; } = string.Empty;
 
-    [Required]
-    public UserRole Role { get; set; }
-
-    public bool IsActive { get; set; } = true;
-
-    /// <summary>Leave empty to keep the current password.</summary>
+    /// <summary>Leave empty to keep the current password. A new password signs the user out everywhere.</summary>
     [DataType(DataType.Password)]
     [RegularExpression(ValidationRules.PasswordPattern, ErrorMessage = ValidationRules.PasswordMessage)]
     public string? NewPassword { get; set; }
+
+    // Dentist only
+    [MaxLength(100)]
+    public string? Specialization { get; set; }
+
+    [MaxLength(50)]
+    public string? LicenseNumber { get; set; }
+
+    // Secretary only
+    public DateOnly? HireDate { get; set; }
+}
+
+/// <summary>
+/// A staff account with its profile: Dentist (specialization, license, head dentist) or Secretary (hire date).
+/// Used by: Admin.
+/// Used for: Staff list and staff details (users endpoints).
+/// </summary>
+public class StaffUserDto : UserDto
+{
+    public int? DentistId { get; set; }
+    public string? Specialization { get; set; }
+    public string? LicenseNumber { get; set; }
+    public bool IsHeadDentist { get; set; }
+    public int? SecretaryId { get; set; }
+    public DateOnly? HireDate { get; set; }
+}
+
+/// <summary>
+/// Staff list filters: role, active/inactive, plus search text (name or phone), paging and sort.
+/// Used by: Admin.
+/// Used for: GET users (patients are listed under /patients, not here).
+/// </summary>
+public class StaffSearchDto : Diclin.Application.Common.Paging.PagingParams
+{
+    /// <summary>Admin, Dentist or Secretary. Empty = all staff.</summary>
+    public UserRole? Role { get; set; }
+
+    /// <summary>true = active only, false = deactivated only, empty = both.</summary>
+    public bool? IsActive { get; set; }
 }
 
 // ---------- JWT (Diclin.Api) ----------
