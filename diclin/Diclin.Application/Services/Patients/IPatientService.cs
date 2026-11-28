@@ -10,8 +10,17 @@ namespace Diclin.Application.Services.Patients;
 /// </summary>
 public interface IPatientService
 {
-    /// <summary>Paged patient list with search by name/phone and sorting. Staff only.</summary>
+    /// <summary>Paged list of ACTIVE patients with search by name/phone and sorting. Staff only.</summary>
     Task<PagedResult<PatientDto>> SearchAsync(PatientSearchDto patientSearch, CancellationToken cancellationToken = default);
+
+    /// <summary>Paged list of archived patients (same search options). Staff only.</summary>
+    Task<PagedResult<PatientDto>> SearchArchiveAsync(PatientSearchDto patientSearch, CancellationToken cancellationToken = default);
+
+    /// <summary>Moves a patient to the archive: hidden from the normal list, login disabled, sessions ended.</summary>
+    Task<PatientDetailsDto> ArchiveAsync(int patientId, ArchivePatientDto archivePatientDto, CancellationToken cancellationToken = default);
+
+    /// <summary>Brings an archived patient back to the normal list and re-enables the login.</summary>
+    Task<PatientDetailsDto> RestoreAsync(int patientId, CancellationToken cancellationToken = default);
 
     /// <summary>Full patient file. Staff: any patient. Patient: own file or a dependent's file only.</summary>
     Task<PatientDetailsDto> GetFileAsync(int patientId, CancellationToken cancellationToken = default);

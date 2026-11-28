@@ -34,6 +34,7 @@ public class PatientMappingProfile : Profile
         CreateMap<Patient, PatientDetailsDto>()
             .IncludeBase<Patient, PatientDto>()
             .ForMember(dto => dto.CreatedAt, options => options.MapFrom(patient => patient.User.CreatedAt))
+            .ForMember(dto => dto.ArchivedByName, options => options.MapFrom(patient => patient.ArchivedByUser != null ? patient.ArchivedByUser.FullName : null))
             // Newest first in the patient file
             .ForMember(dto => dto.Appointments, options => options.MapFrom(patient => patient.Appointments.OrderByDescending(a => a.Date).ThenByDescending(a => a.StartTime)))
             .ForMember(dto => dto.Treatments, options => options.MapFrom(patient => patient.Treatments.OrderByDescending(t => t.VisitDate)))

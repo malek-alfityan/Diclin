@@ -12,7 +12,10 @@ namespace Diclin.Api.Controllers;
 /// Base URL: /api/v1/patients
 ///
 /// Endpoints:
-///   GET  /                         (Staff)            paged list; search by name/phone; ?pageNumber=&amp;pageSize=&amp;searchTerm=&amp;name=&amp;phoneNumber=&amp;sortBy=&amp;sortDescending=
+///   GET  /                         (Staff)            paged list of ACTIVE patients; ?pageNumber=&amp;pageSize=&amp;searchTerm=&amp;name=&amp;phoneNumber=&amp;sortBy=&amp;sortDescending=
+///   GET  /archive                  (Staff)            paged list of ARCHIVED patients (same options; sortBy also accepts archivedAt)
+///   POST /{patientId}/archive      (Secretary/Admin)  move to the archive (hidden, login disabled); blocked by upcoming appointments or active dependents
+///   POST /{patientId}/restore      (Secretary/Admin)  bring back from the archive
 ///   GET  /{patientId}              (Staff or Patient) full patient file; a patient may open only own file or a dependent's
 ///   GET  /me                       (Patient)          the signed-in patient's own file
 ///   POST /                         (Secretary/Admin)  register a patient → 201 with the new file
@@ -22,7 +25,8 @@ namespace Diclin.Api.Controllers;
 ///   PUT  /{patientId}/notification-phone (Secretary/Admin) set a custom notification phone or reset it
 ///
 /// sortBy accepts: firstName (default), lastName, dateOfBirth, createdAt.
-/// Patients are never deleted: their medical and financial history must be kept.
+/// Patients are never deleted: their medical and financial history must be kept. Use the archive instead.
+/// Archived patients' files can still be opened by staff (GET /{patientId}); editing them needs a restore first.
 /// This controller only receives requests and returns responses; all rules are in PatientService.
 /// </summary>
 // ───── Value reference ─────
@@ -35,6 +39,7 @@ namespace Diclin.Api.Controllers;
 // createPatientLoginDto      = phone + password for a new patient login
 // linkGuardianDto            = patient id + guardian id
 // updateNotificationPhoneDto = custom notification phone, or reset to default
+// archivePatientDto          = optional reason for moving the patient to the archive
 [ApiController]
 [Route("api/v1/patients")]
 [Produces("application/json")]
@@ -48,6 +53,39 @@ public class PatientsController(IPatientService patientService) : ControllerBase
     {
         var pagedPatients = await patientService.SearchAsync(patientSearch, cancellationToken);
         return Ok(pagedPatients);
+    }
+
+    /// <summary>Paged, searchable list of archived patients.</summary>
+    [HttpGet("archive")]
+    [Authorize(Policy = AuthorizationPolicies.StaffOnly)]
+    [ProducesResponseType<PagedResult<PatientDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<PagedResult<PatientDto>>> SearchArchive([FromQuery] PatientSearchDto patientSearch, CancellationToken cancellationToken)
+    {
+        var pagedPatients = await patientService.SearchArchiveAsync(patientSearch, cancellationToken);
+        return Ok(pagedPatients);
+    }
+
+    /// <summary>Moves the patient to the archive.</summary>
+    [HttpPost("{patientId:int}/archive")]
+    [Authorize(Policy = AuthorizationPolicies.SecretaryOrAdmin)]
+    [ProducesResponseType<PatientDetailsDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<ActionResult<PatientDetailsDto>> Archive(int patientId, ArchivePatientDto archivePatientDto, CancellationToken cancellationToken)
+    {
+        var patientFile = await patientService.ArchiveAsync(patientId, archivePatientDto, cancellationToken);
+        return Ok(patientFile);
+    }
+
+    /// <summary>Brings the patient back from the archive.</summary>
+    [HttpPost("{patientId:int}/restore")]
+    [Authorize(Policy = AuthorizationPolicies.SecretaryOrAdmin)]
+    [ProducesResponseType<PatientDetailsDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<PatientDetailsDto>> Restore(int patientId, CancellationToken cancellationToken)
+    {
+        var patientFile = await patientService.RestoreAsync(patientId, cancellationToken);
+        return Ok(patientFile);
     }
 
     /// <summary>The signed-in patient's own file.</summary>

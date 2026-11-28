@@ -19,6 +19,7 @@ public class PatientRepository(ClinicDbContext dbContext) : GenericRepository<Pa
             .AsSplitQuery()
             .Include(p => p.User)
             .Include(p => p.Guardian!.User)
+            .Include(p => p.ArchivedByUser)
             .Include(p => p.Dependents).ThenInclude(d => d.User)
             .Include(p => p.Appointments).ThenInclude(a => a.Dentist.User)
             .Include(p => p.Treatments).ThenInclude(t => t.Dentist.User)

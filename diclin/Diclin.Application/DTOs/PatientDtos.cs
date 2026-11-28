@@ -32,6 +32,10 @@ public class PatientDto
     public Gender Gender { get; set; }
     public int? GuardianId { get; set; }
     public string? GuardianName { get; set; }
+
+    /// <summary>True when the patient is in the archive (hidden from the normal list, cannot sign in).</summary>
+    public bool IsArchived { get; set; }
+    public DateTime? ArchivedAt { get; set; }
 }
 
 /// <summary>
@@ -41,6 +45,8 @@ public class PatientDto
 /// </summary>
 public class PatientDetailsDto : PatientDto
 {
+    public string? ArchiveReason { get; set; }
+    public string? ArchivedByName { get; set; }
     public string? MedicalHistory { get; set; }
     public DateTime CreatedAt { get; set; }
     public List<PatientDto> Dependents { get; set; } = new();
@@ -145,4 +151,15 @@ public class PatientSearchDto : PagingParams
 {
     public string? Name { get; set; }
     public string? PhoneNumber { get; set; }
+}
+
+/// <summary>
+/// Why a patient is moved to the archive (e.g. moved away, no visits for years).
+/// Used by: Secretary, Admin.
+/// Used for: POST patients/{id}/archive. The patient is hidden from the normal list and cannot sign in until restored.
+/// </summary>
+public class ArchivePatientDto
+{
+    [MaxLength(300)]
+    public string? Reason { get; set; }
 }

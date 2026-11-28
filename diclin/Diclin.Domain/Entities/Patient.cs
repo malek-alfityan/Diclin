@@ -42,6 +42,22 @@ public class Patient : BaseEntity
     public Patient? Guardian { get; set; }
     public ICollection<Patient> Dependents { get; set; } = new List<Patient>();
 
+    // ---------- Archive ----------
+    // Patients are never deleted (medical and financial history must be kept).
+    // Archived patients are hidden from the normal list/search, cannot sign in, and can be restored.
+
+    /// <summary>True = moved to the archive. Indexed: normal lists only read active patients.</summary>
+    public bool IsArchived { get; set; }
+
+    public DateTime? ArchivedAt { get; set; }
+
+    /// <summary>Staff member who archived the patient.</summary>
+    public int? ArchivedByUserId { get; set; }
+    public User? ArchivedByUser { get; set; }
+
+    [MaxLength(300)]
+    public string? ArchiveReason { get; set; }
+
     public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
     public ICollection<Treatment> Treatments { get; set; } = new List<Treatment>();
     public ICollection<TreatmentPlan> TreatmentPlans { get; set; } = new List<TreatmentPlan>();

@@ -316,6 +316,16 @@ namespace Diclin.Infrastructure.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ArchiveReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime?>("ArchivedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ArchivedByUserId")
+                        .HasColumnType("int");
+
                     b.Property<DateOnly>("DateOfBirth")
                         .HasColumnType("date");
 
@@ -328,6 +338,9 @@ namespace Diclin.Infrastructure.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<bool>("HasCustomNotificationPhone")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsArchived")
                         .HasColumnType("bit");
 
                     b.Property<string>("MedicalHistory")
@@ -344,7 +357,11 @@ namespace Diclin.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ArchivedByUserId");
+
                     b.HasIndex("GuardianId");
+
+                    b.HasIndex("IsArchived");
 
                     b.HasIndex("UserId")
                         .IsUnique();
@@ -1052,6 +1069,11 @@ namespace Diclin.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("Diclin.Domain.Entities.Patient", b =>
                 {
+                    b.HasOne("Diclin.Domain.Entities.User", "ArchivedByUser")
+                        .WithMany()
+                        .HasForeignKey("ArchivedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Diclin.Domain.Entities.Patient", "Guardian")
                         .WithMany("Dependents")
                         .HasForeignKey("GuardianId")
@@ -1062,6 +1084,8 @@ namespace Diclin.Infrastructure.Data.Migrations
                         .HasForeignKey("Diclin.Domain.Entities.Patient", "UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("ArchivedByUser");
 
                     b.Navigation("Guardian");
 

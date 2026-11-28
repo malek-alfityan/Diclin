@@ -58,6 +58,14 @@ public class PatientConfiguration : IEntityTypeConfiguration<Patient>
             .WithMany(g => g.Dependents)
             .HasForeignKey(p => p.GuardianId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        b.HasOne(p => p.ArchivedByUser)
+            .WithMany()
+            .HasForeignKey(p => p.ArchivedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Active list and archive list both filter on this first
+        b.HasIndex(p => p.IsArchived);
     }
 }
 

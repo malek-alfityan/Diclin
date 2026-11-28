@@ -22,6 +22,10 @@ namespace Diclin.Application.Services.Patients;
 ///     When a guardian's notification phone changes, dependents that use the default follow it.
 ///   - A password can only be set together with a login phone.
 ///   - Patients may only open their own file or the file of a dependent they are guardian of.
+///   - Archive (instead of delete): an archived patient is hidden from the normal list, cannot sign in
+///     and cannot be edited until restored. The file and its history stay complete.
+///     A patient cannot be archived while they have upcoming (pending/approved) appointments
+///     or active dependents.
 /// </summary>
 // ───── Value reference ─────
 // patientSearch       = filters + paging sent by the client (name, phone, free text, page, sort)
@@ -30,9 +34,12 @@ namespace Diclin.Application.Services.Patients;
 // patientAccount      = the User row (name, login phone, password) of the patient
 // savedPatient        = the Patient row after saving (its Id is known only after SaveChanges)
 // guardian            = the adult patient a minor is linked to
+// isArchiveList       = true when listing the archive, false for the normal (active) list
 public class PatientService(
     IPatientRepository patientRepository,
     IUserRepository userRepository,
+    IGenericRepository<Appointment> appointmentRepository,
+    IRefreshTokenRepository refreshTokenRepository,
     IUnitOfWork unitOfWork,
     IPasswordHasher passwordHasher,
     ICurrentUser currentUser,
@@ -48,12 +55,20 @@ public class PatientService(
         ["firstName"] = p => p.User.FirstName,
         ["lastName"] = p => p.User.LastName,
         ["dateOfBirth"] = p => p.DateOfBirth,
-        ["createdAt"] = p => p.User.CreatedAt
+        ["createdAt"] = p => p.User.CreatedAt,
+        ["archivedAt"] = p => p.ArchivedAt!
     };
 
-    public async Task<PagedResult<PatientDto>> SearchAsync(PatientSearchDto patientSearch, CancellationToken cancellationToken = default)
+    public Task<PagedResult<PatientDto>> SearchAsync(PatientSearchDto patientSearch, CancellationToken cancellationToken = default)
+        => SearchCoreAsync(patientSearch, isArchiveList: false, cancellationToken);
+
+    public Task<PagedResult<PatientDto>> SearchArchiveAsync(PatientSearchDto patientSearch, CancellationToken cancellationToken = default)
+        => SearchCoreAsync(patientSearch, isArchiveList: true, cancellationToken);
+
+    private async Task<PagedResult<PatientDto>> SearchCoreAsync(PatientSearchDto patientSearch, bool isArchiveList, CancellationToken cancellationToken)
     {
-        var patientFilter = FilterExpressions.All<Patient>();
+        // Active list and archive never mix
+        Expression<Func<Patient, bool>> patientFilter = p => p.IsArchived == isArchiveList;
 
         // Free text: every word must match a name part or a phone ("lina haddad", "0791")
         foreach (var searchWord in SplitWords(patientSearch.SearchTerm))
@@ -146,8 +161,7 @@ public class PatientService(
 
     public async Task<PatientDetailsDto> UpdateAsync(int patientId, UpdatePatientDto updatePatientDto, CancellationToken cancellationToken = default)
     {
-        var savedPatient = await patientRepository.GetForUpdateAsync(patientId, cancellationToken)
-            ?? throw new NotFoundException(nameof(Patient), patientId);
+        var savedPatient = await LoadActivePatientAsync(patientId, cancellationToken);
 
         var isMinor = AgeOn(updatePatientDto.DateOfBirth) < AdultAge;
         var phoneNumber = NormalizePhone(updatePatientDto.PhoneNumber);
@@ -181,8 +195,7 @@ public class PatientService(
     {
         EnsureRouteIdMatchesBody(patientId, createPatientLoginDto.PatientId);
 
-        var savedPatient = await patientRepository.GetForUpdateAsync(patientId, cancellationToken)
-            ?? throw new NotFoundException(nameof(Patient), patientId);
+        var savedPatient = await LoadActivePatientAsync(patientId, cancellationToken);
 
         if (savedPatient.User.PasswordHash is not null)
             throw new ConflictException("This patient can already sign in.");
@@ -207,8 +220,7 @@ public class PatientService(
     {
         EnsureRouteIdMatchesBody(patientId, linkGuardianDto.PatientId);
 
-        var savedPatient = await patientRepository.GetForUpdateAsync(patientId, cancellationToken)
-            ?? throw new NotFoundException(nameof(Patient), patientId);
+        var savedPatient = await LoadActivePatientAsync(patientId, cancellationToken);
 
         savedPatient.Guardian = await LoadGuardianAsync(linkGuardianDto.GuardianId, patientId, savedPatient.IsMinor, cancellationToken);
 
@@ -223,8 +235,7 @@ public class PatientService(
     {
         EnsureRouteIdMatchesBody(patientId, updateNotificationPhoneDto.PatientId);
 
-        var savedPatient = await patientRepository.GetForUpdateAsync(patientId, cancellationToken)
-            ?? throw new NotFoundException(nameof(Patient), patientId);
+        var savedPatient = await LoadActivePatientAsync(patientId, cancellationToken);
 
         var customNotificationPhone = updateNotificationPhoneDto.ResetToDefault
             ? null
@@ -237,6 +248,70 @@ public class PatientService(
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return await GetFileAsync(patientId, cancellationToken);
+    }
+
+    public async Task<PatientDetailsDto> ArchiveAsync(int patientId, ArchivePatientDto archivePatientDto, CancellationToken cancellationToken = default)
+    {
+        var savedPatient = await patientRepository.GetForUpdateAsync(patientId, cancellationToken)
+            ?? throw new NotFoundException(nameof(Patient), patientId);
+
+        if (savedPatient.IsArchived)
+            throw new ConflictException("This patient is already in the archive.");
+
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        if (await appointmentRepository.ExistsAsync(a => a.PatientId == patientId && a.Date >= today
+                && (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved), cancellationToken))
+            throw new BusinessRuleException("This patient has upcoming appointments. Cancel or complete them before archiving.");
+
+        if (await patientRepository.ExistsAsync(p => p.GuardianId == patientId && !p.IsArchived, cancellationToken))
+            throw new BusinessRuleException("This patient is the guardian of active dependents. Archive them or link them to another guardian first.");
+
+        savedPatient.IsArchived = true;
+        savedPatient.ArchivedAt = DateTime.UtcNow;
+        savedPatient.ArchivedByUserId = currentUser.UserId;
+        savedPatient.ArchiveReason = string.IsNullOrWhiteSpace(archivePatientDto.Reason) ? null : archivePatientDto.Reason.Trim();
+
+        // Archived patients cannot sign in; end any open session now
+        savedPatient.User.IsActive = false;
+        var revokedAt = DateTime.UtcNow;
+        foreach (var activeToken in await refreshTokenRepository.GetActiveByUserAsync(savedPatient.UserId, cancellationToken))
+            activeToken.RevokedAt = revokedAt;
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        logger.LogInformation("Patient {PatientId} archived by user {UserId}", patientId, currentUser.UserId);
+        return await GetFileAsync(patientId, cancellationToken);
+    }
+
+    public async Task<PatientDetailsDto> RestoreAsync(int patientId, CancellationToken cancellationToken = default)
+    {
+        var savedPatient = await patientRepository.GetForUpdateAsync(patientId, cancellationToken)
+            ?? throw new NotFoundException(nameof(Patient), patientId);
+
+        if (!savedPatient.IsArchived)
+            throw new ConflictException("This patient is not in the archive.");
+
+        savedPatient.IsArchived = false;
+        savedPatient.ArchivedAt = null;
+        savedPatient.ArchivedByUserId = null;
+        savedPatient.ArchiveReason = null;
+        savedPatient.User.IsActive = true;
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        logger.LogInformation("Patient {PatientId} restored from the archive by user {UserId}", patientId, currentUser.UserId);
+        return await GetFileAsync(patientId, cancellationToken);
+    }
+
+    /// <summary>Loads a patient for editing; archived patients must be restored first.</summary>
+    private async Task<Patient> LoadActivePatientAsync(int patientId, CancellationToken cancellationToken)
+    {
+        var savedPatient = await patientRepository.GetForUpdateAsync(patientId, cancellationToken)
+            ?? throw new NotFoundException(nameof(Patient), patientId);
+
+        return savedPatient.IsArchived
+            ? throw new BusinessRuleException("This patient is in the archive. Restore the patient before making changes.")
+            : savedPatient;
     }
 
     /// <summary>
@@ -281,6 +356,8 @@ public class PatientService(
 
         if (guardian.IsMinor)
             throw new BusinessRuleException("A guardian must be an adult (18 or older).");
+        if (guardian.IsArchived)
+            throw new BusinessRuleException("The chosen guardian is in the archive. Restore the guardian first.");
 
         return guardian;
     }
