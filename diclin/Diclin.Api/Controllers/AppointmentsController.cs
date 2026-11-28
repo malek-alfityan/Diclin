@@ -17,13 +17,15 @@ namespace Diclin.Api.Controllers;
 ///                                                     &amp;dentistId=&amp;patientId=&amp;status=&amp;patientName=&amp;pageNumber=&amp;pageSize=&amp;sortBy=&amp;sortDescending=
 ///   GET  /mine                      (Patient)        own and dependents' appointments, same filters
 ///   GET  /{appointmentId}           (signed in)      one appointment, if the caller may see it
-///   POST /requests                  (Patient)        request a booking → Pending (waits for approval)
+///   POST /requests                  (Patient)        request a booking → Pending; patientId empty = myself, or a dependent's id
 ///   POST /                          (Staff)          book directly → Approved (or Pending)
 ///   PUT  /{appointmentId}           (Staff)          move/edit a Pending or Approved appointment
-///   POST /{appointmentId}/status    (signed in)      approve / reject / cancel / complete (patients: cancel only)
+///   POST /{appointmentId}/status    (signed in)      approve / reject / cancel / complete
+///                                                     (patients: cancel only, reason required, confirmed ones 24 h before)
 ///
 /// Who sees what: a dentist sees own appointments only; the head dentist, secretary and admin see all dentists
-/// and may pick one with dentistId. sortBy accepts: date (default), patientName, dentistName, status, createdAt.
+/// and may pick one with dentistId. A dentist never gets two overlapping appointments (409), and nothing can be
+/// booked outside working hours (422), whoever books it. sortBy accepts: date (default), patientName, dentistName, status, createdAt.
 /// Weeks start on Saturday (BookingRules.WeekStartDay).
 /// This controller only receives requests and returns responses; all rules are in AppointmentService.
 /// </summary>

@@ -21,6 +21,9 @@ public static class BookingRules
     /// <summary>A patient request must start at least this many minutes from now.</summary>
     public const int MinMinutesBeforeRequest = 30;
 
+    /// <summary>A patient may cancel a confirmed appointment online only this long before it starts (later: call the clinic).</summary>
+    public static readonly TimeSpan PatientCancelNotice = TimeSpan.FromHours(24);
+
     /// <summary>Reminders sent before an approved appointment.</summary>
     public static readonly TimeSpan FirstReminderBefore = TimeSpan.FromHours(24);
     public static readonly TimeSpan SecondReminderBefore = TimeSpan.FromHours(1);

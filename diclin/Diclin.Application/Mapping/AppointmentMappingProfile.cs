@@ -32,7 +32,10 @@ public class AppointmentMappingProfile : Profile
             .ForMember(dto => dto.IsBooked, options => options.MapFrom(appointment =>
                 appointment.Status != AppointmentStatus.Rejected && appointment.Status != AppointmentStatus.Cancelled));
 
-        CreateMap<RequestAppointmentDto, Appointment>(MemberList.Source);
+        // PatientId is decided by the service (the signed-in patient, or a dependent after checking guardianship)
+        CreateMap<RequestAppointmentDto, Appointment>(MemberList.Source)
+            .ForSourceMember(dto => dto.PatientId, options => options.DoNotValidate())
+            .ForMember(appointment => appointment.PatientId, options => options.Ignore());
 
         CreateMap<CreateAppointmentDto, Appointment>(MemberList.Source);
 

@@ -22,8 +22,12 @@ namespace Diclin.Application.Services.Appointments;
 /// Booking:
 ///   - Dentist must be active and have working hours for that weekday; the appointment must fit inside them.
 ///   - Patient must not be archived. Dates from today up to BookingRules.MaxDaysAhead.
-///   - Patient requests: start at least 30 minutes from now, length = dentist's slot, slot must be free,
-///     at most 3 pending requests per patient. Staff bookings may overlap (they are reviewed by staff).
+///   - No overlaps: a dentist never has two Pending/Approved/Completed appointments at the same time
+///     (checked for patient requests, staff bookings and edits → 409).
+///   - Bookings outside the dentist's working hours are refused for everyone, staff included (→ 422).
+///   - Patient requests: for themselves or a dependent they are guardian of; start at least 30 minutes from now;
+///     length = dentist's slot; at most 3 pending requests per patient.
+///   - Patient cancellation: reason required; a confirmed (Approved) appointment only 24 h or more before it starts.
 /// Status workflow (anything else → 422):
 ///   Pending  → Approved (staff) | Rejected (staff, reason required) | Cancelled (staff or the patient)
 ///   Approved → Completed (staff, from the appointment day) | Cancelled (staff, or the patient before it starts)
@@ -89,7 +93,12 @@ public class AppointmentService(
     public async Task<AppointmentDto> RequestAsync(RequestAppointmentDto requestAppointmentDto, CancellationToken cancellationToken = default)
     {
         var myPatientId = currentUser.PatientId ?? throw new ForbiddenException("Only patients can request appointments.");
-        await LoadBookablePatientAsync(myPatientId, cancellationToken);
+
+        // For myself, or for a dependent (minor) I am the guardian of
+        var bookedForPatientId = requestAppointmentDto.PatientId ?? myPatientId;
+        var bookedForPatient = await LoadBookablePatientAsync(bookedForPatientId, cancellationToken);
+        if (bookedForPatientId != myPatientId && bookedForPatient.GuardianId != myPatientId)
+            throw new ForbiddenException("You can request appointments only for yourself or for a dependent you are guardian of.");
 
         var dentistWithSchedule = await LoadBookableDentistAsync(requestAppointmentDto.DentistId, cancellationToken);
         var endTime = requestAppointmentDto.StartTime.AddMinutes(dentistWithSchedule.AppointmentSlotMinutes);
@@ -101,24 +110,25 @@ public class AppointmentService(
 
         EnsureBookableTime(dentistWithSchedule, requestAppointmentDto.Date, requestAppointmentDto.StartTime, endTime);
 
-        var pendingCount = await appointmentRepository.CountAsync(a => a.PatientId == myPatientId
+        // The limit is per patient: a guardian can still book for each child separately
+        var pendingCount = await appointmentRepository.CountAsync(a => a.PatientId == bookedForPatientId
             && a.Status == AppointmentStatus.Pending && a.Date >= BookingRules.Today, cancellationToken);
         if (pendingCount >= BookingRules.MaxPendingRequestsPerPatient)
-            throw new BusinessRuleException($"You already have {pendingCount} requests waiting for approval.");
+            throw new BusinessRuleException($"There are already {pendingCount} requests waiting for approval for this patient.");
 
-        var bookedThatDay = await appointmentRepository.GetBookedAsync(dentistWithSchedule.Id, requestAppointmentDto.Date, requestAppointmentDto.Date, cancellationToken);
-        if (bookedThatDay.Any(a => a.StartTime < endTime && a.EndTime > requestAppointmentDto.StartTime))
-            throw new ConflictException("This time is already booked. Please choose another free slot.");
+        await EnsureSlotIsFreeAsync(dentistWithSchedule.Id, requestAppointmentDto.Date, requestAppointmentDto.StartTime, endTime,
+            exceptAppointmentId: null, cancellationToken);
 
         var savedAppointment = mapper.Map<Appointment>(requestAppointmentDto);
-        savedAppointment.PatientId = myPatientId;
+        savedAppointment.PatientId = bookedForPatientId;
         savedAppointment.EndTime = endTime;
         savedAppointment.Status = AppointmentStatus.Pending;
 
         await appointmentRepository.AddAsync(savedAppointment, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        logger.LogInformation("Patient {PatientId} requested appointment {AppointmentId}", myPatientId, savedAppointment.Id);
+        logger.LogInformation("Patient {PatientId} requested appointment {AppointmentId} for patient {BookedForPatientId}",
+            myPatientId, savedAppointment.Id, bookedForPatientId);
         return await GetByIdAsync(savedAppointment.Id, cancellationToken);
     }
 
@@ -131,6 +141,8 @@ public class AppointmentService(
         await LoadBookablePatientAsync(createAppointmentDto.PatientId, cancellationToken);
         var dentistWithSchedule = await LoadBookableDentistAsync(createAppointmentDto.DentistId, cancellationToken);
         EnsureBookableTime(dentistWithSchedule, createAppointmentDto.Date, createAppointmentDto.StartTime, createAppointmentDto.EndTime);
+        await EnsureSlotIsFreeAsync(createAppointmentDto.DentistId, createAppointmentDto.Date, createAppointmentDto.StartTime,
+            createAppointmentDto.EndTime, exceptAppointmentId: null, cancellationToken);
 
         var savedAppointment = mapper.Map<Appointment>(createAppointmentDto);
         await appointmentRepository.AddAsync(savedAppointment, cancellationToken);
@@ -161,6 +173,8 @@ public class AppointmentService(
 
         var dentistWithSchedule = await LoadBookableDentistAsync(updateAppointmentDto.DentistId, cancellationToken);
         EnsureBookableTime(dentistWithSchedule, updateAppointmentDto.Date, updateAppointmentDto.StartTime, updateAppointmentDto.EndTime);
+        await EnsureSlotIsFreeAsync(updateAppointmentDto.DentistId, updateAppointmentDto.Date, updateAppointmentDto.StartTime,
+            updateAppointmentDto.EndTime, exceptAppointmentId: appointmentId, cancellationToken);
 
         var timeChanged = savedAppointment.DentistId != updateAppointmentDto.DentistId
             || savedAppointment.Date != updateAppointmentDto.Date
@@ -212,9 +226,16 @@ public class AppointmentService(
                 break;
 
             case (AppointmentStatus.Pending or AppointmentStatus.Approved, AppointmentStatus.Cancelled):
-                if (isPatient && oldStatus == AppointmentStatus.Approved
-                    && savedAppointment.Date.ToDateTime(savedAppointment.StartTime) <= DateTime.Now)
-                    throw new BusinessRuleException("The appointment has already started; please contact the clinic.");
+                if (isPatient)
+                {
+                    // Patients must give a reason, and a confirmed appointment can be cancelled only 24 h before it starts
+                    if (reason is null)
+                        throw new ValidationException(nameof(changeStatusDto.Reason), "Please write the reason for cancelling.");
+                    if (oldStatus == AppointmentStatus.Approved
+                        && savedAppointment.Date.ToDateTime(savedAppointment.StartTime) - DateTime.Now < BookingRules.PatientCancelNotice)
+                        throw new BusinessRuleException(
+                            $"Confirmed appointments can be cancelled online only {BookingRules.PatientCancelNotice.TotalHours:0} hours before they start. Please call the clinic.");
+                }
                 savedAppointment.CancellationReason = reason;
                 RemoveUnsentReminders(savedAppointment);
                 break;
@@ -353,12 +374,29 @@ public class AppointmentService(
 
     // ---------- Booking checks ----------
 
-    private async Task LoadBookablePatientAsync(int patientId, CancellationToken cancellationToken)
+    private async Task<Patient> LoadBookablePatientAsync(int patientId, CancellationToken cancellationToken)
     {
         var patient = await patientRepository.GetByIdAsync(patientId, cancellationToken)
             ?? throw new NotFoundException(nameof(Patient), patientId);
         if (patient.IsArchived)
             throw new BusinessRuleException("This patient is in the archive. Restore the patient before booking.");
+        return patient;
+    }
+
+    /// <summary>
+    /// A dentist can never have two overlapping appointments that hold time (Pending, Approved, Completed).
+    /// <paramref name="exceptAppointmentId"/> = the appointment being edited (it may keep its own time).
+    /// </summary>
+    private async Task EnsureSlotIsFreeAsync(int dentistId, DateOnly date, TimeOnly startTime, TimeOnly endTime,
+        int? exceptAppointmentId, CancellationToken cancellationToken)
+    {
+        var bookedThatDay = await appointmentRepository.GetBookedAsync(dentistId, date, date, cancellationToken);
+        var clashingAppointment = bookedThatDay.FirstOrDefault(a => a.Id != exceptAppointmentId
+            && a.StartTime < endTime && a.EndTime > startTime);
+
+        if (clashingAppointment is not null)
+            throw new ConflictException(
+                $"The dentist already has an appointment {clashingAppointment.StartTime:HH\\:mm}–{clashingAppointment.EndTime:HH\\:mm} at this time. Please choose another time.");
     }
 
     private async Task<Dentist> LoadBookableDentistAsync(int dentistId, CancellationToken cancellationToken)

@@ -34,6 +34,9 @@ public class AppointmentDto
 /// </summary>
 public class RequestAppointmentDto
 {
+    /// <summary>Empty = for myself. Otherwise the id of a dependent (minor) I am the guardian of.</summary>
+    public int? PatientId { get; set; }
+
     [Required]
     public int DentistId { get; set; }
 
