@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Diclin.Api", "Diclin.Api\Di
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Diclin.Web", "Diclin.Web\Diclin.Web.csproj", "{CD850739-EF76-4A99-B1FD-5117DA0F12F4}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Diclin.Application.Tests", "Diclin.Application.Tests\Diclin.Application.Tests.csproj", "{7963C3E0-70CE-4BB2-9AD9-60CD4CCECBCB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -83,6 +85,18 @@ Global
 		{CD850739-EF76-4A99-B1FD-5117DA0F12F4}.Release|x64.Build.0 = Release|Any CPU
 		{CD850739-EF76-4A99-B1FD-5117DA0F12F4}.Release|x86.ActiveCfg = Release|Any CPU
 		{CD850739-EF76-4A99-B1FD-5117DA0F12F4}.Release|x86.Build.0 = Release|Any CPU
+		{7963C3E0-70CE-4BB2-9AD9-60CD4CCECBCB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7963C3E0-70CE-4BB2-9AD9-60CD4CCECBCB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7963C3E0-70CE-4BB2-9AD9-60CD4CCECBCB}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{7963C3E0-70CE-4BB2-9AD9-60CD4CCECBCB}.Debug|x64.Build.0 = Debug|Any CPU
+		{7963C3E0-70CE-4BB2-9AD9-60CD4CCECBCB}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{7963C3E0-70CE-4BB2-9AD9-60CD4CCECBCB}.Debug|x86.Build.0 = Debug|Any CPU
+		{7963C3E0-70CE-4BB2-9AD9-60CD4CCECBCB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7963C3E0-70CE-4BB2-9AD9-60CD4CCECBCB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7963C3E0-70CE-4BB2-9AD9-60CD4CCECBCB}.Release|x64.ActiveCfg = Release|Any CPU
+		{7963C3E0-70CE-4BB2-9AD9-60CD4CCECBCB}.Release|x64.Build.0 = Release|Any CPU
+		{7963C3E0-70CE-4BB2-9AD9-60CD4CCECBCB}.Release|x86.ActiveCfg = Release|Any CPU
+		{7963C3E0-70CE-4BB2-9AD9-60CD4CCECBCB}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

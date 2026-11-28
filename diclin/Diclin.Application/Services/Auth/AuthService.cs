@@ -1,3 +1,4 @@
+using AutoMapper;
 using Diclin.Application.Common.Exceptions;
 using Diclin.Application.Common.Security;
 using Diclin.Application.DTOs;
@@ -32,6 +33,7 @@ public class AuthService(
     IJwtTokenGenerator jwtTokenGenerator,
     IRefreshTokenFactory refreshTokenFactory,
     IOptions<JwtSettings> jwtOptions,
+    IMapper mapper,
     ILogger<AuthService> logger) : IAuthService
 {
     /// <summary>Same message for every failed login (no hint whether the phone exists).</summary>
@@ -126,7 +128,7 @@ public class AuthService(
         var signedInUser = await userRepository.GetByIdWithProfilesAsync(userId, cancellationToken)
             ?? throw new NotFoundException(nameof(User), userId);
 
-        return ToCurrentUserDto(signedInUser);
+        return mapper.Map<CurrentUserDto>(signedInUser);
     }
 
     /// <summary>Creates a new access token + refresh token pair and stages the refresh token for saving.</summary>
@@ -149,7 +151,7 @@ public class AuthService(
             AccessTokenExpiresAt = accessToken.ExpiresAt,
             RefreshToken = newRefreshToken.Token,
             RefreshTokenExpiresAt = refreshTokenExpiresAt,
-            User = ToCurrentUserDto(signedInUser)
+            User = mapper.Map<CurrentUserDto>(signedInUser)
         };
     }
 
@@ -159,18 +161,6 @@ public class AuthService(
         foreach (var activeToken in await refreshTokenRepository.GetActiveByUserAsync(userId, cancellationToken))
             activeToken.RevokedAt = revokedAt;
     }
-
-    // Phase 5 replaces this with an AutoMapper profile
-    private static CurrentUserDto ToCurrentUserDto(User user) => new()
-    {
-        UserId = user.Id,
-        FullName = user.FullName,
-        Role = user.Role,
-        DentistId = user.Dentist?.Id,
-        IsHeadDentist = user.Dentist?.IsHeadDentist ?? false,
-        SecretaryId = user.Secretary?.Id,
-        PatientId = user.Patient?.Id
-    };
 
     /// <summary>Last 3 digits only, so full phone numbers never appear in the logs.</summary>
     private static string PhoneSuffix(string phoneNumber)

@@ -19,8 +19,8 @@ try
     // MVC with views (role portals)
     builder.Services.AddControllersWithViews();
 
-    // Application layer: services and mapping (filled in phases 5-6)
-    builder.Services.AddApplication();
+    // Application layer: AutoMapper profiles + business services
+    builder.Services.AddApplication(builder.Configuration[Diclin.Application.DependencyInjection.AutoMapperLicenseKeySetting]);
 
     // Infrastructure layer: database, repositories (connection string: appsettings.json → ConnectionStrings:ClinicDb)
     builder.Services.AddInfrastructure(builder.Configuration);

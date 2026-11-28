@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <!-- Only the abstractions: lets the layer register its own services without depending on ASP.NET Core -->
+    <PackageReference Include="AutoMapper" Version="15.1.4" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
     <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.0" />

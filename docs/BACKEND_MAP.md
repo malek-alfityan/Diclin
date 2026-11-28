@@ -1,0 +1,245 @@
+# خريطة الباك اند — Diclin
+
+> مرجع واحد لهيكل المشروع: أين يوجد كل شيء، كيف يمر الطلب بين الطبقات، ومن يستطيع استدعاء ماذا.
+> حدّث هذا الملف مع كل وحدة جديدة.
+
+**الحالة:** المراحل 1–5 منتهية (الطبقات، الأساسيات، الأخطاء والسجلات، JWT، الـ Mapping). المرحلة 6 (وحدات العمل) قادمة.
+
+---
+
+## 1. الطبقات واتجاه الاعتماد
+
+```
+            ┌──────────────┐        ┌──────────────┐
+            │  Diclin.Api  │        │  Diclin.Web  │   ← العرض: REST API  /  بوابات MVC
+            └──────┬───────┘        └──────┬───────┘
+                   │  يستدعي الـ Services فقط │
+                   ▼                        ▼
+            ┌─────────────────────────────────────┐
+            │         Diclin.Application          │   ← DTOs، Services، واجهات، Mapping، استثناءات
+            └──────────────┬──────────────────────┘
+                           │ يعرّف الواجهات (IUserRepository...)
+            ┌──────────────┴──────────────┐
+            │    Diclin.Infrastructure    │   ← EF Core، Repositories، JWT، تشفير كلمات المرور
+            └──────────────┬──────────────┘
+                           ▼
+            ┌─────────────────────────────┐
+            │        Diclin.Domain        │   ← Entities + Enums (لا يعتمد على أي شيء)
+            └─────────────────────────────┘
+```
+
+| القاعدة | السبب |
+|---|---|
+| الـ Controller لا يلمس `DbContext` ولا الـ Repository | كل منطق العمل في الـ Service، فيُختبر ويُعاد استخدامه من الـ API والـ MVC |
+| الـ Application لا يعرف EF Core ولا HTTP | يمكن تغيير قاعدة البيانات أو الواجهة بدون لمس القواعد |
+| الـ Service لا يرجع Entity أبداً، بل DTO | لا تخرج بيانات حساسة (مثل `PasswordHash`) بالخطأ |
+| الأخطاء تُرمى كاستثناءات، لا `try/catch` في الـ Controllers | معالجة مركزية واحدة (القسم 4) |
+
+---
+
+## 2. خريطة المجلدات
+
+```
+diclin/
+├── Diclin.Domain/
+│   ├── Common/          BaseEntity (Id)، ValidationRules
+│   ├── Entities/        21 جدول (User, Patient, Appointment, PatientPayment, StockMovement, ...)
+│   └── Enums/           كل الـ Enums (تُخزَّن نصاً في قاعدة البيانات)
+│
+├── Diclin.Application/
+│   ├── Common/
+│   │   ├── Exceptions/  AppException وأنواعه الستة
+│   │   ├── Paging/      PagingParams، PagedResult، PagedQuery، SortExtensions
+│   │   └── Security/    JwtSettings، ClinicClaimTypes
+│   ├── DTOs/            ملف لكل وحدة
+│   ├── Interfaces/
+│   │   ├── Persistence/ IGenericRepository، IUnitOfWork، IUserRepository، IRefreshTokenRepository
+│   │   └── Security/    IJwtTokenGenerator، IRefreshTokenFactory، IPasswordHasher، ICurrentUser
+│   ├── Mapping/         AutoMapper Profile لكل وحدة (القسم 6)
+│   ├── Services/        Service لكل وحدة (Auth جاهز، الباقي في المرحلة 6)
+│   └── DependencyInjection.cs   AddApplication، AddJwtAuthService
+│
+├── Diclin.Infrastructure/
+│   ├── Data/            ClinicDbContext، Configurations/، Migrations/، DbSeeder
+│   ├── Repositories/    GenericRepository، UnitOfWork، Repositories الوحدات
+│   ├── Security/        JwtTokenGenerator، RefreshTokenFactory، PasswordHasherService
+│   └── DependencyInjection.cs   AddInfrastructure، AddJwtTokens، InitializeDatabaseAsync
+│
+├── Diclin.Api/
+│   ├── Controllers/     Controller لكل وحدة
+│   ├── ErrorHandling/   GlobalExceptionHandler، ErrorStatusCodes، ProblemDetailsSetup
+│   ├── Security/        JwtAuthenticationSetup، AuthorizationPolicies، CurrentUserService
+│   └── Program.cs
+│
+├── Diclin.Web/          بوابات MVC (Areas: Admin, Dentist, Secretary, Patient)
+└── Diclin.Application.Tests/   اختبارات (Mapping حالياً)
+```
+
+---
+
+## 3. رحلة الطلب (مثال: تسجيل الدخول)
+
+```
+POST /api/v1/auth/login  { phoneNumber, password }
+  │
+  ├─ GlobalExceptionHandler      يلتقط أي خطأ في كل ما يلي
+  ├─ Serilog request logging     سطر سجل لكل طلب
+  ├─ Authentication (JWT)        يقرأ "Authorization: Bearer ..." إن وُجد
+  ├─ Authorization               [AllowAnonymous] هنا؛ باقي الـ Endpoints تتطلب دخول
+  ├─ Rate limiter                5 محاولات/دقيقة لكل IP
+  ├─ [ApiController] validation  LoginDto غير صالح → 400 تلقائياً
+  │
+  ▼
+AuthController.Login          يستقبل ويرجع فقط
+  ▼
+AuthService.LoginAsync        القواعد: التحقق من كلمة المرور، إصدار التوكنات
+  ├─ IUserRepository           ← UserRepository (EF Core)
+  ├─ IPasswordHasher           ← PasswordHasherService
+  ├─ IJwtTokenGenerator        ← JwtTokenGenerator
+  ├─ IRefreshTokenRepository   ← RefreshTokenRepository
+  ├─ IMapper                   User → CurrentUserDto
+  └─ IUnitOfWork.SaveChanges   حفظ واحد في النهاية
+  ▼
+200 AuthResponseDto
+```
+
+---
+
+## 4. الأخطاء — شكل موحّد لكل رد خطأ
+
+```json
+{ "status": 404, "title": "Not found", "detail": "...", "instance": "/api/v1/...",
+  "errorCode": "not_found", "traceId": "f7164591...", "errors": { "Field": ["..."] } }
+```
+
+| الاستثناء (Application) | HTTP | errorCode | متى |
+|---|---|---|---|
+| `ValidationException` | 400 | `validation_failed` | إدخال غير صالح (يشمل أخطاء الـ DTO التلقائية) |
+| `UnauthorizedException` | 401 | `unauthorized` | غير مسجّل أو بيانات دخول خاطئة |
+| `ForbiddenException` | 403 | `forbidden` | مسجّل لكن لا يملك الصلاحية لهذا السجل |
+| `NotFoundException` | 404 | `not_found` | السجل غير موجود |
+| `ConflictException` | 409 | `conflict` | تعارض مع بيانات موجودة (رقم هاتف مكرر...) |
+| `BusinessRuleException` | 422 | `business_rule_violation` | قاعدة في العيادة تمنع العملية |
+| — | 429 | `too_many_requests` | تجاوز حد محاولات الدخول |
+| أي خطأ آخر | 500 | `server_error` | رسالة عامة فقط؛ التفاصيل في `Logs/` مع نفس الـ `traceId` |
+
+**السجلات:** `Diclin.Api/Logs/diclin-api-YYYYMMDD.log` و`Diclin.Web/Logs/...` — ملف يومي، آخر 14 يوماً، غير مرفوع على Git.
+
+---
+
+## 5. الأمان
+
+| البند | القيمة |
+|---|---|
+| تسجيل الدخول | رقم الهاتف + كلمة المرور، لكل الأدوار |
+| Access token | JWT، 15 دقيقة، HMAC-SHA256 |
+| Refresh token | 64 بايت عشوائي، ساعة، يتجدد مع كل refresh (rotation)، يُخزَّن الـ hash فقط |
+| إعادة استخدام refresh قديم | تُلغى كل جلسات المستخدم |
+| تغيير كلمة المرور / الخروج | تُلغى الجلسات |
+| الافتراضي | **كل Endpoint يتطلب دخول** إلا ما عليه `[AllowAnonymous]` |
+| مسموح بدون دخول | login، refresh، logout، جدول المواعيد العام (بلا بيانات مرضى)، health checks |
+| الأسرار | `Jwt:SecretKey` و`SeedAdmin` في `appsettings.Development.json` فقط (غير مرفوع) |
+
+**Claims في التوكن:** `sub` (رقم المستخدم)، `name`، `role`، `dentist_id`، `is_head_dentist`، `secretary_id`، `patient_id`.
+
+**السياسات (`AuthorizationPolicies`):**
+
+| السياسة | الأدوار |
+|---|---|
+| `AdminOnly` | Admin |
+| `DentistOnly` | Dentist |
+| `SecretaryOrAdmin` | Secretary, Admin |
+| `DentistOrSecretary` | Dentist, Secretary |
+| `StaffOnly` | Admin, Dentist, Secretary |
+| `PatientOnly` | Patient |
+
+**قواعد رؤية المواعيد (تُطبَّق في المرحلة 6 عبر `ICurrentUser`):**
+- الطبيب يرى مواعيده فقط.
+- الطبيب المسؤول (`IsHeadDentist`) يرى مواعيد كل الأطباء.
+- السكرتيرة ترى كل الأطباء ويمكنها اختيار طبيب معيّن.
+- المريض يرى مواعيده فقط.
+- الزائر يرى الجدول العام فقط (وقت + طبيب + محجوز/متاح).
+
+---
+
+## 6. الـ Mapping (AutoMapper 15.1.4)
+
+كل ملف في `Diclin.Application/Mapping/` يبدأ بقائمة تحويلاته وما يُترك للـ Service عمداً.
+`MappingProfilesTests.AllProfiles_AreValid` يفشل إذا بقي أي حقل بلا مصدر أو أُهمل حقل إدخال.
+
+| Profile | قراءة (Entity → DTO) | كتابة (DTO → Entity) | يُترك للـ Service |
+|---|---|---|---|
+| `UserMappingProfile` | User → UserDto، CurrentUserDto | CreateUserDto، UpdateUserDto → User | PasswordHash، بيانات ملف الطبيب |
+| `StaffMappingProfile` | Dentist → DentistDto، DentistScheduleDto؛ Secretary → SecretaryDto؛ DentistWorkingHours → WorkingDayDto | WorkingDayDto → DentistWorkingHours؛ SetHeadDentistDto → Dentist | — |
+| `PatientMappingProfile` | Patient → PatientDto، PatientDetailsDto | Create/UpdatePatientDto → User + Patient | Password، NotificationPhoneNumber، Role |
+| `AppointmentMappingProfile` | Appointment → AppointmentDto، PublicScheduleSlotDto | Request/Create/UpdateAppointmentDto → Appointment | EndTime لطلبات المريض، PatientId، تغيير الحالة |
+| `TreatmentMappingProfile` | Treatment → TreatmentDto؛ TreatmentPlan → TreatmentPlanDto | Create/UpdateTreatmentDto، Create/UpdateTreatmentPlanDto | DentistId، بنود الفاتورة، CompletedAt |
+| `BillingMappingProfile` | Service، PatientInvoice (ملخص + تفاصيل)، PatientInvoiceItem، PatientPayment | Create/UpdateServiceDto، CreatePatientInvoiceItemDto، RecordPaymentDto | السعر الافتراضي، المجاميع، PaymentStatus، من سجّل الدفعة |
+| `InventoryMappingProfile` | InventoryItem، StockMovement، PurchaseOrder، PurchaseOrderItem | Create/UpdateInventoryItemDto، AdjustStockDto، Create/UpdatePurchaseOrderDto، CreatePurchaseOrderItemDto | بنود الطلب وأسعارها، تغيير الحالة، QuantityAfter |
+| `QueueMappingProfile` | QueueTicket → QueueTicketDto؛ DentalRoom → DentalRoomDto | CreateDentalRoomDto، UpdateRoomStatusDto | PeopleAhead، شاشات الملخص |
+| `NotificationMappingProfile` | Notification → NotificationDto | CreateNotificationDto | ScheduledAt، رقم الإرسال، الحالة |
+
+**DTOs تُحسب في الـ Service ولا تُحوَّل:** `AvailableSlotDto`، لوحات الإحصائيات، `QueueDisplayDto`، `DentistQueueSummaryDto`، `MyQueueStatusDto`، `CheckInQrDto`، `AuthResponseDto`.
+
+---
+
+## 7. الـ Endpoints
+
+### ✅ جاهز — Auth (`/api/v1/auth`)
+
+| الطلب | الدخول | الوظيفة |
+|---|---|---|
+| `POST login` | بدون | رقم الهاتف + كلمة المرور → توكنين |
+| `POST refresh` | بدون | توكنين جديدين، القديم يتوقف |
+| `POST logout` | بدون | إنهاء هذه الجلسة |
+| `POST change-password` | مطلوب | تغيير كلمة المرور + إنهاء كل الجلسات |
+| `GET me` | مطلوب | المستخدم الحالي |
+
+### ⏳ المرحلة 6 — الخطة
+
+| الوحدة | المسار | من | ملاحظات |
+|---|---|---|---|
+| المرضى | `/api/v1/patients` | DentistOrSecretary (المريض: ملفه فقط) | **بحث + فلترة + Paging** (الأهم) |
+| المواعيد — اليوم | `/api/v1/appointments/today` | DentistOrSecretary | **بدون Paging**، مرتبة من أول موعد لآخر موعد |
+| المواعيد — قائمة | `/api/v1/appointments` | DentistOrSecretary | أسبوع/شهر/مدى + طبيب معيّن، **Paging** |
+| المواعيد — طلب | `/api/v1/appointments/requests` | PatientOnly | يُنشأ Pending ويحتاج موافقة |
+| الجدول العام | `/api/v1/schedule` | **بدون دخول** | لا بيانات مرضى |
+| دوام الطبيب | `/api/v1/dentists/me/working-hours` | DentistOnly | الطبيب يحدده بنفسه |
+| الطاقم | `/api/v1/users`، `/dentists` | AdminOnly | يشمل تعيين الطبيب المسؤول |
+| الزيارات والخطط | `/api/v1/treatments`، `/treatment-plans` | DentistOnly (قراءة: Staff + المريض لنفسه) | |
+| الفواتير والدفعات | `/api/v1/invoices`، `/payments` | SecretaryOrAdmin (المريض: لنفسه) | سجل دفعات مرتبط بملف المريض |
+| الخدمات | `/api/v1/services` | قراءة: Staff؛ تعديل: AdminOnly | |
+| المخزون | `/api/v1/inventory`، `/purchase-orders` | SecretaryOrAdmin | كل تغيير يكتب StockMovement |
+| الطابور والغرف | `/api/v1/queue`، `/rooms` | DentistOrSecretary (المريض: حالته) | |
+| الإشعارات | `/api/v1/notifications` | SecretaryOrAdmin (المريض: إشعاراته) | |
+| لوحات الإحصائيات | `/api/v1/dashboards` | Dentist / SecretaryOrAdmin | يومي/أسبوعي/شهري |
+
+---
+
+## 8. قواعد كتابة الكود
+
+1. **كل Controller** يبدأ بـ `<summary>` يشرح وظيفته ومساره وكل Endpoint فيه، ثم كتلة **مرجع القيم**:
+   ```csharp
+   // ───── Value reference ─────
+   // appointmentId     = رقم الموعد من الرابط
+   // savedAppointment  = الموعد النهائي بعد الحفظ (يُرجع للعميل)
+   ```
+2. **أسماء واضحة** تدل على الاستخدام: `savedAppointment` لا `x`، `pagedPatients` لا `list`.
+3. **كل Service** يرمي `AppException` المناسب، ولا يرجع `null` للأخطاء.
+4. **كل كتابة** تنتهي بـ `IUnitOfWork.SaveChangesAsync` مرة واحدة.
+5. **القوائم الكبيرة** تستخدم `PagingParams` + `PagedResult<T>`.
+6. **الأسرار** لا تدخل Git أبداً.
+
+---
+
+## 9. التشغيل
+
+| الأمر | الوظيفة |
+|---|---|
+| `dotnet run --project diclin/Diclin.Api` | تشغيل الـ API على `http://localhost:5009` |
+| `dotnet run --project diclin/Diclin.Web` | تشغيل البوابات على `http://localhost:5084` |
+| `dotnet test diclin/Diclin.Application.Tests` | تشغيل الاختبارات |
+| `dotnet ef migrations add <Name> --project diclin/Diclin.Infrastructure --startup-project diclin/Diclin.Api --output-dir Data/Migrations` | Migration جديد |
+| `sqllocaldb stop MSSQLLocalDB -k` ثم `sqllocaldb start MSSQLLocalDB` | إذا علقت LocalDB (SQL error 121) |
+
+**أول تشغيل على جهاز جديد:** انسخ `appsettings.Development.example.json` إلى `appsettings.Development.json` في `Diclin.Api` و`Diclin.Web` واملأ `SeedAdmin` و`Jwt:SecretKey` (32 حرفاً على الأقل).

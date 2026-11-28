@@ -6,13 +6,26 @@ namespace Diclin.Application;
 /// <summary>
 /// Single entry point for registering the Application layer.
 /// Used by: Diclin.Api and Diclin.Web (Program.cs).
-/// Used for: Registering services and AutoMapper profiles as they are added (phases 5 and 6).
+/// Used for: Registering AutoMapper profiles (Mapping/) and business services (Services/).
 /// </summary>
 public static class DependencyInjection
 {
-    /// <summary>Services shared by the API and the MVC portals.</summary>
-    public static IServiceCollection AddApplication(this IServiceCollection services)
+    /// <summary>Configuration key of the optional AutoMapper license key (free Community license).</summary>
+    public const string AutoMapperLicenseKeySetting = "AutoMapper:LicenseKey";
+
+    /// <summary>
+    /// Services shared by the API and the MVC portals.
+    /// <paramref name="autoMapperLicenseKey"/>: AutoMapper 15+ works without it but logs a license warning at startup.
+    /// </summary>
+    public static IServiceCollection AddApplication(this IServiceCollection services, string? autoMapperLicenseKey = null)
     {
+        // Finds every Profile class in this project (Mapping/*MappingProfile.cs)
+        services.AddAutoMapper(config =>
+        {
+            if (!string.IsNullOrWhiteSpace(autoMapperLicenseKey))
+                config.LicenseKey = autoMapperLicenseKey;
+        }, typeof(DependencyInjection).Assembly);
+
         return services;
     }
 
