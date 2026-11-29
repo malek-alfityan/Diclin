@@ -21,6 +21,13 @@ public class PurchaseOrderItem : BaseEntity
     [Column(TypeName = "decimal(18,2)")]
     public decimal UnitPrice { get; set; }
 
+    /// <summary>How much of <see cref="Quantity"/> has arrived so far (partial deliveries add up here).</summary>
+    public int ReceivedQuantity { get; set; }
+
     [NotMapped]
     public decimal LineTotal => UnitPrice * Quantity;
+
+    /// <summary>Ordered quantity still expected from the supplier.</summary>
+    [NotMapped]
+    public int RemainingQuantity => Quantity - ReceivedQuantity;
 }

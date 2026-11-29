@@ -363,16 +363,18 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 | `GET /{inventoryItemId}` | Staff | مادة واحدة |
 | `POST /` | Secretary، Admin | إضافة مادة — الكمية الافتتاحية تُكتب **كأول حركة** في سجلها |
 | `PUT /{inventoryItemId}` | Secretary، Admin | تعديل الاسم/الوحدة/الحد الأدنى/السعر، أو `isActive=false` = **أرشفة**. **الكمية لا تُعدّل هنا** |
-| `POST /{inventoryItemId}/adjustments` | Staff (الطبيب: استهلاك فقط) | تغيير الكمية بحركة واحدة |
+| `POST /{inventoryItemId}/adjustments` | Staff (الطبيب أيضاً: استهلاك، تالف، جرد) | تغيير الكمية بحركة واحدة |
 | `GET /movements` | Staff | **سجل حركات المخزون** مقسّم: `inventoryItemId`، `movementType`، `performedByUserId`، `fromDate`/`toDate` (الأحدث أولاً) |
 
 **قواعد المخزون (`InventoryService`):**
 - **كل تغيير في الكمية = صف StockMovement واحد**: النوع، التغيير (+/−)، الكمية بعده، السبب، **من** و**متى**. الحركات لا تُعدّل ولا تُحذف. كل تغيير يمر من مكان واحد في الكود (`ApplyMovement`)، لذلك الكمية = مجموع الحركات دائماً (تحققت من ذلك في قاعدة البيانات).
 - الأنواع: `Usage` استهلاك (سالب)، `Damaged` تالف (سالب + سبب)، `Adjustment` جرد (± + سبب)، `PurchaseReceived` يُكتب **فقط** عند استلام طلب شراء (400 إذا كُتب يدوياً).
-- الكمية لا تنزل تحت 0 (422). الطبيب يسجّل الاستهلاك فقط (غيره 403).
+- الكمية لا تنزل تحت 0 (422). **الطبيب يسجّل كل أنواع الحركات** لأنه من يستعمل المواد (قرار المستخدم)؛ إضافة المواد وتعديلها وأرشفتها للسكرتيرة والـ Admin.
 - اسم المادة فريد (409). لا حذف — أرشفة: المؤرشفة تختفي من القائمة ومن طلبات الشراء الجديدة، وتبقى في السجل.
 
-### ✅ جاهز — طلبات الشراء (`/api/v1/purchase-orders`) — Secretary و Admin
+### ✅ جاهز — طلبات الشراء (`/api/v1/purchase-orders`)
+
+**من:** الطبيب يقرأ الطلبات ويكتب **مسودة مع ملاحظة للسكرتيرة** (طلب تزويد: "القفازات قاربت على الانتهاء") ويعدّل مسوداته فقط. السكرتيرة تعدّل أي مسودة وترسل وتستلم وتلغي. الموافقة للـ Admin.
 
 | الطلب | الوظيفة |
 |---|---|
@@ -380,13 +382,19 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 | `GET /{purchaseOrderId}` | طلب واحد مع البنود والمجموع |
 | `POST /` | طلب جديد Draft برقم `PO-yyyyMMdd-0001` |
 | `PUT /{purchaseOrderId}` | استبدال الملاحظات والبنود — **Draft فقط** (422) |
-| `POST /{purchaseOrderId}/status` | الحالة التالية |
+| `POST /{purchaseOrderId}/status` | Submitted، Draft (إرجاع)، Ordered (موافقة Admin)، Cancelled — **ليس للاستلام** (400) |
+| `POST /{purchaseOrderId}/receive` | **استلام شحنة**: `mode=Full` (كل المتبقي) أو `mode=Partial` + `lines[{purchaseOrderItemId, receivedQuantity}]` (0 = غير متوفر الآن)، `closeRemaining`، `notes` |
 
-**سير الطلب:** `Draft → Submitted → Ordered → Received` ؛ `Draft → Cancelled` ؛ `Submitted → Draft (إرجاع للتعديل) | Cancelled` ؛ `Ordered → Cancelled`. Received و Cancelled نهائيتان.
+**سير الطلب:** `Draft → Submitted → Ordered → (PartiallyReceived →)* Received` ؛ `Draft → Cancelled` ؛ `Submitted → Draft (إرجاع للتعديل) | Cancelled` ؛ `Ordered → Cancelled` (قبل أي استلام). Received و Cancelled نهائيتان.
 - **Submitted → Ordered = موافقة الـ Admin على الصرف** (السكرتيرة 403).
 - البنود: مواد فعّالة فقط، كمية ≥ 1، **كل مادة مرة واحدة** في الطلب (400)، حد 100 بند. سعر الوحدة = المكتوب أو سعر المادة الحالي.
-- **الاستلام** (مرة واحدة): لكل بند حركة `PurchaseReceived` مربوطة برقم الطلب تضيف الكمية، ويصبح سعر المادة = آخر سعر شراء. قبل الاستلام لا تتغير الكميات.
-- لا استلام جزئي حالياً (الطلب يُستلم كاملاً).
+- **الاستلام كامل أو جزئي** (اختيار في الواجهة: Radio button / Dropdown) — لأن بعض المواد قد لا تكون متوفرة عند المورد:
+  - **كامل:** كل بند يستلم كل الكمية المتبقية ← Received.
+  - **جزئي:** تُكتب الكمية الواصلة لكل بند (0 = غير متوفرة الآن). كل بند يحفظ `ReceivedQuantity` و`RemainingQuantity`.
+    - إذا وصل كل شيء ← Received، وإلا ← **PartiallyReceived** وتنتظر بقية الكمية في شحنة قادمة.
+    - `closeRemaining=true` ← يُغلق الطلب Received والباقي يُعتبر غير متوفر (لا يُضاف للمخزون).
+  - لا يمكن استلام أكثر من المتبقي لبند (422). الإغلاق بدون استلام أي شيء ← استخدم الإلغاء (422). الطلب المستلَم جزئياً لا يُلغى.
+  - كل شحنة: لكل بند وصل حركة `PurchaseReceived` مربوطة برقم الطلب (+ ملاحظة الشحنة)، ويصبح سعر المادة = آخر سعر شراء. `ReceivedCost` = تكلفة ما وصل فعلاً.
 
 ### ⏳ المرحلة 6 — الباقي
 

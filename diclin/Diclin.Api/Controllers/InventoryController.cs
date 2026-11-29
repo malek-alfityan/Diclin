@@ -19,7 +19,7 @@ namespace Diclin.Api.Controllers;
 ///   PUT  /{inventoryItemId}             (Secretary, Admin)  edit name/unit/minimum/price, or isActive=false to archive.
 ///                                                           The quantity is NOT edited here.
 ///   POST /{inventoryItemId}/adjustments (Staff)             change stock: Usage (−), Damaged (−, reason), Adjustment (±, reason).
-///                                                           Dentists: Usage only. Stock never goes below 0 (422).
+///                                                           Dentists too (they use the materials). Stock never goes below 0 (422).
 ///   GET  /movements                     (Staff)             paged stock history; ?inventoryItemId=&amp;movementType=&amp;performedByUserId=
 ///                                                           &amp;fromDate=&amp;toDate=  (newest first)
 ///

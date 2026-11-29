@@ -15,17 +15,23 @@ namespace Diclin.Application.Services.Inventory;
 
 /// <summary>
 /// Material purchase orders (buying from suppliers). Fully separate from patient invoices.
-/// Used by: PurchaseOrdersController through IPurchaseOrderService (Secretary, Admin).
+/// Used by: PurchaseOrdersController through IPurchaseOrderService (Staff; each step checks who may do it).
 /// Rules:
-///   - Workflow:  Draft → Submitted → Ordered → Received
+///   - Workflow:  Draft → Submitted → Ordered → (PartiallyReceived →)* Received
 ///                Draft → Cancelled;  Submitted → Draft (sent back for changes) | Cancelled;  Ordered → Cancelled.
 ///                Received and Cancelled are final.
-///   - Submitted → Ordered is the ADMIN's approval of the spending (secretary → 403).
+///   - Who: a DENTIST may write a draft order with a note for the secretary ("we need more gloves"), read orders and edit
+///     own drafts. The secretary edits any draft, submits, receives and cancels. Submitted → Ordered is the ADMIN's approval.
+///   - Receiving (POST /receive) is chosen in the UI as Full or Partial:
+///       Full    = every line receives all its remaining quantity → Received.
+///       Partial = only the typed quantities arrive (0 = not available this time). If everything has now arrived → Received;
+///                 otherwise PartiallyReceived (wait for the rest) or, with CloseRemaining, Received (rest not available).
+///     A line can never receive more than its remaining quantity (422).
 ///   - Lines: active stock items only, quantity ≥ 1, one line per item, at most 100 lines.
 ///     Unit price = typed price or the item's current price. Lines can be changed only while the order is Draft.
-///   - Receiving adds every line's quantity to stock through InventoryService.ApplyMovement
-///     (one PurchaseReceived history row per line, linked to the order) and sets the item price to the last purchase price.
-///     It happens once: a Received order cannot change any more.
+///   - Each delivery adds the arrived quantities to stock through InventoryService.ApplyMovement
+///     (one PurchaseReceived history row per line that arrived, linked to the order) and sets the item price to the
+///     last purchase price. A Received order cannot change any more.
 ///   - Order numbers: PO-yyyyMMdd-0001 (daily running number, unique column).
 /// </summary>
 // ───── Value reference ─────
@@ -34,6 +40,8 @@ namespace Diclin.Application.Services.Inventory;
 // savedOrder       = the PurchaseOrder row after saving (returned as PurchaseOrderDto)
 // orderLines       = the lines built from the client's list (checked items and prices)
 // oldStatus/newStatus = status before and after a status change
+// arrivedNow       = quantity arriving in one delivery for each order line
+// closeRemaining   = partial delivery that also closes the order (the rest is not available)
 public class PurchaseOrderService(
     IPurchaseOrderRepository purchaseOrderRepository,
     IGenericRepository<PurchaseOrderItem> orderLineRepository,
@@ -51,7 +59,9 @@ public class PurchaseOrderService(
     {
         [PurchaseOrderStatus.Draft] = [PurchaseOrderStatus.Submitted, PurchaseOrderStatus.Cancelled],
         [PurchaseOrderStatus.Submitted] = [PurchaseOrderStatus.Ordered, PurchaseOrderStatus.Draft, PurchaseOrderStatus.Cancelled],
-        [PurchaseOrderStatus.Ordered] = [PurchaseOrderStatus.Received, PurchaseOrderStatus.Cancelled],
+        // Received / PartiallyReceived are reached only through ReceiveAsync (deliveries)
+        [PurchaseOrderStatus.Ordered] = [PurchaseOrderStatus.Cancelled],
+        [PurchaseOrderStatus.PartiallyReceived] = [],
         [PurchaseOrderStatus.Received] = [],
         [PurchaseOrderStatus.Cancelled] = []
     };
@@ -125,6 +135,8 @@ public class PurchaseOrderService(
     public async Task<PurchaseOrderDto> UpdateAsync(int purchaseOrderId, UpdatePurchaseOrderDto updateOrderDto, CancellationToken cancellationToken = default)
     {
         var savedOrder = await LoadForUpdateAsync(purchaseOrderId, cancellationToken);
+        if (currentUser.Role == UserRole.Dentist && savedOrder.CreatedByUserId != currentUser.UserId)
+            throw new ForbiddenException("Dentists can edit only their own draft orders.");
         if (savedOrder.Status != PurchaseOrderStatus.Draft)
             throw new BusinessRuleException($"Only draft orders can be edited (this one is {savedOrder.Status}). Send it back to Draft first.");
 
@@ -151,25 +163,18 @@ public class PurchaseOrderService(
 
     public async Task<PurchaseOrderDto> ChangeStatusAsync(int purchaseOrderId, ChangePurchaseOrderStatusDto changeStatusDto, CancellationToken cancellationToken = default)
     {
+        EnsureNotDentist("Ask the secretary to send the order. Dentists can write drafts only.");
+        var newStatus = changeStatusDto.NewStatus;
+        if (newStatus is PurchaseOrderStatus.Received or PurchaseOrderStatus.PartiallyReceived)
+            throw new ValidationException(nameof(changeStatusDto.NewStatus), "Deliveries are recorded with POST /purchase-orders/{id}/receive (full or partial).");
+
         var savedOrder = await LoadForUpdateAsync(purchaseOrderId, cancellationToken);
         var oldStatus = savedOrder.Status;
-        var newStatus = changeStatusDto.NewStatus;
 
         if (!AllowedStatusChanges[oldStatus].Contains(newStatus))
             throw new BusinessRuleException($"A purchase order cannot change from {oldStatus} to {newStatus}.");
         if (newStatus == PurchaseOrderStatus.Ordered && currentUser.Role != UserRole.Admin)
             throw new ForbiddenException("Only the admin can approve a purchase order.");
-
-        if (newStatus == PurchaseOrderStatus.Received)
-        {
-            foreach (var orderLine in savedOrder.Items)
-            {
-                inventoryService.ApplyMovement(orderLine.InventoryItem, StockMovementType.PurchaseReceived,
-                    orderLine.Quantity, $"Purchase order {savedOrder.OrderNumber}", savedOrder.Id);
-                orderLine.InventoryItem.Price = orderLine.UnitPrice;  // last purchase price
-            }
-            savedOrder.ReceivedAt = DateTime.UtcNow;
-        }
 
         savedOrder.Status = newStatus;
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -179,7 +184,80 @@ public class PurchaseOrderService(
         return await GetAsync(purchaseOrderId, cancellationToken);
     }
 
+    // ---------- Deliveries (full or partial) ----------
+
+    public async Task<PurchaseOrderDto> ReceiveAsync(int purchaseOrderId, ReceivePurchaseOrderDto receiveDto, CancellationToken cancellationToken = default)
+    {
+        EnsureNotDentist("Deliveries are received by the secretary or the admin.");
+
+        var savedOrder = await LoadForUpdateAsync(purchaseOrderId, cancellationToken);
+        var oldStatus = savedOrder.Status;
+        if (oldStatus is not (PurchaseOrderStatus.Ordered or PurchaseOrderStatus.PartiallyReceived))
+            throw new BusinessRuleException($"Only approved orders can be received (this one is {oldStatus}).");
+
+        // arrivedNow = quantity arriving in THIS delivery for each order line (line id → quantity)
+        var arrivedNow = receiveDto.Mode == PurchaseReceiveMode.Full
+            ? savedOrder.Items.ToDictionary(line => line.Id, line => line.RemainingQuantity)
+            : BuildPartialDelivery(savedOrder, receiveDto.Lines);
+
+        var closeRemaining = receiveDto.Mode == PurchaseReceiveMode.Partial && receiveDto.CloseRemaining;
+        var arrivedTotal = arrivedNow.Values.Sum();
+        if (arrivedTotal == 0 && !closeRemaining)
+            throw new ValidationException(nameof(receiveDto.Lines), "Type the quantity that arrived for at least one line.");
+        if (arrivedTotal == 0 && oldStatus == PurchaseOrderStatus.Ordered)
+            throw new BusinessRuleException("Nothing has arrived for this order. Cancel it instead of closing it.");
+
+        var deliveryNote = string.IsNullOrWhiteSpace(receiveDto.Notes) ? null : receiveDto.Notes.Trim();
+        var movementReason = deliveryNote is null
+            ? $"Purchase order {savedOrder.OrderNumber}"
+            : $"Purchase order {savedOrder.OrderNumber}: {deliveryNote}";
+
+        foreach (var orderLine in savedOrder.Items.Where(line => arrivedNow[line.Id] > 0))
+        {
+            var arrivedQuantity = arrivedNow[orderLine.Id];
+            orderLine.ReceivedQuantity += arrivedQuantity;
+            inventoryService.ApplyMovement(orderLine.InventoryItem, StockMovementType.PurchaseReceived,
+                arrivedQuantity, movementReason, savedOrder.Id);
+            orderLine.InventoryItem.Price = orderLine.UnitPrice;  // last purchase price
+        }
+
+        var everythingArrived = savedOrder.Items.All(line => line.RemainingQuantity == 0);
+        savedOrder.Status = everythingArrived || closeRemaining ? PurchaseOrderStatus.Received : PurchaseOrderStatus.PartiallyReceived;
+        if (savedOrder.Status == PurchaseOrderStatus.Received)
+            savedOrder.ReceivedAt = DateTime.UtcNow;
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        logger.LogInformation("Purchase order {OrderNumber}: {Mode} delivery of {ArrivedTotal} units by user {UserId} → {NewStatus} (rest not available: {ClosedEarly})",
+            savedOrder.OrderNumber, receiveDto.Mode, arrivedTotal, currentUser.UserId, savedOrder.Status, closeRemaining && !everythingArrived);
+        return await GetAsync(purchaseOrderId, cancellationToken);
+    }
+
     // ---------- Helpers ----------
+
+    /// <summary>Checks the typed quantities of a partial delivery: known lines, each at most its remaining quantity.</summary>
+    private static Dictionary<int, int> BuildPartialDelivery(PurchaseOrder savedOrder, List<ReceivePurchaseOrderLineDto> deliveredLines)
+    {
+        var arrivedNow = savedOrder.Items.ToDictionary(line => line.Id, _ => 0);
+        foreach (var deliveredLine in deliveredLines)
+        {
+            if (!arrivedNow.ContainsKey(deliveredLine.PurchaseOrderItemId))
+                throw new ValidationException(nameof(ReceivePurchaseOrderDto.Lines), $"Line {deliveredLine.PurchaseOrderItemId} is not part of this order.");
+            arrivedNow[deliveredLine.PurchaseOrderItemId] += deliveredLine.ReceivedQuantity;
+        }
+
+        var tooMuchLine = savedOrder.Items.FirstOrDefault(line => arrivedNow[line.Id] > line.RemainingQuantity);
+        if (tooMuchLine is not null)
+            throw new BusinessRuleException(
+                $"{tooMuchLine.InventoryItem.Name}: only {tooMuchLine.RemainingQuantity} still expected, {arrivedNow[tooMuchLine.Id]} typed.");
+        return arrivedNow;
+    }
+
+    private void EnsureNotDentist(string forbiddenMessage)
+    {
+        if (currentUser.Role == UserRole.Dentist)
+            throw new ForbiddenException(forbiddenMessage);
+    }
 
     private async Task<PurchaseOrder> LoadForUpdateAsync(int purchaseOrderId, CancellationToken cancellationToken)
         => await purchaseOrderRepository.GetDetailsAsync(purchaseOrderId, forUpdate: true, cancellationToken)

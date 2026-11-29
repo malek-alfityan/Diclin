@@ -104,7 +104,7 @@ public class UpdateInventoryItemDto
 
 /// <summary>
 /// Adds or consumes stock (positive = add, negative = consume) with a reason. Creates one StockMovement row.
-/// Used by: Secretary, Admin.
+/// Used by: Secretary, Admin, Dentist (dentists use the materials, so they record usage, damage and stock counts too).
 /// Used for: Inventory → Adjust quantity.
 /// </summary>
 public class AdjustStockDto
@@ -137,6 +137,10 @@ public class PurchaseOrderDto
     public DateTime CreatedAt { get; set; }
     public DateTime? ReceivedAt { get; set; }
     public decimal TotalCost { get; set; }
+
+    /// <summary>Cost of what has actually arrived (less than TotalCost after a partial delivery).</summary>
+    public decimal ReceivedCost { get; set; }
+
     public List<PurchaseOrderItemDto> Items { get; set; } = new();
 }
 
@@ -153,6 +157,8 @@ public class PurchaseOrderItemDto
     public int Quantity { get; set; }
     public decimal UnitPrice { get; set; }
     public decimal LineTotal { get; set; }
+    public int ReceivedQuantity { get; set; }
+    public int RemainingQuantity { get; set; }
 }
 
 /// <summary>
@@ -197,9 +203,10 @@ public class UpdatePurchaseOrderDto : CreatePurchaseOrderDto
 }
 
 /// <summary>
-/// Moves a purchase order to its next status. Receiving adds the ordered quantities to stock.
+/// Moves a purchase order to its next status (Submitted, Draft, Ordered, Cancelled).
+/// Receiving is NOT done here: use ReceivePurchaseOrderDto (POST /purchase-orders/{id}/receive).
 /// Used by: Secretary, Admin (Submitted → Ordered is the admin's approval).
-/// Used for: Purchase orders → Submit / Approve / Receive / Cancel.
+/// Used for: Purchase orders → Submit / Send back / Approve / Cancel.
 /// </summary>
 public class ChangePurchaseOrderStatusDto
 {
@@ -240,4 +247,42 @@ public class StockMovementDto
     public int? PurchaseOrderId { get; set; }
     public string PerformedByName { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
+}
+
+/// <summary>
+/// One delivery from the supplier. Mode Full = everything still expected arrived;
+/// Mode Partial = only the quantities in Lines arrived (lines not listed, or 0, did not arrive this time).
+/// Used by: Secretary, Admin.
+/// Used for: Purchase orders → Receive (radio button / dropdown: full or partial).
+/// </summary>
+public class ReceivePurchaseOrderDto
+{
+    public PurchaseReceiveMode Mode { get; set; } = PurchaseReceiveMode.Full;
+
+    /// <summary>Partial mode only: quantity that arrived for each order line.</summary>
+    public List<ReceivePurchaseOrderLineDto> Lines { get; set; } = new();
+
+    /// <summary>
+    /// Partial mode only: true = close the order now; what did not arrive is treated as not available
+    /// (order becomes Received). false = keep waiting for the rest (PartiallyReceived).
+    /// </summary>
+    public bool CloseRemaining { get; set; }
+
+    /// <summary>e.g. "Composite not available until next month". Saved on the stock history rows.</summary>
+    [MaxLength(150)]
+    public string? Notes { get; set; }
+}
+
+/// <summary>
+/// Quantity that arrived for one order line in a partial delivery.
+/// Used by: Secretary, Admin.
+/// Used for: Lines inside ReceivePurchaseOrderDto.
+/// </summary>
+public class ReceivePurchaseOrderLineDto
+{
+    [Required]
+    public int PurchaseOrderItemId { get; set; }
+
+    [Range(0, int.MaxValue)]
+    public int ReceivedQuantity { get; set; }
 }

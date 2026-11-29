@@ -20,7 +20,8 @@ namespace Diclin.Application.Mapping;
 ///   CreatePurchaseOrderItemDto → PurchaseOrderItem     (one new order line)
 ///
 /// Not mapped on purpose (set by the service): order lines and line UnitPrice when not given (item price),
-/// order Status changes (ChangePurchaseOrderStatusDto, checked by PurchaseOrderService), QuantityAfter, PerformedByUserId.
+/// order Status changes (ChangePurchaseOrderStatusDto, checked by PurchaseOrderService), deliveries (ReceivePurchaseOrderDto
+/// → ReceivedQuantity per line + stock movements), QuantityAfter, PerformedByUserId.
 /// The opening quantity of a new item is mapped and then written as the first StockMovement row by InventoryService.
 /// </summary>
 public class InventoryMappingProfile : Profile
@@ -39,7 +40,8 @@ public class InventoryMappingProfile : Profile
             .ForMember(movement => movement.QuantityChange, options => options.MapFrom(dto => dto.Change));
 
         CreateMap<PurchaseOrder, PurchaseOrderDto>()
-            .ForMember(dto => dto.CreatedByName, options => options.MapFrom(order => order.CreatedByUser.FullName));
+            .ForMember(dto => dto.CreatedByName, options => options.MapFrom(order => order.CreatedByUser.FullName))
+            .ForMember(dto => dto.ReceivedCost, options => options.MapFrom(order => order.Items.Sum(line => line.UnitPrice * line.ReceivedQuantity)));
 
         CreateMap<PurchaseOrderItem, PurchaseOrderItemDto>()
             .ForMember(dto => dto.InventoryItemName, options => options.MapFrom(item => item.InventoryItem.Name));
@@ -54,6 +56,7 @@ public class InventoryMappingProfile : Profile
 
         CreateMap<CreatePurchaseOrderItemDto, PurchaseOrderItem>(MemberList.Source)
             .ForSourceMember(dto => dto.UnitPrice, options => options.DoNotValidate())
-            .ForMember(item => item.UnitPrice, options => options.Ignore());
+            .ForMember(item => item.UnitPrice, options => options.Ignore())
+            .ForMember(item => item.ReceivedQuantity, options => options.Ignore());
     }
 }

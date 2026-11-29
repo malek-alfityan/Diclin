@@ -154,8 +154,23 @@ public enum PurchaseOrderStatus
     Draft,
     Submitted,
     Ordered,
+    /// <summary>Some lines (or part of a line) arrived; the rest is still expected.</summary>
+    PartiallyReceived,
+    /// <summary>Closed: everything arrived, or the rest was marked as not available.</summary>
     Received,
     Cancelled
+}
+
+/// <summary>
+/// How a delivery is received (radio button / dropdown in the receive screen).
+/// Used by: PurchaseOrderService.ReceiveAsync.
+/// </summary>
+public enum PurchaseReceiveMode
+{
+    /// <summary>Everything still expected arrived.</summary>
+    Full,
+    /// <summary>Only the quantities typed per line arrived (0 = not available this time).</summary>
+    Partial
 }
 
 /// <summary>

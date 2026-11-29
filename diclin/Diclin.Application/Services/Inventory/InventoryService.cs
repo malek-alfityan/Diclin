@@ -21,7 +21,9 @@ namespace Diclin.Application.Services.Inventory;
 ///   - Movement types typed by people: Usage (negative), Damaged (negative), Adjustment (+ or −, after a stock count).
 ///     PurchaseReceived is written only by receiving a purchase order.
 ///   - Adjustment and Damaged need a reason. Stock can never go below 0 (422).
-///   - Dentists read stock and record Usage only. Secretary and admin do everything else.
+///   - Dentists use the materials, so they record every stock change too (Usage, Damaged, Adjustment).
+///     Adding, editing and archiving items stays with the secretary and the admin.
+///     To ask for new stock a dentist writes a draft purchase order with a note (PurchaseOrderService).
 ///   - Item names are unique (409). Items are archived (IsActive = false), never deleted.
 ///   - Low stock = quantity at or below the item's minimum quantity.
 /// </summary>
@@ -132,8 +134,6 @@ public class InventoryService(
         var movementType = adjustStockDto.MovementType;
         var reason = Clean(adjustStockDto.Reason);
 
-        if (currentUser.Role == UserRole.Dentist && movementType != StockMovementType.Usage)
-            throw new ForbiddenException("Dentists can only record materials used. Ask the secretary for other stock changes.");
         if (movementType == StockMovementType.PurchaseReceived)
             throw new ValidationException(nameof(adjustStockDto.MovementType), "Stock from suppliers is added by receiving a purchase order.");
         if (adjustStockDto.Change == 0)
