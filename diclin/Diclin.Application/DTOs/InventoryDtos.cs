@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Diclin.Application.Common.Paging;
 using Diclin.Domain.Enums;
 
 namespace Diclin.Application.DTOs;
@@ -19,7 +20,40 @@ public class InventoryItemDto
     public int MinimumQuantity { get; set; }
     public decimal Price { get; set; }
     public bool IsLowStock { get; set; }
+    public bool IsActive { get; set; }
     public DateTime UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// Filters + paging for the stock list.
+/// Used by: Staff (GET /api/v1/inventory).
+/// Used for: Stock list, low-stock list (lowStockOnly=true), search by name (searchTerm).
+/// </summary>
+public class InventorySearchDto : PagingParams
+{
+    /// <summary>true = only items at or below their minimum quantity.</summary>
+    public bool LowStockOnly { get; set; }
+
+    /// <summary>true = also show archived (inactive) items.</summary>
+    public bool IncludeInactive { get; set; }
+}
+
+/// <summary>
+/// Filters + paging for the stock history (movements).
+/// Used by: Staff (GET /api/v1/inventory/movements).
+/// Used for: History of one item, usage of a period, changes made by one person.
+/// </summary>
+public class StockMovementSearchDto : PagingParams
+{
+    public int? InventoryItemId { get; set; }
+    public StockMovementType? MovementType { get; set; }
+    public int? PerformedByUserId { get; set; }
+
+    /// <summary>First day to include (clinic local date).</summary>
+    public DateOnly? FromDate { get; set; }
+
+    /// <summary>Last day to include (clinic local date).</summary>
+    public DateOnly? ToDate { get; set; }
 }
 
 /// <summary>
@@ -46,12 +80,26 @@ public class CreateInventoryItemDto
 }
 
 /// <summary>
-/// Edits a stock item.
+/// Edits a stock item or archives it (IsActive = false). The QUANTITY is not edited here:
+/// it changes only through stock adjustments and received purchase orders, so every change has a history row.
 /// Used by: Secretary, Admin.
 /// Used for: Inventory → Edit.
 /// </summary>
-public class UpdateInventoryItemDto : CreateInventoryItemDto
+public class UpdateInventoryItemDto
 {
+    [Required, MaxLength(100)]
+    public string Name { get; set; } = string.Empty;
+
+    [MaxLength(20)]
+    public string? Unit { get; set; }
+
+    [Range(0, int.MaxValue)]
+    public int MinimumQuantity { get; set; }
+
+    [Range(0, 1_000_000)]
+    public decimal Price { get; set; }
+
+    public bool IsActive { get; set; } = true;
 }
 
 /// <summary>
@@ -140,13 +188,39 @@ public class CreatePurchaseOrderItemDto
 }
 
 /// <summary>
-/// Edits a purchase order and changes its status.
+/// Edits the notes and lines of a DRAFT purchase order (lines are replaced by this list).
 /// Used by: Secretary, Admin.
 /// Used for: Purchase orders → Edit.
 /// </summary>
 public class UpdatePurchaseOrderDto : CreatePurchaseOrderDto
 {
-    public PurchaseOrderStatus Status { get; set; }
+}
+
+/// <summary>
+/// Moves a purchase order to its next status. Receiving adds the ordered quantities to stock.
+/// Used by: Secretary, Admin (Submitted → Ordered is the admin's approval).
+/// Used for: Purchase orders → Submit / Approve / Receive / Cancel.
+/// </summary>
+public class ChangePurchaseOrderStatusDto
+{
+    [Required]
+    public PurchaseOrderStatus NewStatus { get; set; }
+}
+
+/// <summary>
+/// Filters + paging for the purchase orders list.
+/// Used by: Secretary, Admin (GET /api/v1/purchase-orders).
+/// Used for: Orders waiting for approval, orders not received yet, orders of a period, search by order number.
+/// </summary>
+public class PurchaseOrderSearchDto : PagingParams
+{
+    public PurchaseOrderStatus? Status { get; set; }
+
+    /// <summary>First creation day to include (clinic local date).</summary>
+    public DateOnly? FromDate { get; set; }
+
+    /// <summary>Last creation day to include (clinic local date).</summary>
+    public DateOnly? ToDate { get; set; }
 }
 
 /// <summary>

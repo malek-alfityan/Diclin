@@ -24,6 +24,12 @@ public class InventoryItem : BaseEntity
     [Column(TypeName = "decimal(18,2)")]
     public decimal Price { get; set; }
 
+    /// <summary>
+    /// Items are deactivated instead of deleted (archive): old orders and stock history keep pointing to them.
+    /// Inactive items are hidden from new purchase orders and from the default stock list.
+    /// </summary>
+    public bool IsActive { get; set; } = true;
+
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
     public ICollection<PurchaseOrderItem> PurchaseOrderItems { get; set; } = new List<PurchaseOrderItem>();

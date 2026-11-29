@@ -3,7 +3,7 @@
 > مرجع واحد لهيكل المشروع: أين يوجد كل شيء، كيف يمر الطلب بين الطبقات، ومن يستطيع استدعاء ماذا.
 > حدّث هذا الملف مع كل وحدة جديدة.
 
-**الحالة:** المراحل 1–5 منتهية. المرحلة 6 جارية: ✅ المرضى (+ الأرشيف) ✅ المواعيد ودوام الأطباء والجدول العام ✅ الطاقم ✅ الزيارات وخطط العلاج وقائمة الخدمات ✅ الفواتير والدفعات — باقي الوحدات قادمة.
+**الحالة:** المراحل 1–5 منتهية. المرحلة 6 جارية: ✅ المرضى (+ الأرشيف) ✅ المواعيد ودوام الأطباء والجدول العام ✅ الطاقم ✅ الزيارات وخطط العلاج وقائمة الخدمات ✅ الفواتير والدفعات ✅ المخزون وطلبات الشراء — باقي الوحدات قادمة.
 
 ---
 
@@ -53,10 +53,10 @@ diclin/
 │   │   └── Security/    JwtSettings، ClinicClaimTypes
 │   ├── DTOs/            ملف لكل وحدة
 │   ├── Interfaces/
-│   │   ├── Persistence/ IGenericRepository، IUnitOfWork، IUserRepository، IRefreshTokenRepository، IPatientRepository، IDentistRepository، IAppointmentRepository، ITreatmentRepository، ITreatmentPlanRepository، IInvoiceRepository
+│   │   ├── Persistence/ IGenericRepository، IUnitOfWork، IUserRepository، IRefreshTokenRepository، IPatientRepository، IDentistRepository، IAppointmentRepository، ITreatmentRepository، ITreatmentPlanRepository، IInvoiceRepository، IPurchaseOrderRepository
 │   │   └── Security/    IJwtTokenGenerator، IRefreshTokenFactory، IPasswordHasher، ICurrentUser
 │   ├── Mapping/         AutoMapper Profile لكل وحدة (القسم 6)
-│   ├── Services/        Service لكل وحدة: Auth/، Patients/، Appointments/ (+ BookingRules: كل أرقام الحجز)، Staff/، Treatments/ (الزيارات والخطط)، Billing/ (قائمة الخدمات، الفواتير والدفعات)
+│   ├── Services/        Service لكل وحدة: Auth/، Patients/، Appointments/ (+ BookingRules: كل أرقام الحجز)، Staff/، Treatments/ (الزيارات والخطط)، Billing/ (قائمة الخدمات، الفواتير والدفعات)، Inventory/ (المخزون وطلبات الشراء)
 │   └── DependencyInjection.cs   AddApplication، AddJwtAuthService
 │
 ├── Diclin.Infrastructure/
@@ -175,7 +175,7 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 | `AppointmentMappingProfile` | Appointment → AppointmentDto، PublicScheduleSlotDto | Request/Create/UpdateAppointmentDto → Appointment | EndTime لطلبات المريض، PatientId، تغيير الحالة |
 | `TreatmentMappingProfile` | Treatment → TreatmentDto؛ TreatmentPlan → TreatmentPlanDto | Create/UpdateTreatmentDto، Create/UpdateTreatmentPlanDto | DentistId، بنود الفاتورة، ربط الخطة عند التعديل، الحالة و CompletedAt |
 | `BillingMappingProfile` | Service، PatientInvoice (ملخص + تفاصيل)، PatientInvoiceItem، PatientPayment | Create/UpdateServiceDto، CreatePatientInvoiceItemDto، RecordPaymentDto | السعر الافتراضي، المجاميع، PaymentStatus، من سجّل الدفعة |
-| `InventoryMappingProfile` | InventoryItem، StockMovement، PurchaseOrder، PurchaseOrderItem | Create/UpdateInventoryItemDto، AdjustStockDto، Create/UpdatePurchaseOrderDto، CreatePurchaseOrderItemDto | بنود الطلب وأسعارها، تغيير الحالة، QuantityAfter |
+| `InventoryMappingProfile` | InventoryItem، StockMovement، PurchaseOrder، PurchaseOrderItem | Create/UpdateInventoryItemDto، AdjustStockDto، Create/UpdatePurchaseOrderDto، CreatePurchaseOrderItemDto | بنود الطلب وأسعارها، تغيير الحالة (ChangePurchaseOrderStatusDto)، الكمية (حركات فقط)، QuantityAfter |
 | `QueueMappingProfile` | QueueTicket → QueueTicketDto؛ DentalRoom → DentalRoomDto | CreateDentalRoomDto، UpdateRoomStatusDto | PeopleAhead، شاشات الملخص |
 | `NotificationMappingProfile` | Notification → NotificationDto | CreateNotificationDto | ScheduledAt، رقم الإرسال، الحالة |
 
@@ -355,11 +355,43 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 | `GET /` | Secretary، Admin | دفتر الصندوق مقسّم: `patientId`، `paymentMethod` (Cash/Card/BankTransfer)، `recordedByUserId`، `fromDate`/`toDate`، `sortBy` (`paidAt` الأحدث أولاً، `amount`). الاسترجاع يظهر بالسالب |
 | `GET /mine` | المريض | دفعاته ودفعات تابعيه |
 
+### ✅ جاهز — المخزون (`/api/v1/inventory`)
+
+| الطلب | من | الوظيفة |
+|---|---|---|
+| `GET /` | Staff | المواد مقسّمة: `lowStockOnly=true` (**قائمة النواقص**)، `includeInactive`، `searchTerm`، `sortBy` (`name` افتراضي، `quantity`، `updatedAt`) |
+| `GET /{inventoryItemId}` | Staff | مادة واحدة |
+| `POST /` | Secretary، Admin | إضافة مادة — الكمية الافتتاحية تُكتب **كأول حركة** في سجلها |
+| `PUT /{inventoryItemId}` | Secretary، Admin | تعديل الاسم/الوحدة/الحد الأدنى/السعر، أو `isActive=false` = **أرشفة**. **الكمية لا تُعدّل هنا** |
+| `POST /{inventoryItemId}/adjustments` | Staff (الطبيب: استهلاك فقط) | تغيير الكمية بحركة واحدة |
+| `GET /movements` | Staff | **سجل حركات المخزون** مقسّم: `inventoryItemId`، `movementType`، `performedByUserId`، `fromDate`/`toDate` (الأحدث أولاً) |
+
+**قواعد المخزون (`InventoryService`):**
+- **كل تغيير في الكمية = صف StockMovement واحد**: النوع، التغيير (+/−)، الكمية بعده، السبب، **من** و**متى**. الحركات لا تُعدّل ولا تُحذف. كل تغيير يمر من مكان واحد في الكود (`ApplyMovement`)، لذلك الكمية = مجموع الحركات دائماً (تحققت من ذلك في قاعدة البيانات).
+- الأنواع: `Usage` استهلاك (سالب)، `Damaged` تالف (سالب + سبب)، `Adjustment` جرد (± + سبب)، `PurchaseReceived` يُكتب **فقط** عند استلام طلب شراء (400 إذا كُتب يدوياً).
+- الكمية لا تنزل تحت 0 (422). الطبيب يسجّل الاستهلاك فقط (غيره 403).
+- اسم المادة فريد (409). لا حذف — أرشفة: المؤرشفة تختفي من القائمة ومن طلبات الشراء الجديدة، وتبقى في السجل.
+
+### ✅ جاهز — طلبات الشراء (`/api/v1/purchase-orders`) — Secretary و Admin
+
+| الطلب | الوظيفة |
+|---|---|
+| `GET /` | طلبات مقسّمة: `status`، `fromDate`/`toDate`، `searchTerm` (رقم الطلب)، `sortBy` (`createdAt` الأحدث أولاً، `status`، `orderNumber`) |
+| `GET /{purchaseOrderId}` | طلب واحد مع البنود والمجموع |
+| `POST /` | طلب جديد Draft برقم `PO-yyyyMMdd-0001` |
+| `PUT /{purchaseOrderId}` | استبدال الملاحظات والبنود — **Draft فقط** (422) |
+| `POST /{purchaseOrderId}/status` | الحالة التالية |
+
+**سير الطلب:** `Draft → Submitted → Ordered → Received` ؛ `Draft → Cancelled` ؛ `Submitted → Draft (إرجاع للتعديل) | Cancelled` ؛ `Ordered → Cancelled`. Received و Cancelled نهائيتان.
+- **Submitted → Ordered = موافقة الـ Admin على الصرف** (السكرتيرة 403).
+- البنود: مواد فعّالة فقط، كمية ≥ 1، **كل مادة مرة واحدة** في الطلب (400)، حد 100 بند. سعر الوحدة = المكتوب أو سعر المادة الحالي.
+- **الاستلام** (مرة واحدة): لكل بند حركة `PurchaseReceived` مربوطة برقم الطلب تضيف الكمية، ويصبح سعر المادة = آخر سعر شراء. قبل الاستلام لا تتغير الكميات.
+- لا استلام جزئي حالياً (الطلب يُستلم كاملاً).
+
 ### ⏳ المرحلة 6 — الباقي
 
 | الوحدة | المسار | من | ملاحظات |
 |---|---|---|---|
-| المخزون | `/api/v1/inventory`، `/purchase-orders` | SecretaryOrAdmin | كل تغيير يكتب StockMovement |
 | الطابور والغرف | `/api/v1/queue`، `/rooms` | DentistOrSecretary (المريض: حالته) | |
 | الإشعارات | `/api/v1/notifications` | SecretaryOrAdmin (المريض: إشعاراته) | **تذكير المراجعة الدورية:** لكل مريض لم يزر العيادة منذ 6 أشهر |
 | لوحات الإحصائيات | `/api/v1/dashboards` | Dentist / SecretaryOrAdmin | يومي/أسبوعي/شهري |

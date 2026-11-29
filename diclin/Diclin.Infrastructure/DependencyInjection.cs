@@ -41,6 +41,7 @@ public static class DependencyInjection
         services.AddScoped<ITreatmentRepository, TreatmentRepository>();
         services.AddScoped<ITreatmentPlanRepository, TreatmentPlanRepository>();
         services.AddScoped<IInvoiceRepository, InvoiceRepository>();
+        services.AddScoped<IPurchaseOrderRepository, PurchaseOrderRepository>();
 
         // Password hashing (used by API login and, later, MVC cookie login)
         services.AddSingleton<IPasswordHasher, PasswordHasherService>();

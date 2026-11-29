@@ -10,17 +10,18 @@ namespace Diclin.Application.Mapping;
 ///
 ///   InventoryItem              → InventoryItemDto      (stock list, low-stock list)
 ///   CreateInventoryItemDto     → InventoryItem         (add an item)
-///   UpdateInventoryItemDto     → InventoryItem         (edit an item)
+///   UpdateInventoryItemDto     → InventoryItem         (edit/archive an item; never the quantity)
 ///   StockMovement              → StockMovementDto      (stock history of an item)
 ///   AdjustStockDto             → StockMovement         (manual stock change; Change → QuantityChange)
 ///   PurchaseOrder              → PurchaseOrderDto      (orders list and details)
 ///   PurchaseOrderItem          → PurchaseOrderItemDto  (one order line)
 ///   CreatePurchaseOrderDto     → PurchaseOrder         (new order: notes only, lines built by the service)
-///   UpdatePurchaseOrderDto     → PurchaseOrder         (edit order notes)
+///   UpdatePurchaseOrderDto     → PurchaseOrder         (edit draft order notes; lines rebuilt by the service)
 ///   CreatePurchaseOrderItemDto → PurchaseOrderItem     (one new order line)
 ///
 /// Not mapped on purpose (set by the service): order lines and line UnitPrice when not given (item price),
-/// order Status changes (Draft → Submitted → Ordered → Received has rules), QuantityAfter, PerformedByUserId.
+/// order Status changes (ChangePurchaseOrderStatusDto, checked by PurchaseOrderService), QuantityAfter, PerformedByUserId.
+/// The opening quantity of a new item is mapped and then written as the first StockMovement row by InventoryService.
 /// </summary>
 public class InventoryMappingProfile : Profile
 {
@@ -49,9 +50,7 @@ public class InventoryMappingProfile : Profile
 
         CreateMap<UpdatePurchaseOrderDto, PurchaseOrder>(MemberList.Source)
             .ForSourceMember(dto => dto.Items, options => options.DoNotValidate())
-            .ForSourceMember(dto => dto.Status, options => options.DoNotValidate())
-            .ForMember(order => order.Items, options => options.Ignore())
-            .ForMember(order => order.Status, options => options.Ignore());
+            .ForMember(order => order.Items, options => options.Ignore());
 
         CreateMap<CreatePurchaseOrderItemDto, PurchaseOrderItem>(MemberList.Source)
             .ForSourceMember(dto => dto.UnitPrice, options => options.DoNotValidate())

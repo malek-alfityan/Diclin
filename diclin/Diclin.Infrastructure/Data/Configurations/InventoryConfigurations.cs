@@ -10,6 +10,7 @@ public class InventoryItemConfiguration : IEntityTypeConfiguration<InventoryItem
     public void Configure(EntityTypeBuilder<InventoryItem> b)
     {
         b.HasIndex(i => i.Name).IsUnique();
+        b.Property(i => i.IsActive).HasDefaultValue(true);
     }
 }
 
