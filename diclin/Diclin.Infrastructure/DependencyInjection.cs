@@ -47,6 +47,7 @@ public static class DependencyInjection
         services.AddScoped<IQueueTicketRepository, QueueTicketRepository>();
         services.AddScoped<IDentalRoomRepository, DentalRoomRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<IDashboardRepository, DashboardRepository>();
 
         // SMS: log only until a provider is chosen (replace LogOnlySmsSender with the provider's class)
         services.AddSingleton<ISmsSender, LogOnlySmsSender>();

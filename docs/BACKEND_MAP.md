@@ -3,7 +3,7 @@
 > مرجع واحد لهيكل المشروع: أين يوجد كل شيء، كيف يمر الطلب بين الطبقات، ومن يستطيع استدعاء ماذا.
 > حدّث هذا الملف مع كل وحدة جديدة.
 
-**الحالة:** المراحل 1–5 منتهية. المرحلة 6 جارية: ✅ المرضى (+ الأرشيف) ✅ المواعيد ودوام الأطباء والجدول العام ✅ الطاقم ✅ الزيارات وخطط العلاج وقائمة الخدمات ✅ الفواتير والدفعات ✅ المخزون وطلبات الشراء ✅ الطابور والغرف ✅ الإشعارات — باقي الوحدات قادمة.
+**الحالة:** المراحل 1–6 منتهية (كل وحدات العمل). التالي: المرحلة 7 (Swagger + API Versioning + Health checks) ثم المرحلة 8 (الفحص النهائي).
 
 ---
 
@@ -53,10 +53,10 @@ diclin/
 │   │   └── Security/    JwtSettings، ClinicClaimTypes
 │   ├── DTOs/            ملف لكل وحدة
 │   ├── Interfaces/
-│   │   ├── Persistence/ IGenericRepository، IUnitOfWork، IUserRepository، IRefreshTokenRepository، IPatientRepository، IDentistRepository، IAppointmentRepository، ITreatmentRepository، ITreatmentPlanRepository، IInvoiceRepository، IPurchaseOrderRepository، IQueueTicketRepository، IDentalRoomRepository، INotificationRepository
+│   │   ├── Persistence/ IGenericRepository، IUnitOfWork، IUserRepository، IRefreshTokenRepository، IPatientRepository، IDentistRepository، IAppointmentRepository، ITreatmentRepository، ITreatmentPlanRepository، IInvoiceRepository، IPurchaseOrderRepository، IQueueTicketRepository، IDentalRoomRepository، INotificationRepository، IDashboardRepository
 │   │   └── Security/    IJwtTokenGenerator، IRefreshTokenFactory، IPasswordHasher، ICurrentUser
 │   ├── Mapping/         AutoMapper Profile لكل وحدة (القسم 6)
-│   ├── Services/        Service لكل وحدة: Auth/، Patients/، Appointments/ (+ BookingRules: كل أرقام الحجز)، Staff/، Treatments/ (الزيارات والخطط)، Billing/ (قائمة الخدمات، الفواتير والدفعات)، Inventory/ (المخزون وطلبات الشراء)، Queue/ (الطابور والغرف + QueueRules: كل أرقام الطابور)، Notifications/ (الإشعارات + NotificationRules، NotificationDispatcher)
+│   ├── Services/        Service لكل وحدة: Auth/، Patients/، Appointments/ (+ BookingRules: كل أرقام الحجز)، Staff/، Treatments/ (الزيارات والخطط)، Billing/ (قائمة الخدمات، الفواتير والدفعات)، Inventory/ (المخزون وطلبات الشراء)، Queue/ (الطابور والغرف + QueueRules: كل أرقام الطابور)، Notifications/ (الإشعارات + NotificationRules، NotificationDispatcher)، Dashboards/ (لوحات الإحصائيات)
 │   └── DependencyInjection.cs   AddApplication، AddJwtAuthService
 │
 ├── Diclin.Infrastructure/
@@ -474,11 +474,24 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 - تذكير موعد أُلغي أو بدأ ← **Cancelled** ولا يُرسل.
 - **SMS حالياً تجريبي** (`LogOnlySmsSender`): يُكتب في الـ Log بدل الإرسال، والرقم مخفي عدا آخر 3 أرقام. عند اختيار مزوّد (Twilio أو شركة محلية) نضيف كلاساً واحداً يطبّق `ISmsSender` ونسجّله بدل التجريبي — لا شيء آخر يتغير.
 
-### ⏳ المرحلة 6 — الباقي
+### ✅ جاهز — لوحات الإحصائيات (`/api/v1/dashboards`)
 
-| الوحدة | المسار | من | ملاحظات |
-|---|---|---|---|
-| لوحات الإحصائيات | `/api/v1/dashboards` | Dentist / SecretaryOrAdmin | يومي/أسبوعي/شهري |
+الفترة: `period=Daily|Weekly|Monthly` (الأسبوع يبدأ السبت) أو `fromDate`/`toDate` (حد سنة). بدون فترة = اليوم. **كل الأرقام تُحسب في SQL** (`IDashboardRepository`: GROUP BY / SUM / COUNT) بدون تحميل الصفوف.
+
+| الطلب | من | الوظيفة |
+|---|---|---|
+| `GET /clinic` | Admin، Secretary، الطبيب المسؤول | **الآن** (منتظرون، وصول للتأكيد، في الغرف، الغرف متاحة/مشغولة/تعقيم)، مواعيد الفترة حسب الحالة، طلبات الحجز المنتظرة، المرضى الجدد، **المستحقون لتذكير المراجعة**، فواتير للمراجعة، النواقص، طلبات شراء للموافقة/للاستلام، **صندوق اليوم** (محصّل حسب الطريقة، مسترجَع، صافي)، عمل كل طبيب (مواعيد مكتملة + زيارات) |
+| `GET /dentist?dentistId=` | الطبيب (لنفسه)؛ المسؤول و Admin: أي طبيب | مواعيده اليوم، من ينتظره ومن في غرفته، مواعيد وزيارات الفترة، عدد مرضاه، خططه المفتوحة، فواتيره للمراجعة، **مجموع فواتيره** |
+
+**من يرى المال (قرار المستخدم):**
+- **Admin:** كل شيء — `money` (دفعات الفترة حسب الطريقة، المسترجَع، المفوتر، **الديون كلها**) ودخل كل طبيب.
+- **السكرتيرة:** **صندوق اليوم فقط** (`money = null`، ودخل الأطباء مخفي).
+- **الطبيب المسؤول:** لوحة العيادة بدون المال، ودخله هو في لوحته.
+- **الطبيب:** دخله هو فقط في لوحته؛ لا يفتح لوحة العيادة ولا لوحة طبيب آخر (403).
+
+### ✅ المرحلة 6 منتهية
+
+كل وحدات العمل جاهزة. التالي: المرحلة 7 — Swagger مع JWT، API Versioning بدل `api/v1` المكتوبة يدوياً، Health checks؛ ثم المرحلة 8 — الفحص النهائي.
 
 ---
 
