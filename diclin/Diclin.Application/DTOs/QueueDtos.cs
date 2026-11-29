@@ -49,8 +49,8 @@ public class QueueTicketDto
 }
 
 /// <summary>
-/// The secretary's home page: today's queue of ALL dentists on one page, plus arrivals to confirm and the rooms.
-/// A dentist gets only their own column (a head dentist gets all).
+/// The secretary's home page: ONE list of today's patients of all dentists, the dentist's name next to each patient.
+/// A dentist gets only own patients (a head dentist gets all); the secretary may filter with ?dentistId=.
 /// Used by: Secretary (home page), Dentist.
 /// Used for: GET /api/v1/queue/board. Refreshed after every action or with the refresh button (no automatic polling).
 /// </summary>
@@ -58,31 +58,22 @@ public class QueueBoardDto
 {
     public DateOnly Date { get; set; }
 
-    /// <summary>Patients who pressed "I've arrived" and wait for the secretary's ✓ / ✗.</summary>
+    /// <summary>Patients who pressed "I've arrived" and wait for the secretary's ✓ / ✗ (oldest first).</summary>
     public List<QueueTicketDto> PendingConfirmations { get; set; } = new();
 
-    public List<DentistQueueDto> Dentists { get; set; } = new();
-    public List<DentalRoomDto> Rooms { get; set; } = new();
-}
-
-/// <summary>
-/// One dentist's column on the queue board.
-/// Used by: Secretary, Dentist.
-/// Used for: Inside QueueBoardDto.
-/// </summary>
-public class DentistQueueDto
-{
-    public int DentistId { get; set; }
-    public string DentistName { get; set; } = string.Empty;
-
-    /// <summary>Patient in the room (Called or InService), in queue order, then the waiting ones.</summary>
+    /// <summary>
+    /// Everyone in the queue: patients in a room first, then waiting patients by their place (PriorityTime).
+    /// PeopleAhead / EstimatedWaitMinutes are counted within each patient's own dentist.
+    /// </summary>
     public List<QueueTicketDto> InQueue { get; set; } = new();
 
-    /// <summary>Today's approved appointments whose patient has not arrived yet (secretary can press "Arrived").</summary>
+    /// <summary>Today's approved appointments whose patient has not arrived yet, by start time (secretary can press "Arrived").</summary>
     public List<AppointmentDto> NotArrivedYet { get; set; } = new();
 
-    /// <summary>Patients finished today, with their invoice so the secretary can take the payment.</summary>
+    /// <summary>Patients finished today (newest first), with their invoice so the secretary can take the payment.</summary>
     public List<QueueTicketDto> Finished { get; set; } = new();
+
+    public List<DentalRoomDto> Rooms { get; set; } = new();
 }
 
 /// <summary>

@@ -34,8 +34,8 @@ public static class QueueRules
         => arrivalUtc <= appointmentStartUtc + LateArrivalGrace ? appointmentStartUtc : arrivalUtc;
 
     /// <summary>
-    /// One dentist's queue in order: patients in the room first (by call time), then waiting patients by PriorityTime,
-    /// then confirmation time.
+    /// Queue order (of one dentist, or of all dentists for the board): patients in a room first (by call time),
+    /// then waiting patients by PriorityTime, then confirmation time.
     /// </summary>
     public static List<QueueTicket> OrderLine(IEnumerable<QueueTicket> dentistTickets)
     {

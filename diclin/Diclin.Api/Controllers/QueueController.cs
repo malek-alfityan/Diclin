@@ -11,9 +11,10 @@ namespace Diclin.Api.Controllers;
 /// Base URL: /api/v1/queue
 ///
 /// Endpoints:
-///   GET  /board                            (Staff)    SECRETARY HOME PAGE: arrivals to confirm, every dentist's queue in order,
-///                                                     appointments not arrived yet, finished patients with their invoice, rooms.
-///                                                     A dentist gets only own column (head dentist: all).
+///   GET  /board?dentistId=                 (Staff)    SECRETARY HOME PAGE: ONE list of today's patients with the dentist's name
+///                                                     on each row (in queue order), arrivals to confirm, appointments not arrived
+///                                                     yet, finished patients with their invoice, rooms. dentistId = optional filter.
+///                                                     A dentist gets only own patients (head dentist: all).
 ///   GET  /me                               (Patient)  own and dependents' status today: people ahead, estimated wait, room
 ///   POST /arrival                          (Patient)  "I've arrived" (30 min before → 15 min after) → waits for the secretary
 ///   POST /check-in                         (Staff)    secretary checks a patient in: appointment (forgot to press / no phone)
@@ -34,6 +35,7 @@ namespace Diclin.Api.Controllers;
 /// </summary>
 // ───── Value reference ─────
 // ticketId            = id of the queue ticket from the URL
+// dentistId           = optional dentist filter for the board
 // queueBoard          = final secretary home page data returned to the client
 // myStatuses          = final queue status of the patient and dependents
 // savedTicket         = final ticket (with people ahead / wait / invoice) after the action
@@ -54,9 +56,9 @@ public class QueueController(IQueueService queueService) : ControllerBase
     [HttpGet("board")]
     [Authorize(Policy = AuthorizationPolicies.StaffOnly)]
     [ProducesResponseType<QueueBoardDto>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<QueueBoardDto>> GetBoard(CancellationToken cancellationToken)
+    public async Task<ActionResult<QueueBoardDto>> GetBoard([FromQuery] int? dentistId, CancellationToken cancellationToken)
     {
-        var queueBoard = await queueService.GetBoardAsync(cancellationToken);
+        var queueBoard = await queueService.GetBoardAsync(dentistId, cancellationToken);
         return Ok(queueBoard);
     }
 

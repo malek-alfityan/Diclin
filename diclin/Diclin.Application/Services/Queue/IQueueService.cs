@@ -8,8 +8,9 @@ namespace Diclin.Application.Services.Queue;
 /// </summary>
 public interface IQueueService
 {
-    /// <summary>Secretary home page: arrivals to confirm, every dentist's queue, not-arrived appointments, finished patients, rooms.</summary>
-    Task<QueueBoardDto> GetBoardAsync(CancellationToken cancellationToken = default);
+    /// <summary>Secretary home page: one list of all patients (dentist name on each row), arrivals to confirm,
+    /// not-arrived appointments, finished patients, rooms. <paramref name="dentistId"/> = optional filter.</summary>
+    Task<QueueBoardDto> GetBoardAsync(int? dentistId, CancellationToken cancellationToken = default);
 
     /// <summary>Patient presses "I've arrived" (own or dependent's appointment) → waits for the secretary's confirmation.</summary>
     Task<IReadOnlyList<MyQueueStatusDto>> RequestArrivalAsync(ArrivalRequestDto arrivalRequestDto, CancellationToken cancellationToken = default);

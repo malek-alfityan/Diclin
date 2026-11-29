@@ -33,6 +33,7 @@ namespace Diclin.Application.Services.Queue;
 // ───── Value reference ─────
 // today / nowUtc     = clinic date of today / current moment (UTC)
 // dentistScope       = dentist whose queue the caller may see (null = all dentists)
+// shownDentistId     = dentist shown on the board (scope, or the secretary's ?dentistId= filter; null = all)
 // dayTickets         = every ticket of today (or of one dentist), read-only
 // orderedLine        = one dentist's tickets in queue order (in the room first, then waiting)
 // positions          = people ahead + estimated wait of each waiting ticket
@@ -54,16 +55,22 @@ public class QueueService(
 {
     // ---------- Secretary home page ----------
 
-    public async Task<QueueBoardDto> GetBoardAsync(CancellationToken cancellationToken = default)
+    public async Task<QueueBoardDto> GetBoardAsync(int? dentistId, CancellationToken cancellationToken = default)
     {
         var today = BookingRules.Today;
         var nowUtc = DateTime.UtcNow;
         var dentistScope = ResolveDentistScope();
+        if (dentistScope is not null && dentistId is not null && dentistId != dentistScope)
+            throw new ForbiddenException("You can see only your own patients. Ask the head dentist for others.");
+        var shownDentistId = dentistScope ?? dentistId;
 
-        var dayTickets = await ticketRepository.ListDayAsync(today, dentistScope, cancellationToken);
-        var dentists = (await dentistRepository.ListActiveAsync(cancellationToken))
-            .Where(d => dentistScope is null || d.Id == dentistScope).ToList();
-        var todayAppointments = await appointmentRepository.GetDayAsync(today, dentistScope, cancellationToken);
+        var dayTickets = await ticketRepository.ListDayAsync(today, shownDentistId, cancellationToken);
+        var todayAppointments = await appointmentRepository.GetDayAsync(today, shownDentistId, cancellationToken);
+
+        // positions = people ahead + wait of every waiting ticket, counted inside its own dentist's queue
+        var positions = dayTickets.GroupBy(t => t.DentistId)
+            .SelectMany(g => QueueRules.Positions(QueueRules.OrderLine(g), nowUtc))
+            .ToDictionary(p => p.Key, p => p.Value);
 
         var appointmentsInQueue = dayTickets
             .Where(t => t.AppointmentId != null && t.Status != QueueTicketStatus.Left)
@@ -71,37 +78,25 @@ public class QueueService(
         var finishedTickets = dayTickets.Where(t => t.Status == QueueTicketStatus.Done).ToList();
         var todayInvoices = await LoadTodayInvoicesAsync(finishedTickets.Select(t => t.PatientId).Distinct().ToList(), cancellationToken);
 
-        var queueBoard = new QueueBoardDto
+        return new QueueBoardDto
         {
             Date = today,
             PendingConfirmations = dayTickets
                 .Where(t => t.Status == QueueTicketStatus.PendingConfirmation)
                 .OrderBy(t => t.ArrivalRequestedAt)
                 .Select(t => mapper.Map<QueueTicketDto>(t)).ToList(),
+            InQueue = QueueRules.OrderLine(dayTickets)
+                .Select(t => ToDto(t, positions, todayInvoices)).ToList(),
+            NotArrivedYet = todayAppointments
+                .Where(a => a.Status == AppointmentStatus.Approved && !appointmentsInQueue.Contains(a.Id))
+                .OrderBy(a => a.StartTime).ThenBy(a => a.Dentist.User.FirstName)
+                .Select(mapper.Map<AppointmentDto>).ToList(),
+            Finished = finishedTickets
+                .OrderByDescending(t => t.CompletedAt)
+                .Select(t => ToDto(t, positions, todayInvoices)).ToList(),
             Rooms = (await roomRepository.ListWithDentistAsync(includeInactive: false, cancellationToken))
                 .Select(mapper.Map<DentalRoomDto>).ToList()
         };
-
-        foreach (var dentist in dentists)
-        {
-            var orderedLine = QueueRules.OrderLine(dayTickets.Where(t => t.DentistId == dentist.Id));
-            var positions = QueueRules.Positions(orderedLine, nowUtc);
-            queueBoard.Dentists.Add(new DentistQueueDto
-            {
-                DentistId = dentist.Id,
-                DentistName = dentist.User.FullName,
-                InQueue = orderedLine.Select(t => ToDto(t, positions, todayInvoices)).ToList(),
-                NotArrivedYet = todayAppointments
-                    .Where(a => a.DentistId == dentist.Id && a.Status == AppointmentStatus.Approved && !appointmentsInQueue.Contains(a.Id))
-                    .OrderBy(a => a.StartTime)
-                    .Select(mapper.Map<AppointmentDto>).ToList(),
-                Finished = finishedTickets
-                    .Where(t => t.DentistId == dentist.Id)
-                    .OrderByDescending(t => t.CompletedAt)
-                    .Select(t => ToDto(t, positions, todayInvoices)).ToList()
-            });
-        }
-        return queueBoard;
     }
 
     // ---------- Arrival ----------
