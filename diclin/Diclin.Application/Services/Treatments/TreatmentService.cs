@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Linq.Expressions;
 using AutoMapper;
 using Diclin.Application.Common.Exceptions;
@@ -7,6 +6,7 @@ using Diclin.Application.DTOs;
 using Diclin.Application.Interfaces.Persistence;
 using Diclin.Application.Interfaces.Security;
 using Diclin.Application.Services.Appointments;
+using Diclin.Application.Services.Billing;
 using Diclin.Domain.Entities;
 using Diclin.Domain.Enums;
 using Microsoft.Extensions.Logging;
@@ -30,6 +30,8 @@ namespace Diclin.Application.Services.Treatments;
 ///   - Services: each line = one active service (+ tooth). Price = catalog price unless the dentist types another one.
 ///     When at least one service is given, one invoice is created for the visit (Unpaid; total = sum of lines).
 ///     Lines cannot be changed later from here: invoice corrections belong to the billing module.
+///     If the reception already typed today's services for this patient and dentist (queue "Done"), the visit is linked to
+///     that invoice instead; sending services as well is refused (422) so nothing is billed twice.
 ///   - Editing diagnosis, notes or plan link: the dentist who wrote the visit, or a head dentist
 ///     (so records can still be corrected after a dentist leaves the clinic).
 /// </summary>
@@ -41,6 +43,7 @@ namespace Diclin.Application.Services.Treatments;
 // visitAppointment   = the appointment this visit is recorded for (null for a walk-in)
 // linkedPlan         = the treatment plan the visit belongs to (null when none)
 // visitInvoice       = the invoice created from the visit's services (null when no services)
+// receptionInvoice   = today's invoice typed by the reception for this patient and dentist (the visit links to it)
 // myDentistId        = Dentist id of the signed-in dentist (from the JWT)
 public class TreatmentService(
     ITreatmentRepository treatmentRepository,
@@ -48,7 +51,8 @@ public class TreatmentService(
     IPatientRepository patientRepository,
     IAppointmentRepository appointmentRepository,
     IGenericRepository<Service> serviceRepository,
-    IGenericRepository<PatientInvoice> invoiceRepository,
+    IInvoiceRepository invoiceRepository,
+    IInvoiceNumberGenerator invoiceNumberGenerator,
     IGenericRepository<Notification> notificationRepository,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
@@ -129,12 +133,27 @@ public class TreatmentService(
         if (linkedPlan is not null && linkedPlan.Status == TreatmentPlanStatus.Planned)
             linkedPlan.Status = TreatmentPlanStatus.InProgress;
 
-        if (invoiceLines.Count > 0)
+        // The reception may already have typed today's services (queue "Done"): the visit takes over that invoice
+        var receptionInvoice = await invoiceRepository.GetUnlinkedReceptionInvoiceAsync(
+            patient.Id, myDentistId, BookingRules.ToUtc(BookingRules.Today, TimeOnly.MinValue), cancellationToken);
+        if (receptionInvoice is not null)
+        {
+            if (invoiceLines.Count > 0)
+                throw new BusinessRuleException(
+                    $"The reception already entered today's services (invoice {receptionInvoice.InvoiceNumber}). " +
+                    "Record the visit without services and review that invoice instead, so nothing is billed twice.");
+            savedTreatment.Invoice = receptionInvoice;
+        }
+        else if (invoiceLines.Count > 0)
         {
             savedTreatment.Invoice = new PatientInvoice
             {
-                InvoiceNumber = await NextInvoiceNumberAsync(cancellationToken),
+                InvoiceNumber = await invoiceNumberGenerator.NextAsync(cancellationToken),
                 PatientId = patient.Id,
+                DentistId = myDentistId,
+                AppointmentId = visitAppointment?.Id,
+                CreatedByUserId = currentUser.UserId,
+                ReviewStatus = InvoiceReviewStatus.NotRequired,
                 IssueDate = DateTime.UtcNow,
                 TotalAmount = invoiceLines.Sum(line => line.Price),
                 PaidAmount = 0,
@@ -274,19 +293,6 @@ public class TreatmentService(
             invoiceLine.ToothNumber = string.IsNullOrWhiteSpace(requestedService.ToothNumber) ? null : requestedService.ToothNumber.Trim();
             return invoiceLine;
         }).ToList();
-    }
-
-    /// <summary>
-    /// Invoice numbers look like INV-20261129-0001: clinic date + running number of that day.
-    /// The InvoiceNumber column is unique, so two visits saved at the very same moment cannot share a number
-    /// (the second save fails and the dentist simply saves again).
-    /// </summary>
-    private async Task<string> NextInvoiceNumberAsync(CancellationToken cancellationToken)
-    {
-        var today = BookingRules.Today;
-        var datePrefix = $"INV-{today.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}-";
-        var invoicesToday = await invoiceRepository.CountAsync(i => i.InvoiceNumber.StartsWith(datePrefix), cancellationToken);
-        return $"{datePrefix}{invoicesToday + 1:D4}";
     }
 
     /// <summary>Reminders that were not sent yet are removed (sent ones stay as history).</summary>

@@ -21,6 +21,25 @@ public class PatientInvoice : BaseEntity
     public int? TreatmentId { get; set; }
     public Treatment? Treatment { get; set; }
 
+    /// <summary>Dentist the services belong to (visit dentist, or the dentist chosen by the reception).</summary>
+    public int? DentistId { get; set; }
+    public Dentist? Dentist { get; set; }
+
+    /// <summary>Today's appointment the reception billed (null for visits and walk-ins).</summary>
+    public int? AppointmentId { get; set; }
+    public Appointment? Appointment { get; set; }
+
+    /// <summary>NotRequired for visit invoices; PendingReview → Reviewed for invoices typed by the reception.</summary>
+    public InvoiceReviewStatus ReviewStatus { get; set; } = InvoiceReviewStatus.NotRequired;
+
+    /// <summary>Who created the invoice (the dentist for visit invoices, the secretary for reception invoices).</summary>
+    public int? CreatedByUserId { get; set; }
+    public User? CreatedByUser { get; set; }
+
+    public int? ReviewedByUserId { get; set; }
+    public User? ReviewedByUser { get; set; }
+    public DateTime? ReviewedAt { get; set; }
+
     public DateTime IssueDate { get; set; } = DateTime.UtcNow;
 
     /// <summary>Sum of item prices (updated when an item is added or removed).</summary>

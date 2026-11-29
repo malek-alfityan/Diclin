@@ -65,6 +65,11 @@ public class PatientInvoiceSummaryDto
     public decimal PaidAmount { get; set; }
     public decimal RemainingAmount { get; set; }
     public PaymentStatus PaymentStatus { get; set; }
+    public int? DentistId { get; set; }
+    public string? DentistName { get; set; }
+
+    /// <summary>PendingReview = typed by the reception, the dentist has not checked it yet.</summary>
+    public InvoiceReviewStatus ReviewStatus { get; set; }
 }
 
 /// <summary>
@@ -75,7 +80,10 @@ public class PatientInvoiceSummaryDto
 public class PatientInvoiceDto : PatientInvoiceSummaryDto
 {
     public int? TreatmentId { get; set; }
-    public string? DentistName { get; set; }
+    public int? AppointmentId { get; set; }
+    public string? CreatedByName { get; set; }
+    public string? ReviewedByName { get; set; }
+    public DateTime? ReviewedAt { get; set; }
     public DateTime? PaidAt { get; set; }
     public string? Notes { get; set; }
     public List<PatientInvoiceItemDto> Items { get; set; } = new();
@@ -157,6 +165,10 @@ public class PatientPaymentDto
 public class InvoiceSearchDto : PagingParams
 {
     public int? PatientId { get; set; }
+    public int? DentistId { get; set; }
+
+    /// <summary>PendingReview = reception invoices the dentist still has to check.</summary>
+    public InvoiceReviewStatus? ReviewStatus { get; set; }
     public PaymentStatus? PaymentStatus { get; set; }
 
     /// <summary>true = only invoices with money still to pay (Unpaid or PartiallyPaid).</summary>
@@ -220,4 +232,28 @@ public class RecordRefundDto
     /// <summary>Why the money is returned (required for the audit trail).</summary>
     [Required, MaxLength(500)]
     public string Notes { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// The reception types the services of today's visit (e.g. after the queue "Done" button) so the patient can pay
+/// before leaving. The invoice waits for the dentist's review (ReviewStatus = PendingReview).
+/// Used by: Secretary, Admin.
+/// Used for: Queue board → Done → Enter services.
+/// </summary>
+public class CreateReceptionInvoiceDto
+{
+    [Required]
+    public int PatientId { get; set; }
+
+    [Required]
+    public int DentistId { get; set; }
+
+    /// <summary>Today's appointment of the patient with this dentist (null for a walk-in).</summary>
+    public int? AppointmentId { get; set; }
+
+    [MinLength(1)]
+    public List<CreatePatientInvoiceItemDto> Items { get; set; } = new();
+
+    [MaxLength(500)]
+    public string? Notes { get; set; }
 }

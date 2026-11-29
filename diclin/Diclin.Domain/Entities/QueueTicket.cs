@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Diclin.Domain.Common;
 using Diclin.Domain.Enums;
 
@@ -35,8 +36,28 @@ public class QueueTicket : BaseEntity
 
     public CheckInMethod CheckInMethod { get; set; }
 
-    /// <summary>Moment the turn was activated; defines the order in the queue.</summary>
-    public DateTime CheckedInAt { get; set; } = DateTime.UtcNow;
+    /// <summary>Moment the patient pressed "I've arrived" (null when the secretary checked them in directly).</summary>
+    public DateTime? ArrivalRequestedAt { get; set; }
+
+    /// <summary>Moment the arrival was confirmed (the patient is really at the clinic). Null while PendingConfirmation.</summary>
+    public DateTime? CheckedInAt { get; set; }
+
+    /// <summary>Secretary/staff member who confirmed the arrival or checked the patient in.</summary>
+    public int? CheckedInByUserId { get; set; }
+    public User? CheckedInByUser { get; set; }
+
+    /// <summary>
+    /// Order key of the queue (UTC): appointment start time when the patient arrived on time (up to 15 minutes late),
+    /// otherwise the arrival time; for walk-ins and emergencies the place chosen by the secretary or dentist.
+    /// </summary>
+    public DateTime? PriorityTime { get; set; }
+
+    /// <summary>Expected treatment length in minutes, set by the dentist per case (default: the dentist's slot length).</summary>
+    public int EstimatedMinutes { get; set; } = 30;
+
+    /// <summary>Why the patient left the queue (apologised, arrival rejected, ...).</summary>
+    [MaxLength(200)]
+    public string? LeftReason { get; set; }
     public DateTime? CalledAt { get; set; }
     public DateTime? CompletedAt { get; set; }
 }

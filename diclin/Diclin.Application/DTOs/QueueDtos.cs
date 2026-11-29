@@ -3,10 +3,12 @@ using Diclin.Domain.Enums;
 
 namespace Diclin.Application.DTOs;
 
+// ---------- Queue (today's waiting line per dentist) ----------
+
 /// <summary>
-/// Read model of a queue entry, ordered by check-in time.
+/// One patient in today's queue, as staff see it (names are shown to staff only).
 /// Used by: Secretary, Dentist.
-/// Used for: Staff queue page (patient names are shown to staff only, never on the public screen).
+/// Used for: Rows of the secretary's home page (queue board) and the dentist's queue.
 /// </summary>
 public class QueueTicketDto
 {
@@ -16,140 +18,217 @@ public class QueueTicketDto
     public int DentistId { get; set; }
     public string DentistName { get; set; } = string.Empty;
     public int? AppointmentId { get; set; }
-    /// <summary>Appointment start time, so staff can spot early/late arrivals.</summary>
+
+    /// <summary>Appointment start time, so staff can spot early/late arrivals. Null for walk-ins/emergencies.</summary>
     public TimeOnly? AppointmentTime { get; set; }
     public int? DentalRoomId { get; set; }
     public string? DentalRoomName { get; set; }
     public QueueTicketStatus Status { get; set; }
     public CheckInMethod CheckInMethod { get; set; }
-    /// <summary>Waiting patients of the same dentist who checked in earlier.</summary>
+
+    /// <summary>Waiting patients of the same dentist placed before this one.</summary>
     public int PeopleAhead { get; set; }
-    public DateTime CheckedInAt { get; set; }
+
+    /// <summary>Minutes until this patient is expected to go in (sum of the cases before + what is left of the current one).</summary>
+    public int? EstimatedWaitMinutes { get; set; }
+
+    /// <summary>Treatment length the dentist expects for this case.</summary>
+    public int EstimatedMinutes { get; set; }
+
+    public DateTime? ArrivalRequestedAt { get; set; }
+    public DateTime? CheckedInAt { get; set; }
+    public DateTime? PriorityTime { get; set; }
     public DateTime? CalledAt { get; set; }
     public DateTime? CompletedAt { get; set; }
+    public string? LeftReason { get; set; }
+
+    /// <summary>Today's invoice of this patient with this dentist (filled after "Done", so the secretary can take the payment).</summary>
+    public int? InvoiceId { get; set; }
+    public PaymentStatus? InvoicePaymentStatus { get; set; }
+    public decimal? InvoiceRemainingAmount { get; set; }
 }
 
 /// <summary>
-/// Patient activates their turn: by pressing "I've arrived" (QrCode empty) or by scanning
-/// the reception QR code (QrCode = scanned code). Requires an approved appointment today.
-/// Used by: Patient.
-/// Used for: Patient area → Today's appointment → "I've arrived" / QR scan link.
+/// The secretary's home page: today's queue of ALL dentists on one page, plus arrivals to confirm and the rooms.
+/// A dentist gets only their own column (a head dentist gets all).
+/// Used by: Secretary (home page), Dentist.
+/// Used for: GET /api/v1/queue/board. Refreshed after every action or with the refresh button (no automatic polling).
 /// </summary>
-public class SelfCheckInDto
+public class QueueBoardDto
+{
+    public DateOnly Date { get; set; }
+
+    /// <summary>Patients who pressed "I've arrived" and wait for the secretary's ✓ / ✗.</summary>
+    public List<QueueTicketDto> PendingConfirmations { get; set; } = new();
+
+    public List<DentistQueueDto> Dentists { get; set; } = new();
+    public List<DentalRoomDto> Rooms { get; set; } = new();
+}
+
+/// <summary>
+/// One dentist's column on the queue board.
+/// Used by: Secretary, Dentist.
+/// Used for: Inside QueueBoardDto.
+/// </summary>
+public class DentistQueueDto
+{
+    public int DentistId { get; set; }
+    public string DentistName { get; set; } = string.Empty;
+
+    /// <summary>Patient in the room (Called or InService), in queue order, then the waiting ones.</summary>
+    public List<QueueTicketDto> InQueue { get; set; } = new();
+
+    /// <summary>Today's approved appointments whose patient has not arrived yet (secretary can press "Arrived").</summary>
+    public List<AppointmentDto> NotArrivedYet { get; set; } = new();
+
+    /// <summary>Patients finished today, with their invoice so the secretary can take the payment.</summary>
+    public List<QueueTicketDto> Finished { get; set; } = new();
+}
+
+/// <summary>
+/// Patient presses "I've arrived" for today's appointment (own or a dependent's).
+/// Allowed from 30 minutes before to 15 minutes after the start. The turn becomes active only after the secretary confirms.
+/// Used by: Patient.
+/// Used for: Patient area → Today's appointment → "I've arrived".
+/// </summary>
+public class ArrivalRequestDto
 {
     [Required]
     public int AppointmentId { get; set; }
-
-    /// <summary>Code read from the reception QR; must equal today's WaitingQueue.CheckInCode.</summary>
-    [MaxLength(32)]
-    public string? QrCode { get; set; }
 }
 
 /// <summary>
-/// Secretary activates a patient's turn at the desk (patient without phone, elderly, or walk-in).
-/// Used by: Secretary.
-/// Used for: Secretary area → Queue → Check in.
+/// Secretary checks a patient in directly: a patient with an appointment who forgot to press "I've arrived",
+/// or a walk-in / emergency (no appointment) placed where the staff decide.
+/// Used by: Secretary, Dentist.
+/// Used for: Queue board → "Arrived" / "Add walk-in".
 /// </summary>
 public class ReceptionCheckInDto
 {
     [Required]
     public int PatientId { get; set; }
 
-    /// <summary>Today's appointment; null for a walk-in (then DentistId is required).</summary>
+    /// <summary>Today's appointment; null for a walk-in or emergency (then DentistId is required).</summary>
     public int? AppointmentId { get; set; }
 
     /// <summary>Dentist for a walk-in; taken from the appointment otherwise.</summary>
     public int? DentistId { get; set; }
+
+    /// <summary>Walk-in only: put this patient right after that ticket.</summary>
+    public int? PlaceAfterTicketId { get; set; }
+
+    /// <summary>Walk-in only: give this patient the place of this time today (e.g. 15:45). Empty + no PlaceAfterTicketId = end of the queue.</summary>
+    public TimeOnly? PlannedTime { get; set; }
+
+    /// <summary>Expected treatment length; default = the dentist's appointment length.</summary>
+    [Range(5, 480)]
+    public int? EstimatedMinutes { get; set; }
 }
 
 /// <summary>
-/// Today's check-in QR code for the reception screen.
-/// Used by: Secretary / reception display.
-/// Used for: Secretary area → Queue → Show QR. CheckInUrl is encoded in the QR image.
-/// </summary>
-public class CheckInQrDto
-{
-    public DateOnly Date { get; set; }
-    public string Code { get; set; } = string.Empty;
-    /// <summary>Link the patient's phone opens after scanning, e.g. /Patient/Queue/CheckIn?code=...</summary>
-    public string CheckInUrl { get; set; } = string.Empty;
-}
-
-/// <summary>
-/// Calls a ticket to a treatment room.
+/// Moves a walk-in / emergency to another place in the queue.
 /// Used by: Secretary, Dentist.
-/// Used for: Queue → Call next.
+/// Used for: Queue board → Move.
+/// </summary>
+public class MoveTicketDto
+{
+    public int? PlaceAfterTicketId { get; set; }
+    public TimeOnly? PlannedTime { get; set; }
+}
+
+/// <summary>
+/// Calls a waiting patient to a free treatment room.
+/// Used by: Secretary, Dentist.
+/// Used for: Queue board → Call.
 /// </summary>
 public class CallTicketDto
 {
-    [Required]
-    public int TicketId { get; set; }
-
     [Required]
     public int DentalRoomId { get; set; }
 }
 
 /// <summary>
-/// Changes a ticket state (in service, done, no-show).
+/// Removes a patient from the queue with a reason: apologised, arrival not confirmed (not at the clinic), went home.
 /// Used by: Secretary, Dentist.
-/// Used for: Queue actions.
+/// Used for: Queue board → "Apologised / remove", and ✗ on an arrival to confirm.
 /// </summary>
-public class UpdateTicketStatusDto
+public class LeaveQueueDto
+{
+    [Required, MaxLength(200)]
+    public string Reason { get; set; } = string.Empty;
+
+    /// <summary>true (default) = the patient apologised: today's appointment is cancelled with the same reason.</summary>
+    public bool CancelAppointment { get; set; } = true;
+}
+
+/// <summary>
+/// Dentist sets how long this case is expected to take.
+/// Used by: Dentist.
+/// Used for: Queue → case length (changes everyone's estimated wait after it).
+/// </summary>
+public class SetEstimateDto
+{
+    [Range(5, 480)]
+    public int EstimatedMinutes { get; set; }
+}
+
+/// <summary>
+/// "The dentist is running late" message sent to the dentist's waiting patients and to later patients of today.
+/// Used by: Secretary, Dentist.
+/// Used for: Queue board → Notify delay.
+/// </summary>
+public class DelayNoticeDto
 {
     [Required]
-    public QueueTicketStatus NewStatus { get; set; }
+    public int DentistId { get; set; }
+
+    [Range(5, 240)]
+    public int DelayMinutes { get; set; }
+
+    [MaxLength(300)]
+    public string? Message { get; set; }
 }
 
 /// <summary>
-/// Data for the public waiting screen: per-dentist waiting counts and room states. No names, no numbers.
-/// Used by: Public waiting screen.
-/// Used for: Shared controller → Queue display.
+/// How many patients got the delay message.
+/// Used by: Secretary, Dentist.
+/// Used for: Reply of POST /queue/delay-notice.
 /// </summary>
-public class QueueDisplayDto
+public class DelayNoticeResultDto
 {
-    public List<DentistQueueSummaryDto> Dentists { get; set; } = new();
-    public List<DentalRoomDto> Rooms { get; set; } = new();
+    public int NotifiedPatients { get; set; }
 }
 
 /// <summary>
-/// One dentist's line on the waiting screen: how many are waiting and which room they work in.
-/// Used by: Waiting screen.
-/// Used for: Inside QueueDisplayDto.
-/// </summary>
-public class DentistQueueSummaryDto
-{
-    public string DentistName { get; set; } = string.Empty;
-    public string? RoomName { get; set; }
-    public RoomStatus? RoomStatus { get; set; }
-    public int WaitingCount { get; set; }
-}
-
-/// <summary>
-/// The signed-in patient's own queue status, e.g. "2 people ahead of you".
-/// Not checked in yet → IsCheckedIn = false and the page shows the "I've arrived" / scan QR options.
+/// The signed-in patient's queue status for today (self and dependents), e.g. "2 people ahead of you".
 /// Used by: Patient.
-/// Used for: Patient area → My queue (refreshes periodically).
+/// Used for: Patient area → My turn (refreshed by the patient, no automatic polling).
 /// </summary>
 public class MyQueueStatusDto
 {
-    public bool IsCheckedIn { get; set; }
+    public int PatientId { get; set; }
+    public string PatientName { get; set; } = string.Empty;
     public int? AppointmentId { get; set; }
+    public TimeOnly? AppointmentTime { get; set; }
     public string DentistName { get; set; } = string.Empty;
+
+    /// <summary>Null = not in the queue yet (the page shows "I've arrived" when CanRequestArrival is true).</summary>
     public QueueTicketStatus? Status { get; set; }
-    /// <summary>Waiting patients of the same dentist who checked in before this patient.</summary>
+    public bool CanRequestArrival { get; set; }
+
     public int PeopleAhead { get; set; }
     public int? EstimatedWaitMinutes { get; set; }
+
     /// <summary>Set once the patient is called: "Please go to Room 2".</summary>
     public string? RoomName { get; set; }
-    public RoomStatus? RoomStatus { get; set; }
 }
 
 // ---------- Dental Rooms ----------
 
 /// <summary>
 /// Read model of a treatment room and its state.
-/// Used by: Secretary, Dentist; patients via the waiting screen.
-/// Used for: Rooms page and waiting screen.
+/// Used by: Secretary, Dentist.
+/// Used for: Rooms page and the queue board.
 /// </summary>
 public class DentalRoomDto
 {
@@ -174,14 +253,26 @@ public class CreateDentalRoomDto
 }
 
 /// <summary>
-/// Changes a room's state and current dentist.
+/// Renames a room or takes it out of use (IsActive = false, archive).
+/// Used by: Admin.
+/// Used for: Admin area → Rooms → Edit.
+/// </summary>
+public class UpdateDentalRoomDto
+{
+    [Required, MaxLength(50)]
+    public string Name { get; set; } = string.Empty;
+
+    public bool IsActive { get; set; } = true;
+}
+
+/// <summary>
+/// Changes a room state by hand: Sterilizing → Available ("ready"), or Available → Sterilizing.
+/// Occupied is set only by calling a patient, and freed only by "Done", "back to waiting" or "remove".
 /// Used by: Secretary, Dentist.
-/// Used for: Rooms → Set status (e.g. Sterilizing → Available).
+/// Used for: Rooms → Ready / Sterilize.
 /// </summary>
 public class UpdateRoomStatusDto
 {
     [Required]
     public RoomStatus NewStatus { get; set; }
-
-    public int? CurrentDentistId { get; set; }
 }

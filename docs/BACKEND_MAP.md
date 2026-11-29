@@ -3,7 +3,7 @@
 > مرجع واحد لهيكل المشروع: أين يوجد كل شيء، كيف يمر الطلب بين الطبقات، ومن يستطيع استدعاء ماذا.
 > حدّث هذا الملف مع كل وحدة جديدة.
 
-**الحالة:** المراحل 1–5 منتهية. المرحلة 6 جارية: ✅ المرضى (+ الأرشيف) ✅ المواعيد ودوام الأطباء والجدول العام ✅ الطاقم ✅ الزيارات وخطط العلاج وقائمة الخدمات ✅ الفواتير والدفعات ✅ المخزون وطلبات الشراء — باقي الوحدات قادمة.
+**الحالة:** المراحل 1–5 منتهية. المرحلة 6 جارية: ✅ المرضى (+ الأرشيف) ✅ المواعيد ودوام الأطباء والجدول العام ✅ الطاقم ✅ الزيارات وخطط العلاج وقائمة الخدمات ✅ الفواتير والدفعات ✅ المخزون وطلبات الشراء ✅ الطابور والغرف — باقي الوحدات قادمة.
 
 ---
 
@@ -53,10 +53,10 @@ diclin/
 │   │   └── Security/    JwtSettings، ClinicClaimTypes
 │   ├── DTOs/            ملف لكل وحدة
 │   ├── Interfaces/
-│   │   ├── Persistence/ IGenericRepository، IUnitOfWork، IUserRepository، IRefreshTokenRepository، IPatientRepository، IDentistRepository، IAppointmentRepository، ITreatmentRepository، ITreatmentPlanRepository، IInvoiceRepository، IPurchaseOrderRepository
+│   │   ├── Persistence/ IGenericRepository، IUnitOfWork، IUserRepository، IRefreshTokenRepository، IPatientRepository، IDentistRepository، IAppointmentRepository، ITreatmentRepository، ITreatmentPlanRepository، IInvoiceRepository، IPurchaseOrderRepository، IQueueTicketRepository، IDentalRoomRepository
 │   │   └── Security/    IJwtTokenGenerator، IRefreshTokenFactory، IPasswordHasher، ICurrentUser
 │   ├── Mapping/         AutoMapper Profile لكل وحدة (القسم 6)
-│   ├── Services/        Service لكل وحدة: Auth/، Patients/، Appointments/ (+ BookingRules: كل أرقام الحجز)، Staff/، Treatments/ (الزيارات والخطط)، Billing/ (قائمة الخدمات، الفواتير والدفعات)، Inventory/ (المخزون وطلبات الشراء)
+│   ├── Services/        Service لكل وحدة: Auth/، Patients/، Appointments/ (+ BookingRules: كل أرقام الحجز)، Staff/، Treatments/ (الزيارات والخطط)، Billing/ (قائمة الخدمات، الفواتير والدفعات)، Inventory/ (المخزون وطلبات الشراء)، Queue/ (الطابور والغرف + QueueRules: كل أرقام الطابور)
 │   └── DependencyInjection.cs   AddApplication، AddJwtAuthService
 │
 ├── Diclin.Infrastructure/
@@ -176,7 +176,7 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 | `TreatmentMappingProfile` | Treatment → TreatmentDto؛ TreatmentPlan → TreatmentPlanDto | Create/UpdateTreatmentDto، Create/UpdateTreatmentPlanDto | DentistId، بنود الفاتورة، ربط الخطة عند التعديل، الحالة و CompletedAt |
 | `BillingMappingProfile` | Service، PatientInvoice (ملخص + تفاصيل)، PatientInvoiceItem، PatientPayment | Create/UpdateServiceDto، CreatePatientInvoiceItemDto، RecordPaymentDto | السعر الافتراضي، المجاميع، PaymentStatus، من سجّل الدفعة |
 | `InventoryMappingProfile` | InventoryItem، StockMovement، PurchaseOrder، PurchaseOrderItem | Create/UpdateInventoryItemDto، AdjustStockDto، Create/UpdatePurchaseOrderDto، CreatePurchaseOrderItemDto | بنود الطلب وأسعارها، تغيير الحالة (ChangePurchaseOrderStatusDto)، الكمية (حركات فقط)، QuantityAfter |
-| `QueueMappingProfile` | QueueTicket → QueueTicketDto؛ DentalRoom → DentalRoomDto | CreateDentalRoomDto، UpdateRoomStatusDto | PeopleAhead، شاشات الملخص |
+| `QueueMappingProfile` | QueueTicket → QueueTicketDto؛ DentalRoom → DentalRoomDto | CreateDentalRoomDto، UpdateDentalRoomDto | PeopleAhead، الانتظار المتوقع، فاتورة التذكرة، حالة الغرفة، لوحة الدور |
 | `NotificationMappingProfile` | Notification → NotificationDto | CreateNotificationDto | ScheduledAt، رقم الإرسال، الحالة |
 
 **DTOs تُحسب في الـ Service ولا تُحوَّل:** `AvailableSlotDto`، لوحات الإحصائيات، `QueueDisplayDto`، `DentistQueueSummaryDto`، `MyQueueStatusDto`، `CheckInQrDto`، `AuthResponseDto`.
@@ -396,15 +396,69 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
   - لا يمكن استلام أكثر من المتبقي لبند (422). الإغلاق بدون استلام أي شيء ← استخدم الإلغاء (422). الطلب المستلَم جزئياً لا يُلغى.
   - كل شحنة: لكل بند وصل حركة `PurchaseReceived` مربوطة برقم الطلب (+ ملاحظة الشحنة)، ويصبح سعر المادة = آخر سعر شراء. `ReceivedCost` = تكلفة ما وصل فعلاً.
 
+### ✅ جاهز — الطابور (`/api/v1/queue`)
+
+**الفكرة:** طابور اليوم لكل طبيب، بدون أرقام: المريض يرى "أمامك X" والوقت المتوقع. **لا شاشة عامة** (الجوالات تكفي)، و**التحديث يدوي** (بعد كل ضغطة زر أو زر تحديث، لا Polling ولا SignalR).
+
+| الطلب | من | الوظيفة |
+|---|---|---|
+| `GET /board` | Staff | **الصفحة الرئيسية للسكرتيرة**: وصول بانتظار التأكيد، دور **كل الأطباء** في صفحة واحدة بالترتيب (+ أمامه، الانتظار المتوقع)، مواعيد اليوم التي لم تصل بعد، من انتهى اليوم مع فاتورته. الطبيب: عموده فقط (المسؤول: الكل) |
+| `GET /me` | المريض | حالته وحالة تابعيه اليوم: الحالة، أمامك X، الانتظار، اسم الغرفة عند المناداة، وهل يمكنه ضغط "وصلت" |
+| `POST /arrival` | المريض | **"وصلت"** — من 30 دقيقة قبل الموعد حتى 15 بعده (422 خارجها) ← `PendingConfirmation` |
+| `POST /tickets/{id}/confirm` | Staff | **✓ تأكيد السكرتيرة** أنه موجود فعلاً ← يدخل الدور |
+| `POST /tickets/{id}/leave` | Staff | **✗ / اعتذر / خرج** مع سبب. `cancelAppointment=true` (افتراضي) يلغي الموعد؛ للرفض (ليس في العيادة) `false` فيبقى الموعد ويستطيع الضغط مرة أخرى |
+| `POST /check-in` | Staff | السكرتيرة تفعّل مباشرة: صاحب موعد نسي (بدون اختيار مكان)، أو **بدون موعد / طارئ** مع `dentistId` ومكان يختاره الطاقم: `placeAfterTicketId` أو `plannedTime` (بدونهما = آخر الدور) |
+| `PUT /tickets/{id}/position` | Staff | نقل مريض بدون موعد / طارئ (أصحاب المواعيد لا يُنقلون — 422) |
+| `POST /tickets/{id}/call` | Staff | مناداة لغرفة **متاحة** (غيرها 422) ← الغرفة مشغولة |
+| `POST /tickets/{id}/start` | Staff | المريض عند الطبيب |
+| `POST /tickets/{id}/done` | Staff (السكرتيرة **و**الطبيب) | **"انتهى"**: يخرج من الدور، الغرفة ← **تعقيم**، الموعد ← Completed، والرد فيه فاتورة اليوم لتسجيل الدفع |
+| `POST /tickets/{id}/requeue` | Staff | نودي ولم يدخل ← يعود للانتظار وتتحرر الغرفة |
+| `PUT /tickets/{id}/estimate` | الطبيب | **مدة هذه الحالة** بالدقائق (تغيّر انتظار كل من بعده) |
+| `POST /delay-notice` | Staff | **"إبلاغ بالتأخير"**: إشعار داخل التطبيق للمنتظرين ولمن مواعيدهم لاحقة اليوم ولم يصلوا |
+
+**الترتيب (`QueueRules`):**
+- صاحب موعد وصل في وقته أو متأخراً حتى **15 دقيقة** ← مكانه = **وقت موعده**. تأخر أكثر ← مكانه = **وقت وصوله** (وقت تأكيد السكرتيرة، لا وقت الضغط).
+- بدون موعد / طارئ ← المكان الذي تختاره السكرتيرة أو الطبيب، فلا يزاحم أصحاب المواعيد.
+- تأخر الطبيب لا يغيّر الترتيب. **الانتظار المتوقع** = ما تبقى من حالة الغرفة (تقدير الطبيب − الوقت الذي مضى) + تقديرات من قبلك.
+
+**حالات التذكرة:** `PendingConfirmation → Waiting → Called → InService → Done` ، `Called → Waiting` (requeue) ، أي حالة نشطة ← `Left` (مع السبب).
+- **منع التلاعب:** الضغط على "وصلت" من البيت لا يفيد: لا يدخل الدور إلا بتأكيد السكرتيرة، والتأخير يُحسب من لحظة التأكيد.
+- الطبيب يتعامل مع مرضاه فقط (403)، السكرتيرة والـ Admin والطبيب المسؤول مع الكل. طابور اليوم فقط يُعدّل.
+
+### ✅ جاهز — الغرف (`/api/v1/rooms`)
+
+| الطلب | من | الوظيفة |
+|---|---|---|
+| `GET /?includeInactive=` | Staff | الغرف وحالتها والطبيب الحالي |
+| `POST /` | Admin | غرفة جديدة (اسم فريد 409) |
+| `PUT /{roomId}` | Admin | إعادة تسمية أو **أرشفة** (`isActive=false`) — ليس وهي مشغولة |
+| `POST /{roomId}/status` | Staff | **"جاهزة"** (تعقيم ← متاحة) أو بدء التعقيم (متاحة ← تعقيم) |
+
+**دورة الغرفة:** متاحة ← **مشغولة** (بالمناداة فقط) ← **تعقيم** (بزر "انتهى") ← متاحة (زر "جاهزة"). الغرفة المشغولة لا تُحرَّر يدوياً (422).
+
+### ✅ جاهز — الخدمات من الاستقبال ومراجعة الطبيب (ضمن `/api/v1/invoices`)
+
+| الطلب | من | الوظيفة |
+|---|---|---|
+| `POST /` | Secretary، Admin | السكرتيرة تُدخل خدمات اليوم (بعد "انتهى") ← فاتورة `PendingReview`؛ **المريض يدفع فوراً** |
+| `GET /to-review` | Staff | فواتير بانتظار المراجعة (الطبيب: فواتيره، المسؤول/Admin: الكل) |
+| `POST /{invoiceId}/review` | طبيب الفاتورة، المسؤول، Admin | الطبيب يراجع (ويصحّح البنود إن لزم) ثم يعتمد ← `Reviewed` |
+
+- فاتورة واحدة لكل مريض + طبيب في اليوم (409).
+- قبل المراجعة تستطيع السكرتيرة تصحيح البنود؛ بعدها الطبيب أو Admin فقط.
+- **لا ازدواج:** عند تسجيل الطبيب الزيارة تُربط بفاتورة الاستقبال؛ إذا أرسل خدمات أيضاً ← 422 "راجعها في الفاتورة".
+- فواتير الزيارات: `ReviewStatus = NotRequired`. كل فاتورة تحفظ الطبيب، الموعد، من أنشأها ومن راجعها ومتى.
+
 ### ⏳ المرحلة 6 — الباقي
 
 | الوحدة | المسار | من | ملاحظات |
 |---|---|---|---|
-| الطابور والغرف | `/api/v1/queue`، `/rooms` | DentistOrSecretary (المريض: حالته) | |
 | الإشعارات | `/api/v1/notifications` | SecretaryOrAdmin (المريض: إشعاراته) | **تذكير المراجعة الدورية:** لكل مريض لم يزر العيادة منذ 6 أشهر |
 | لوحات الإحصائيات | `/api/v1/dashboards` | Dentist / SecretaryOrAdmin | يومي/أسبوعي/شهري |
 
 ---
+
+**للمراجعة لاحقاً (طلب المستخدم):** وحدة المخزون وطلبات الشراء — نعود إليها ليتحقق منها المستخدم.
 
 **مؤجّل بقرار المستخدم (عند بدء الاستخدام الفعلي):** الدفعة المقدّمة/العربون — رصيد مقدّم للمريض يُخصم تلقائياً من فواتير زياراته القادمة.
 

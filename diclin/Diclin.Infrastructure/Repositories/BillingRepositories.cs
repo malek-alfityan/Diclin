@@ -18,12 +18,26 @@ public class InvoiceRepository(ClinicDbContext dbContext) : GenericRepository<Pa
         var invoicesQuery = forUpdate ? EntitySet.AsQueryable() : EntitySet.AsNoTracking();
         return invoicesQuery
             .Include(i => i.Patient.User)
-            .Include(i => i.Treatment!.Dentist.User)
+            .Include(i => i.Dentist!.User)
+            .Include(i => i.Treatment)
+            .Include(i => i.CreatedByUser)
+            .Include(i => i.ReviewedByUser)
             .Include(i => i.Items).ThenInclude(item => item.Service)
             .Include(i => i.Payments).ThenInclude(payment => payment.RecordedByUser)
             .AsSplitQuery()
             .FirstOrDefaultAsync(i => i.Id == invoiceId, cancellationToken);
     }
+
+    public Task<PatientInvoice?> GetUnlinkedReceptionInvoiceAsync(int patientId, int dentistId, DateTime fromUtc, CancellationToken cancellationToken = default)
+        => EntitySet
+            .FirstOrDefaultAsync(i => i.PatientId == patientId && i.DentistId == dentistId && i.TreatmentId == null
+                && i.ReviewStatus != InvoiceReviewStatus.NotRequired && i.IssueDate >= fromUtc, cancellationToken);
+
+    public async Task<IReadOnlyList<PatientInvoice>> ListIssuedSinceAsync(IReadOnlyCollection<int> patientIds, DateTime fromUtc, CancellationToken cancellationToken = default)
+        => await EntitySet
+            .AsNoTracking()
+            .Where(i => patientIds.Contains(i.PatientId) && i.IssueDate >= fromUtc)
+            .ToListAsync(cancellationToken);
 
     public async Task<PatientBalanceDto> GetPatientBalanceAsync(int patientId, CancellationToken cancellationToken = default)
     {

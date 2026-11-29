@@ -382,6 +382,15 @@ namespace Diclin.Infrastructure.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AppointmentId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CreatedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DentistId")
+                        .HasColumnType("int");
+
                     b.Property<string>("InvoiceNumber")
                         .IsRequired()
                         .HasMaxLength(30)
@@ -408,6 +417,15 @@ namespace Diclin.Infrastructure.Data.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
+                    b.Property<int>("ReviewStatus")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ReviewedByUserId")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("TotalAmount")
                         .HasColumnType("decimal(18,2)");
 
@@ -416,14 +434,22 @@ namespace Diclin.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AppointmentId");
+
+                    b.HasIndex("CreatedByUserId");
+
                     b.HasIndex("InvoiceNumber")
                         .IsUnique();
 
-                    b.HasIndex("PatientId");
+                    b.HasIndex("ReviewedByUserId");
 
                     b.HasIndex("TreatmentId")
                         .IsUnique()
                         .HasFilter("[TreatmentId] IS NOT NULL");
+
+                    b.HasIndex("DentistId", "ReviewStatus");
+
+                    b.HasIndex("PatientId", "DentistId", "IssueDate");
 
                     b.ToTable("PatientInvoices");
                 });
@@ -585,6 +611,9 @@ namespace Diclin.Infrastructure.Data.Migrations
                     b.Property<int?>("AppointmentId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("ArrivalRequestedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime?>("CalledAt")
                         .HasColumnType("datetime2");
 
@@ -593,8 +622,11 @@ namespace Diclin.Infrastructure.Data.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
-                    b.Property<DateTime>("CheckedInAt")
+                    b.Property<DateTime?>("CheckedInAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("CheckedInByUserId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("CompletedAt")
                         .HasColumnType("datetime2");
@@ -605,8 +637,18 @@ namespace Diclin.Infrastructure.Data.Migrations
                     b.Property<int>("DentistId")
                         .HasColumnType("int");
 
+                    b.Property<int>("EstimatedMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LeftReason")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<int>("PatientId")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("PriorityTime")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -622,13 +664,15 @@ namespace Diclin.Infrastructure.Data.Migrations
                         .IsUnique()
                         .HasFilter("[AppointmentId] IS NOT NULL");
 
+                    b.HasIndex("CheckedInByUserId");
+
                     b.HasIndex("DentalRoomId");
 
                     b.HasIndex("DentistId");
 
                     b.HasIndex("PatientId");
 
-                    b.HasIndex("WaitingQueueId", "DentistId", "Status", "CheckedInAt");
+                    b.HasIndex("WaitingQueueId", "DentistId", "Status", "PriorityTime");
 
                     b.ToTable("QueueTickets");
                 });
@@ -1102,18 +1146,46 @@ namespace Diclin.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("Diclin.Domain.Entities.PatientInvoice", b =>
                 {
+                    b.HasOne("Diclin.Domain.Entities.Appointment", "Appointment")
+                        .WithMany()
+                        .HasForeignKey("AppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Diclin.Domain.Entities.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Diclin.Domain.Entities.Dentist", "Dentist")
+                        .WithMany()
+                        .HasForeignKey("DentistId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Diclin.Domain.Entities.Patient", "Patient")
                         .WithMany("Invoices")
                         .HasForeignKey("PatientId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Diclin.Domain.Entities.User", "ReviewedByUser")
+                        .WithMany()
+                        .HasForeignKey("ReviewedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Diclin.Domain.Entities.Treatment", "Treatment")
                         .WithOne("Invoice")
                         .HasForeignKey("Diclin.Domain.Entities.PatientInvoice", "TreatmentId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.Navigation("Appointment");
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("Dentist");
+
                     b.Navigation("Patient");
+
+                    b.Navigation("ReviewedByUser");
 
                     b.Navigation("Treatment");
                 });
@@ -1201,6 +1273,11 @@ namespace Diclin.Infrastructure.Data.Migrations
                         .HasForeignKey("Diclin.Domain.Entities.QueueTicket", "AppointmentId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Diclin.Domain.Entities.User", "CheckedInByUser")
+                        .WithMany()
+                        .HasForeignKey("CheckedInByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Diclin.Domain.Entities.DentalRoom", "DentalRoom")
                         .WithMany("QueueTickets")
                         .HasForeignKey("DentalRoomId")
@@ -1225,6 +1302,8 @@ namespace Diclin.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Appointment");
+
+                    b.Navigation("CheckedInByUser");
 
                     b.Navigation("DentalRoom");
 

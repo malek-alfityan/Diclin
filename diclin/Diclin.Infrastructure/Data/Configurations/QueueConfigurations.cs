@@ -24,8 +24,13 @@ public class QueueTicketConfiguration : IEntityTypeConfiguration<QueueTicket>
 {
     public void Configure(EntityTypeBuilder<QueueTicket> b)
     {
-        // "People ahead" query: same day + same dentist + Waiting + earlier CheckedInAt
-        b.HasIndex(t => new { t.WaitingQueueId, t.DentistId, t.Status, t.CheckedInAt });
+        // Queue order: same day + same dentist + status, sorted by PriorityTime
+        b.HasIndex(t => new { t.WaitingQueueId, t.DentistId, t.Status, t.PriorityTime });
+
+        b.HasOne(t => t.CheckedInByUser)
+            .WithMany()
+            .HasForeignKey(t => t.CheckedInByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         b.HasOne(t => t.Dentist)
             .WithMany(d => d.QueueTickets)

@@ -16,6 +16,15 @@ public interface IInvoiceRepository : IGenericRepository<PatientInvoice>
     /// </summary>
     Task<PatientInvoice?> GetDetailsAsync(int invoiceId, bool forUpdate = false, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// The invoice the reception typed today for this patient and dentist that no visit is linked to yet (tracked), or null.
+    /// Used when the dentist records the visit: the visit takes over this invoice instead of creating a second one.
+    /// </summary>
+    Task<PatientInvoice?> GetUnlinkedReceptionInvoiceAsync(int patientId, int dentistId, DateTime fromUtc, CancellationToken cancellationToken = default);
+
+    /// <summary>Today's invoices (read-only) of the given patients, to show them next to finished queue tickets.</summary>
+    Task<IReadOnlyList<PatientInvoice>> ListIssuedSinceAsync(IReadOnlyCollection<int> patientIds, DateTime fromUtc, CancellationToken cancellationToken = default);
+
     /// <summary>Sums of all invoices of one patient (billed, paid, open invoices), calculated in SQL.</summary>
     Task<PatientBalanceDto> GetPatientBalanceAsync(int patientId, CancellationToken cancellationToken = default);
 }

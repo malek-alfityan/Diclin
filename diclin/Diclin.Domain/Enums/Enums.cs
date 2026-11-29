@@ -100,11 +100,16 @@ public enum RoomStatus
 /// </summary>
 public enum QueueTicketStatus
 {
+    /// <summary>Patient pressed "I've arrived"; waits for the secretary to confirm they are really at the clinic.</summary>
+    PendingConfirmation,
     Waiting,
     Called,
     InService,
     Done,
-    NoShow
+    /// <summary>Not used by the current workflow (a called patient who does not answer goes back to Waiting or Left).</summary>
+    NoShow,
+    /// <summary>Left the queue: apologised, arrival rejected by the secretary, or removed. Reason in LeftReason.</summary>
+    Left
 }
 
 /// <summary>
@@ -118,7 +123,22 @@ public enum NotificationType
     Reminder1Hour,
     AppointmentApproved,
     AppointmentRejected,
+    /// <summary>Secretary's "dentist is running late" message to waiting and later patients.</summary>
+    QueueDelay,
     General
+}
+
+/// <summary>
+/// Whether a dentist still has to review an invoice.
+/// Used by: BillingService, TreatmentService.
+/// Used for: PatientInvoice.ReviewStatus. Visit invoices need no review (the dentist wrote them);
+/// invoices typed by the reception wait for the dentist's review.
+/// </summary>
+public enum InvoiceReviewStatus
+{
+    NotRequired,
+    PendingReview,
+    Reviewed
 }
 
 /// <summary>

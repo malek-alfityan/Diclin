@@ -3,6 +3,7 @@ using Diclin.Application.Services.Auth;
 using Diclin.Application.Services.Billing;
 using Diclin.Application.Services.Inventory;
 using Diclin.Application.Services.Patients;
+using Diclin.Application.Services.Queue;
 using Diclin.Application.Services.Staff;
 using Diclin.Application.Services.Treatments;
 using Microsoft.Extensions.DependencyInjection;
@@ -41,8 +42,11 @@ public static class DependencyInjection
         services.AddScoped<ITreatmentPlanService, TreatmentPlanService>();
         services.AddScoped<IServiceCatalogService, ServiceCatalogService>();
         services.AddScoped<IBillingService, BillingService>();
+        services.AddScoped<IInvoiceNumberGenerator, InvoiceNumberGenerator>();
         services.AddScoped<IInventoryService, InventoryService>();
         services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
+        services.AddScoped<IQueueService, QueueService>();
+        services.AddScoped<IDentalRoomService, DentalRoomService>();
 
         return services;
     }

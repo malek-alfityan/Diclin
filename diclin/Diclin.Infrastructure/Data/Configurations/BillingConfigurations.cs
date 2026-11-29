@@ -39,6 +39,30 @@ public class PatientInvoiceConfiguration : IEntityTypeConfiguration<PatientInvoi
             .HasForeignKey<PatientInvoice>(i => i.TreatmentId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        b.HasOne(i => i.Dentist)
+            .WithMany()
+            .HasForeignKey(i => i.DentistId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        b.HasOne(i => i.Appointment)
+            .WithMany()
+            .HasForeignKey(i => i.AppointmentId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        b.HasOne(i => i.CreatedByUser)
+            .WithMany()
+            .HasForeignKey(i => i.CreatedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        b.HasOne(i => i.ReviewedByUser)
+            .WithMany()
+            .HasForeignKey(i => i.ReviewedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Dentist's "invoices to review" list, and today's invoice of a patient with a dentist (queue "Done")
+        b.HasIndex(i => new { i.DentistId, i.ReviewStatus });
+        b.HasIndex(i => new { i.PatientId, i.DentistId, i.IssueDate });
+
         // Lines belong to the invoice and are removed with it
         b.HasMany(i => i.Items)
             .WithOne(it => it.PatientInvoice)

@@ -33,6 +33,15 @@ public interface IBillingService
     /// <summary>Paged payments of the signed-in patient and dependents.</summary>
     Task<PagedResult<PatientPaymentDto>> SearchMyPaymentsAsync(PagingParams paging, CancellationToken cancellationToken = default);
 
+    /// <summary>Reception types today's services (queue "Done"); the invoice waits for the dentist's review.</summary>
+    Task<PatientInvoiceDto> CreateReceptionInvoiceAsync(CreateReceptionInvoiceDto receptionInvoiceDto, CancellationToken cancellationToken = default);
+
+    /// <summary>Reception invoices waiting for review: a dentist sees own ones, head dentist/admin all.</summary>
+    Task<PagedResult<PatientInvoiceSummaryDto>> SearchToReviewAsync(PagingParams paging, CancellationToken cancellationToken = default);
+
+    /// <summary>Dentist confirms a reception invoice (after correcting lines if needed).</summary>
+    Task<PatientInvoiceDto> ReviewAsync(int invoiceId, CancellationToken cancellationToken = default);
+
     /// <summary>Visit dentist or admin adds a forgotten line.</summary>
     Task<PatientInvoiceDto> AddItemAsync(int invoiceId, CreatePatientInvoiceItemDto createItemDto, CancellationToken cancellationToken = default);
 

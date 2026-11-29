@@ -16,13 +16,18 @@ namespace Diclin.Api.Controllers;
 ///                                                        &amp;fromDate=&amp;toDate=&amp;searchTerm=&amp;pageNumber=&amp;pageSize=&amp;sortBy=&amp;sortDescending=
 ///   GET    /mine                          (Patient)      own and dependents' invoices, paged
 ///   GET    /balance?patientId=            (signed in)    billed / paid / remaining of a patient file (patients: empty = self)
+///   GET    /to-review                     (Staff)        reception invoices waiting for the dentist's review (dentist: own)
+///   POST   /                              (Secretary, Admin)  reception types today's services (after queue "Done") → 201,
+///                                                        PendingReview; the patient may pay at once
+///   POST   /{invoiceId}/review            (dentist of the invoice, head dentist, Admin)  confirms a reception invoice
 ///   GET    /{invoiceId}                   (signed in)    invoice with lines and payment history (patients: own/dependents)
 ///   POST   /{invoiceId}/payments          (Secretary, Admin)  record a payment (full or partial, never more than remaining)
 ///   POST   /{invoiceId}/refunds           (Admin)        refund / fix a wrong payment (negative payment row, reason required)
 ///   POST   /{invoiceId}/items             (visit dentist, Admin)  add a forgotten line
 ///   DELETE /{invoiceId}/items/{itemId}    (visit dentist, Admin)  remove a wrong line (total may not go below paid)
 ///
-/// Invoices are created only when a dentist records a visit (POST /api/v1/treatments). They are never deleted.
+/// Invoices are created when a dentist records a visit (POST /api/v1/treatments) or by the reception (POST /, reviewed later
+/// by the dentist; the visit then links to it instead of billing twice). They are never deleted.
 /// Every change recalculates total, paid, remaining and status from the rows in the database.
 /// sortBy accepts: issueDate (default, newest first), totalAmount, remainingAmount, patientName.
 /// This controller only receives requests and returns responses; all rules are in BillingService.
@@ -39,6 +44,7 @@ namespace Diclin.Api.Controllers;
 // recordPaymentDto  = payment form (amount, method, notes)
 // recordRefundDto   = refund form (amount, method, required reason)
 // createItemDto     = new line (service, optional price, tooth)
+// receptionInvoiceDto = reception invoice (patient, dentist, today's appointment, services)
 [ApiController]
 [Route("api/v1/invoices")]
 [Produces("application/json")]
@@ -72,6 +78,40 @@ public class InvoicesController(IBillingService billingService) : ControllerBase
     {
         var patientBalance = await billingService.GetBalanceAsync(patientId, cancellationToken);
         return Ok(patientBalance);
+    }
+
+    /// <summary>Reception invoices waiting for the dentist's review.</summary>
+    [HttpGet("to-review")]
+    [Authorize(Policy = AuthorizationPolicies.StaffOnly)]
+    [ProducesResponseType<PagedResult<PatientInvoiceSummaryDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<PagedResult<PatientInvoiceSummaryDto>>> GetToReview([FromQuery] PagingParams paging, CancellationToken cancellationToken)
+    {
+        var pagedInvoices = await billingService.SearchToReviewAsync(paging, cancellationToken);
+        return Ok(pagedInvoices);
+    }
+
+    /// <summary>Reception types today's services; the dentist reviews them later.</summary>
+    [HttpPost]
+    [Authorize(Policy = AuthorizationPolicies.SecretaryOrAdmin)]
+    [ProducesResponseType<PatientInvoiceDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<PatientInvoiceDto>> CreateReceptionInvoice(CreateReceptionInvoiceDto receptionInvoiceDto, CancellationToken cancellationToken)
+    {
+        var savedInvoice = await billingService.CreateReceptionInvoiceAsync(receptionInvoiceDto, cancellationToken);
+        return CreatedAtAction(nameof(Get), new { invoiceId = savedInvoice.Id }, savedInvoice);
+    }
+
+    /// <summary>Dentist confirms a reception invoice.</summary>
+    [HttpPost("{invoiceId:int}/review")]
+    [Authorize(Policy = AuthorizationPolicies.StaffOnly)]
+    [ProducesResponseType<PatientInvoiceDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<PatientInvoiceDto>> Review(int invoiceId, CancellationToken cancellationToken)
+    {
+        var savedInvoice = await billingService.ReviewAsync(invoiceId, cancellationToken);
+        return Ok(savedInvoice);
     }
 
     /// <summary>One invoice with lines and payments.</summary>
