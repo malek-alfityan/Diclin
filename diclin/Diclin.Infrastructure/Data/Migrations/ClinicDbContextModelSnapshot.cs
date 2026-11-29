@@ -266,13 +266,23 @@ namespace Diclin.Infrastructure.Data.Migrations
                     b.Property<int?>("AppointmentId")
                         .HasColumnType("int");
 
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("int");
+
                     b.Property<string>("Channel")
                         .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
+                    b.Property<int?>("CreatedByUserId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsRead")
                         .HasColumnType("bit");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
 
                     b.Property<string>("Message")
                         .IsRequired()
@@ -306,9 +316,11 @@ namespace Diclin.Infrastructure.Data.Migrations
 
                     b.HasIndex("AppointmentId");
 
-                    b.HasIndex("PatientId");
+                    b.HasIndex("CreatedByUserId");
 
                     b.HasIndex("Status", "ScheduledAt");
+
+                    b.HasIndex("PatientId", "Type", "ScheduledAt");
 
                     b.ToTable("Notifications");
                 });
@@ -1120,6 +1132,11 @@ namespace Diclin.Infrastructure.Data.Migrations
                         .HasForeignKey("AppointmentId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Diclin.Domain.Entities.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Diclin.Domain.Entities.Patient", "Patient")
                         .WithMany("Notifications")
                         .HasForeignKey("PatientId")
@@ -1127,6 +1144,8 @@ namespace Diclin.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Appointment");
+
+                    b.Navigation("CreatedByUser");
 
                     b.Navigation("Patient");
                 });

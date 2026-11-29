@@ -125,6 +125,9 @@ public enum NotificationType
     AppointmentRejected,
     /// <summary>Secretary's "dentist is running late" message to waiting and later patients.</summary>
     QueueDelay,
+    /// <summary>"Time for your check-up" message the secretary sends to patients with no visit for 6 months.</summary>
+    CheckupRecall,
+    /// <summary>Manual message written by the secretary.</summary>
     General
 }
 
@@ -161,7 +164,10 @@ public enum NotificationStatus
 {
     Scheduled,
     Sent,
-    Failed
+    /// <summary>Gave up after the last retry (reason in Notification.LastError).</summary>
+    Failed,
+    /// <summary>Stopped before sending: cancelled by the secretary, or too late (the appointment already started).</summary>
+    Cancelled
 }
 
 /// <summary>

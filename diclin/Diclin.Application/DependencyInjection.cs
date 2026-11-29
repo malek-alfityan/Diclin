@@ -2,6 +2,7 @@ using Diclin.Application.Services.Appointments;
 using Diclin.Application.Services.Auth;
 using Diclin.Application.Services.Billing;
 using Diclin.Application.Services.Inventory;
+using Diclin.Application.Services.Notifications;
 using Diclin.Application.Services.Patients;
 using Diclin.Application.Services.Queue;
 using Diclin.Application.Services.Staff;
@@ -47,6 +48,8 @@ public static class DependencyInjection
         services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
         services.AddScoped<IQueueService, QueueService>();
         services.AddScoped<IDentalRoomService, DentalRoomService>();
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<INotificationDispatcher, NotificationDispatcher>();
 
         return services;
     }

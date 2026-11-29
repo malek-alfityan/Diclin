@@ -1,7 +1,9 @@
 using Diclin.Application.Common.Security;
+using Diclin.Application.Interfaces.Messaging;
 using Diclin.Application.Interfaces.Persistence;
 using Diclin.Application.Interfaces.Security;
 using Diclin.Infrastructure.Data;
+using Diclin.Infrastructure.Messaging;
 using Diclin.Infrastructure.Repositories;
 using Diclin.Infrastructure.Security;
 using Microsoft.AspNetCore.Builder;
@@ -44,6 +46,10 @@ public static class DependencyInjection
         services.AddScoped<IPurchaseOrderRepository, PurchaseOrderRepository>();
         services.AddScoped<IQueueTicketRepository, QueueTicketRepository>();
         services.AddScoped<IDentalRoomRepository, DentalRoomRepository>();
+        services.AddScoped<INotificationRepository, NotificationRepository>();
+
+        // SMS: log only until a provider is chosen (replace LogOnlySmsSender with the provider's class)
+        services.AddSingleton<ISmsSender, LogOnlySmsSender>();
 
         // Password hashing (used by API login and, later, MVC cookie login)
         services.AddSingleton<IPasswordHasher, PasswordHasherService>();
@@ -52,6 +58,20 @@ public static class DependencyInjection
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUserService>();
 
+        return services;
+    }
+
+    /// <summary>
+    /// Background sending of due notifications (reminders, scheduled messages, recall SMS).
+    /// Called only by Diclin.Api, so the MVC portals never send the same notification twice.
+    /// Reads appsettings → "Notifications" (WorkerEnabled, DispatchIntervalSeconds).
+    /// </summary>
+    public static IServiceCollection AddNotificationWorker(this IServiceCollection services, IConfiguration configuration)
+    {
+        var notificationSection = configuration.GetSection(NotificationSettings.SectionName);
+        services.Configure<NotificationSettings>(notificationSection);
+        if (notificationSection.GetValue(nameof(NotificationSettings.WorkerEnabled), defaultValue: true))
+            services.AddHostedService<NotificationDispatchWorker>();
         return services;
     }
 

@@ -45,7 +45,15 @@ public class NotificationConfiguration : IEntityTypeConfiguration<Notification>
             .HasForeignKey(n => n.AppointmentId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        b.HasOne(n => n.CreatedByUser)
+            .WithMany()
+            .HasForeignKey(n => n.CreatedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         // The sender looks for Scheduled notifications whose time has come
         b.HasIndex(n => new { n.Status, n.ScheduledAt });
+
+        // Check-up recall: "did this patient get a recall in the last 30 days?" and the patient's inbox
+        b.HasIndex(n => new { n.PatientId, n.Type, n.ScheduledAt });
     }
 }

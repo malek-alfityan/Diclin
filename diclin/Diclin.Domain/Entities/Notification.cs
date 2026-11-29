@@ -35,4 +35,15 @@ public class Notification : BaseEntity
     public DateTime? SentAt { get; set; }
 
     public bool IsRead { get; set; }
+
+    /// <summary>Secretary/admin who wrote or sent it (null for automatic reminders).</summary>
+    public int? CreatedByUserId { get; set; }
+    public User? CreatedByUser { get; set; }
+
+    /// <summary>How many times sending was tried (SMS retries after a failure).</summary>
+    public int AttemptCount { get; set; }
+
+    /// <summary>Last sending error or why it was stopped (e.g. "No notification phone", "Appointment already started").</summary>
+    [MaxLength(300)]
+    public string? LastError { get; set; }
 }

@@ -36,6 +36,9 @@ try
     // Security: JWT sign-in (15 min access token + 1 hour rotating refresh token), role policies, login rate limit.
     // Every endpoint requires a signed-in user unless marked [AllowAnonymous].
     builder.Services.AddJwtTokens(builder.Configuration);
+
+    // Background sending of reminders and SMS (API only)
+    builder.Services.AddNotificationWorker(builder.Configuration);
     builder.Services.AddJwtAuthService();
     builder.Services.AddDiclinJwtAuthentication(builder.Configuration);
     builder.Services.AddDiclinAuthorization();

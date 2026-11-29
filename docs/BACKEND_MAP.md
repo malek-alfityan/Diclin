@@ -3,7 +3,7 @@
 > مرجع واحد لهيكل المشروع: أين يوجد كل شيء، كيف يمر الطلب بين الطبقات، ومن يستطيع استدعاء ماذا.
 > حدّث هذا الملف مع كل وحدة جديدة.
 
-**الحالة:** المراحل 1–5 منتهية. المرحلة 6 جارية: ✅ المرضى (+ الأرشيف) ✅ المواعيد ودوام الأطباء والجدول العام ✅ الطاقم ✅ الزيارات وخطط العلاج وقائمة الخدمات ✅ الفواتير والدفعات ✅ المخزون وطلبات الشراء ✅ الطابور والغرف — باقي الوحدات قادمة.
+**الحالة:** المراحل 1–5 منتهية. المرحلة 6 جارية: ✅ المرضى (+ الأرشيف) ✅ المواعيد ودوام الأطباء والجدول العام ✅ الطاقم ✅ الزيارات وخطط العلاج وقائمة الخدمات ✅ الفواتير والدفعات ✅ المخزون وطلبات الشراء ✅ الطابور والغرف ✅ الإشعارات — باقي الوحدات قادمة.
 
 ---
 
@@ -53,10 +53,10 @@ diclin/
 │   │   └── Security/    JwtSettings، ClinicClaimTypes
 │   ├── DTOs/            ملف لكل وحدة
 │   ├── Interfaces/
-│   │   ├── Persistence/ IGenericRepository، IUnitOfWork، IUserRepository، IRefreshTokenRepository، IPatientRepository، IDentistRepository، IAppointmentRepository، ITreatmentRepository، ITreatmentPlanRepository، IInvoiceRepository، IPurchaseOrderRepository، IQueueTicketRepository، IDentalRoomRepository
+│   │   ├── Persistence/ IGenericRepository، IUnitOfWork، IUserRepository، IRefreshTokenRepository، IPatientRepository، IDentistRepository، IAppointmentRepository، ITreatmentRepository، ITreatmentPlanRepository، IInvoiceRepository، IPurchaseOrderRepository، IQueueTicketRepository، IDentalRoomRepository، INotificationRepository
 │   │   └── Security/    IJwtTokenGenerator، IRefreshTokenFactory، IPasswordHasher، ICurrentUser
 │   ├── Mapping/         AutoMapper Profile لكل وحدة (القسم 6)
-│   ├── Services/        Service لكل وحدة: Auth/، Patients/، Appointments/ (+ BookingRules: كل أرقام الحجز)، Staff/، Treatments/ (الزيارات والخطط)، Billing/ (قائمة الخدمات، الفواتير والدفعات)، Inventory/ (المخزون وطلبات الشراء)، Queue/ (الطابور والغرف + QueueRules: كل أرقام الطابور)
+│   ├── Services/        Service لكل وحدة: Auth/، Patients/، Appointments/ (+ BookingRules: كل أرقام الحجز)، Staff/، Treatments/ (الزيارات والخطط)، Billing/ (قائمة الخدمات، الفواتير والدفعات)، Inventory/ (المخزون وطلبات الشراء)، Queue/ (الطابور والغرف + QueueRules: كل أرقام الطابور)، Notifications/ (الإشعارات + NotificationRules، NotificationDispatcher)
 │   └── DependencyInjection.cs   AddApplication، AddJwtAuthService
 │
 ├── Diclin.Infrastructure/
@@ -449,11 +449,35 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 - **لا ازدواج:** عند تسجيل الطبيب الزيارة تُربط بفاتورة الاستقبال؛ إذا أرسل خدمات أيضاً ← 422 "راجعها في الفاتورة".
 - فواتير الزيارات: `ReviewStatus = NotRequired`. كل فاتورة تحفظ الطبيب، الموعد، من أنشأها ومن راجعها ومتى.
 
+### ✅ جاهز — الإشعارات (`/api/v1/notifications`) — Secretary و Admin (المريض: صندوقه فقط)
+
+| الطلب | من | الوظيفة |
+|---|---|---|
+| `GET /` | Secretary، Admin | سجل الإشعارات مقسّم: `patientId`، `type`، `channel` (InApp/Sms)، `status` (Scheduled/Sent/Failed/Cancelled)، `fromDate`/`toDate` (الأحدث أولاً) |
+| `POST /` | Secretary، Admin | **رسالة يدوية**: `channels` = InApp و/أو Sms، الآن أو `scheduledAt` (حد 90 يوماً) — صف لكل قناة |
+| `POST /{id}/cancel` | Secretary، Admin | إيقاف إشعار مجدول قبل إرساله (تذكير أو رسالة) |
+| `GET /checkup-recall` | Secretary، Admin | **معاينة** تذكير المراجعة: من سيصله والعدد الكلي (الأقدم زيارةً أولاً) |
+| `POST /checkup-recall` | Secretary، Admin | **زر تذكير المراجعة**: داخل التطبيق **و** SMS لكل من في المعاينة |
+| `GET /mine` | المريض | صندوقه وصندوق تابعيه (داخل التطبيق فقط، الأحدث أولاً) |
+| `GET /mine/unread-count` | المريض | عدد غير المقروء (أيقونة الجرس) |
+| `POST /{id}/read` ، `POST /mine/read-all` | المريض | تعليم كمقروء |
+
+**قواعد الإشعارات (`NotificationService`، `NotificationRules`):**
+- **الأطباء لا يرون الإشعارات** (قرار المستخدم)؛ عندهم فقط "إبلاغ بالتأخير" من الطابور.
+- **تذكير المراجعة ليس تلقائياً** — زر عند السكرتيرة. يصل لمن: غير مؤرشف، آخر زيارة له **أقدم من 6 أشهر**، ليس لديه موعد قادم، ولم يصله تذكير خلال **آخر 30 يوماً** (الضغط مرتين لا يزعج أحداً). المريض الذي لم يزر العيادة أبداً لا يدخل القائمة.
+- **كل النصوص بالإنجليزية.**
+
+**الإرسال في الخلفية (`NotificationDispatcher` + `NotificationDispatchWorker`):**
+- مهمة خلفية في **الـ API فقط** (حتى لا تُرسل بوابات MVC نفس الرسالة مرتين) كل `Notifications:DispatchIntervalSeconds` (60 ثانية، وفي التطوير 10)؛ `WorkerEnabled=false` يوقفها.
+- كل دورة: الإشعارات المجدولة التي حان وقتها (50 كحد): داخل التطبيق ← Sent. SMS ← إلى **رقم الإشعارات وقت الإرسال** (للطفل: رقم وليّ أمره) ويُحفظ الرقم المستخدم.
+- فشل الإرسال ← إعادة المحاولة **3 مرات** بفارق 5 دقائق ثم Failed مع السبب. بدون رقم ← Failed.
+- تذكير موعد أُلغي أو بدأ ← **Cancelled** ولا يُرسل.
+- **SMS حالياً تجريبي** (`LogOnlySmsSender`): يُكتب في الـ Log بدل الإرسال، والرقم مخفي عدا آخر 3 أرقام. عند اختيار مزوّد (Twilio أو شركة محلية) نضيف كلاساً واحداً يطبّق `ISmsSender` ونسجّله بدل التجريبي — لا شيء آخر يتغير.
+
 ### ⏳ المرحلة 6 — الباقي
 
 | الوحدة | المسار | من | ملاحظات |
 |---|---|---|---|
-| الإشعارات | `/api/v1/notifications` | SecretaryOrAdmin (المريض: إشعاراته) | **تذكير المراجعة الدورية:** لكل مريض لم يزر العيادة منذ 6 أشهر |
 | لوحات الإحصائيات | `/api/v1/dashboards` | Dentist / SecretaryOrAdmin | يومي/أسبوعي/شهري |
 
 ---
