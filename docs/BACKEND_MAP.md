@@ -361,8 +361,12 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 |---|---|---|---|
 | المخزون | `/api/v1/inventory`، `/purchase-orders` | SecretaryOrAdmin | كل تغيير يكتب StockMovement |
 | الطابور والغرف | `/api/v1/queue`، `/rooms` | DentistOrSecretary (المريض: حالته) | |
-| الإشعارات | `/api/v1/notifications` | SecretaryOrAdmin (المريض: إشعاراته) | |
+| الإشعارات | `/api/v1/notifications` | SecretaryOrAdmin (المريض: إشعاراته) | **تذكير المراجعة الدورية:** لكل مريض لم يزر العيادة منذ 6 أشهر |
 | لوحات الإحصائيات | `/api/v1/dashboards` | Dentist / SecretaryOrAdmin | يومي/أسبوعي/شهري |
+
+---
+
+**مؤجّل بقرار المستخدم (عند بدء الاستخدام الفعلي):** الدفعة المقدّمة/العربون — رصيد مقدّم للمريض يُخصم تلقائياً من فواتير زياراته القادمة.
 
 ---
 
