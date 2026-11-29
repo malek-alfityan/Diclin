@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Diclin.Application.Common.Paging;
 using Diclin.Domain.Enums;
 
 namespace Diclin.Application.DTOs;
@@ -144,4 +145,79 @@ public class PatientPaymentDto
     public DateTime PaidAt { get; set; }
     public string RecordedByName { get; set; } = string.Empty;
     public string? Notes { get; set; }
+}
+
+// ---------- Billing lists, balance, refunds ----------
+
+/// <summary>
+/// Filters + paging for the invoices list. All filters are optional.
+/// Used by: Staff (GET /api/v1/invoices).
+/// Used for: Unpaid invoices, invoices of one patient, invoices of a period, search by number or patient name.
+/// </summary>
+public class InvoiceSearchDto : PagingParams
+{
+    public int? PatientId { get; set; }
+    public PaymentStatus? PaymentStatus { get; set; }
+
+    /// <summary>true = only invoices with money still to pay (Unpaid or PartiallyPaid).</summary>
+    public bool? HasBalance { get; set; }
+
+    /// <summary>First issue day to include (clinic local date).</summary>
+    public DateOnly? FromDate { get; set; }
+
+    /// <summary>Last issue day to include (clinic local date).</summary>
+    public DateOnly? ToDate { get; set; }
+
+    // SearchTerm (inherited from PagingParams) = part of the invoice number or of the patient name
+}
+
+/// <summary>
+/// Filters + paging for the payments list (cash book). All filters are optional.
+/// Used by: Secretary, Admin (GET /api/v1/payments).
+/// Used for: Payment history of a patient, payments of a day, payments recorded by one staff member.
+/// </summary>
+public class PaymentSearchDto : PagingParams
+{
+    public int? PatientId { get; set; }
+    public PaymentMethod? PaymentMethod { get; set; }
+    public int? RecordedByUserId { get; set; }
+
+    /// <summary>First payment day to include (clinic local date).</summary>
+    public DateOnly? FromDate { get; set; }
+
+    /// <summary>Last payment day to include (clinic local date).</summary>
+    public DateOnly? ToDate { get; set; }
+}
+
+/// <summary>
+/// Money summary of one patient file: everything billed, paid and still owed.
+/// Used by: Staff for any patient; Patient for self and dependents.
+/// Used for: The balance box at the top of the patient file.
+/// </summary>
+public class PatientBalanceDto
+{
+    public int PatientId { get; set; }
+    public decimal TotalBilled { get; set; }
+    public decimal TotalPaid { get; set; }
+    public decimal Remaining { get; set; }
+    public int OpenInvoices { get; set; }
+}
+
+/// <summary>
+/// Money given back to the patient, or a correction of a payment typed by mistake. Saved as a NEGATIVE payment row,
+/// so the payment history stays complete (payments are never edited or deleted).
+/// Used by: Admin.
+/// Used for: Admin area → Invoice → Refund / correct payment.
+/// </summary>
+public class RecordRefundDto
+{
+    public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.Cash;
+
+    /// <summary>Positive amount to give back; it is stored as a negative payment.</summary>
+    [Range(0.01, 1_000_000)]
+    public decimal Amount { get; set; }
+
+    /// <summary>Why the money is returned (required for the audit trail).</summary>
+    [Required, MaxLength(500)]
+    public string Notes { get; set; } = string.Empty;
 }

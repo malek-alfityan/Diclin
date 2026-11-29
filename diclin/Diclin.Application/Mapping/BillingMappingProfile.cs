@@ -17,6 +17,7 @@ namespace Diclin.Application.Mapping;
 ///   CreatePatientInvoiceItemDto → PatientInvoiceItem        (line added from a visit)
 ///   PatientPayment              → PatientPaymentDto         (payment history)
 ///   RecordPaymentDto            → PatientPayment            (secretary records a payment)
+///   RecordRefundDto             → PatientPayment            (admin refund/correction; the service makes the amount negative)
 ///
 /// Not mapped on purpose (set by the service): line Price when not given (service's catalog price),
 /// invoice totals and PaymentStatus (calculated), payment PatientId/RecordedByUserId/PaidAt.
@@ -49,5 +50,7 @@ public class BillingMappingProfile : Profile
             .ForMember(dto => dto.RecordedByName, options => options.MapFrom(payment => payment.RecordedByUser.FullName));
 
         CreateMap<RecordPaymentDto, PatientPayment>(MemberList.Source);
+
+        CreateMap<RecordRefundDto, PatientPayment>(MemberList.Source);
     }
 }

@@ -24,12 +24,14 @@ namespace Diclin.Application.Services.Treatments;
 ///   - Appointment link (optional; empty = walk-in/emergency): the appointment must be this patient's, this dentist's,
 ///     Approved or Completed, on or before today, and without a visit yet (one visit per appointment).
 ///     An Approved appointment becomes Completed automatically and its unsent reminders are removed.
-///   - Plan link (optional): the plan must belong to the same patient and be Planned or InProgress.
+///   - Plan link (optional): the plan must belong to the same patient and must not be Cancelled.
+///     A Completed plan still accepts FOLLOW-UP visits (periodic check-ups); its status stays Completed.
 ///     A Planned plan becomes InProgress when its first visit is recorded.
 ///   - Services: each line = one active service (+ tooth). Price = catalog price unless the dentist types another one.
 ///     When at least one service is given, one invoice is created for the visit (Unpaid; total = sum of lines).
 ///     Lines cannot be changed later from here: invoice corrections belong to the billing module.
-///   - Only the dentist who wrote a visit can edit its diagnosis, notes or plan link.
+///   - Editing diagnosis, notes or plan link: the dentist who wrote the visit, or a head dentist
+///     (so records can still be corrected after a dentist leaves the clinic).
 /// </summary>
 // ───── Value reference ─────
 // treatmentSearch    = filters + paging from the client (patient, dentist, plan, date range, page, sort)
@@ -53,9 +55,6 @@ public class TreatmentService(
     IMapper mapper,
     ILogger<TreatmentService> logger) : ITreatmentService
 {
-    /// <summary>Longest date range for the visits list (one year).</summary>
-    public const int MaxSearchRangeDays = 366;
-
     /// <summary>Sort keys for ?sortBy= (case-insensitive). Default: newest visit first.</summary>
     private static readonly Dictionary<string, Expression<Func<Treatment, object>>> AllowedSorts = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -160,8 +159,8 @@ public class TreatmentService(
 
         var savedTreatment = await treatmentRepository.GetDetailsAsync(treatmentId, forUpdate: true, cancellationToken)
             ?? throw new NotFoundException("Visit", treatmentId);
-        if (savedTreatment.DentistId != myDentistId)
-            throw new ForbiddenException("Only the dentist who recorded this visit can edit it.");
+        if (savedTreatment.DentistId != myDentistId && !currentUser.IsHeadDentist)
+            throw new ForbiddenException("Only the dentist who recorded this visit (or a head dentist) can edit it.");
 
         if (updateTreatmentDto.TreatmentPlanId != savedTreatment.TreatmentPlanId)
         {
@@ -174,7 +173,7 @@ public class TreatmentService(
         mapper.Map(updateTreatmentDto, savedTreatment);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        logger.LogInformation("Visit {TreatmentId} edited by dentist {DentistId}", treatmentId, myDentistId);
+        logger.LogInformation("Visit {TreatmentId} (written by dentist {AuthorDentistId}) edited by dentist {DentistId}", treatmentId, savedTreatment.DentistId, myDentistId);
         return await GetByIdAsync(treatmentId, cancellationToken);
     }
 
@@ -203,24 +202,11 @@ public class TreatmentService(
     /// <summary>Local clinic days → UTC range on VisitDate (stored in UTC). Max one year.</summary>
     private static Expression<Func<Treatment, bool>> AddDateRange(Expression<Func<Treatment, bool>> treatmentFilter, DateOnly? fromDate, DateOnly? toDate)
     {
-        if (fromDate is not null && toDate is not null)
-        {
-            if (toDate < fromDate)
-                throw new ValidationException(nameof(TreatmentSearchDto.ToDate), "ToDate must be on or after FromDate.");
-            if (toDate.Value.DayNumber - fromDate.Value.DayNumber > MaxSearchRangeDays)
-                throw new ValidationException(nameof(TreatmentSearchDto.ToDate), $"The date range can be at most {MaxSearchRangeDays} days.");
-        }
-
-        if (fromDate is not null)
-        {
-            var fromUtc = BookingRules.ToUtc(fromDate.Value, TimeOnly.MinValue);
+        var visitRange = LocalDateRange.FromLocalDays(fromDate, toDate, nameof(TreatmentSearchDto.ToDate));
+        if (visitRange.FromUtc is { } fromUtc)
             treatmentFilter = treatmentFilter.And(t => t.VisitDate >= fromUtc);
-        }
-        if (toDate is not null)
-        {
-            var beforeUtc = BookingRules.ToUtc(toDate.Value.AddDays(1), TimeOnly.MinValue);
+        if (visitRange.BeforeUtc is { } beforeUtc)
             treatmentFilter = treatmentFilter.And(t => t.VisitDate < beforeUtc);
-        }
         return treatmentFilter;
     }
 
@@ -247,7 +233,7 @@ public class TreatmentService(
         return visitAppointment;
     }
 
-    /// <summary>A plan of this patient that can still take visits (Planned/InProgress), tracked. Null when no plan is given.</summary>
+    /// <summary>A plan of this patient that can still take visits (not Cancelled), tracked. Null when no plan is given.</summary>
     private async Task<TreatmentPlan?> LoadOpenPlanAsync(int? treatmentPlanId, int patientId, CancellationToken cancellationToken)
     {
         if (treatmentPlanId is null)
@@ -258,8 +244,9 @@ public class TreatmentService(
 
         if (linkedPlan.PatientId != patientId)
             throw new ValidationException(nameof(CreateTreatmentDto.TreatmentPlanId), "This treatment plan belongs to another patient.");
-        if (linkedPlan.Status is not (TreatmentPlanStatus.Planned or TreatmentPlanStatus.InProgress))
-            throw new BusinessRuleException($"Visits can be added only to a planned or in-progress plan (this one is {linkedPlan.Status}).");
+        // Completed plans still take follow-up visits (check-ups after the work is done); cancelled plans take none
+        if (linkedPlan.Status == TreatmentPlanStatus.Cancelled)
+            throw new BusinessRuleException("This treatment plan was cancelled and cannot take visits.");
 
         return linkedPlan;
     }

@@ -18,7 +18,7 @@ namespace Diclin.Api.Controllers;
 ///   GET  /{treatmentId}     (signed in)  one visit with its services (patients: own/dependents only)
 ///   POST /                  (Dentist)    record a visit → 201. Services become one invoice for the visit.
 ///                                        appointmentId (optional) → the appointment is marked Completed.
-///   PUT  /{treatmentId}     (Dentist)    edit diagnosis, notes or plan link (only the dentist who recorded it)
+///   PUT  /{treatmentId}     (Dentist)    edit diagnosis, notes or plan link (the dentist who recorded it, or a head dentist)
 ///
 /// Visits are never deleted: they are part of the medical and financial record.
 /// sortBy accepts: visitDate, patientName, dentistName.
@@ -81,7 +81,7 @@ public class TreatmentsController(ITreatmentService treatmentService) : Controll
         return CreatedAtAction(nameof(Get), new { treatmentId = savedTreatment.Id }, savedTreatment);
     }
 
-    /// <summary>Edits a visit (only by the dentist who recorded it).</summary>
+    /// <summary>Edits a visit (its dentist or a head dentist).</summary>
     [HttpPut("{treatmentId:int}")]
     [Authorize(Policy = AuthorizationPolicies.DentistOnly)]
     [ProducesResponseType<TreatmentDto>(StatusCodes.Status200OK)]

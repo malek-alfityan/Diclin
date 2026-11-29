@@ -19,6 +19,7 @@ namespace Diclin.Application.Services.Treatments;
 ///   - Reading: every dentist and secretary reads all plans; a patient reads own plans and the plans of dependents.
 ///   - Proposed service (optional) must be active. When EstimatedCost is 0 and a service is chosen, the cost is the service price.
 ///   - Editing: the dentist who created the plan, or a head dentist. A Completed or Cancelled plan is closed: no more edits.
+///     A Completed plan still accepts follow-up visits (check-ups); a new course of treatment = a new plan.
 ///   - Status changes: Planned → InProgress | Completed | Cancelled;  InProgress → Completed | Cancelled.
 ///     Going back (e.g. InProgress → Planned) is not allowed. Completed sets CompletedAt.
 ///   - Recording the first visit of a Planned plan moves it to InProgress automatically (TreatmentService).

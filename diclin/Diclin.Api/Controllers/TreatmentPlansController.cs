@@ -20,6 +20,7 @@ namespace Diclin.Api.Controllers;
 ///   PUT  /{treatmentPlanId}   (Dentist)    edit + move status forward (creator or head dentist).
 ///                                          Planned → InProgress|Completed|Cancelled; InProgress → Completed|Cancelled.
 ///                                          Completed/Cancelled plans are closed (422).
+///                                          Completed plans still accept follow-up visits; Cancelled ones do not.
 ///
 /// The visits of a plan: GET /api/v1/treatments?treatmentPlanId={id}.
 /// sortBy accepts: createdAt, title, status, estimatedCost.

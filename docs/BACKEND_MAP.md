@@ -3,7 +3,7 @@
 > مرجع واحد لهيكل المشروع: أين يوجد كل شيء، كيف يمر الطلب بين الطبقات، ومن يستطيع استدعاء ماذا.
 > حدّث هذا الملف مع كل وحدة جديدة.
 
-**الحالة:** المراحل 1–5 منتهية. المرحلة 6 جارية: ✅ المرضى (+ الأرشيف) ✅ المواعيد ودوام الأطباء والجدول العام ✅ الطاقم ✅ الزيارات وخطط العلاج وقائمة الخدمات — باقي الوحدات قادمة.
+**الحالة:** المراحل 1–5 منتهية. المرحلة 6 جارية: ✅ المرضى (+ الأرشيف) ✅ المواعيد ودوام الأطباء والجدول العام ✅ الطاقم ✅ الزيارات وخطط العلاج وقائمة الخدمات ✅ الفواتير والدفعات — باقي الوحدات قادمة.
 
 ---
 
@@ -53,10 +53,10 @@ diclin/
 │   │   └── Security/    JwtSettings، ClinicClaimTypes
 │   ├── DTOs/            ملف لكل وحدة
 │   ├── Interfaces/
-│   │   ├── Persistence/ IGenericRepository، IUnitOfWork، IUserRepository، IRefreshTokenRepository، IPatientRepository، IDentistRepository، IAppointmentRepository، ITreatmentRepository، ITreatmentPlanRepository
+│   │   ├── Persistence/ IGenericRepository، IUnitOfWork، IUserRepository، IRefreshTokenRepository، IPatientRepository، IDentistRepository، IAppointmentRepository، ITreatmentRepository، ITreatmentPlanRepository، IInvoiceRepository
 │   │   └── Security/    IJwtTokenGenerator، IRefreshTokenFactory، IPasswordHasher، ICurrentUser
 │   ├── Mapping/         AutoMapper Profile لكل وحدة (القسم 6)
-│   ├── Services/        Service لكل وحدة: Auth/، Patients/، Appointments/ (+ BookingRules: كل أرقام الحجز)، Staff/، Treatments/ (الزيارات والخطط)، Billing/ (قائمة الخدمات)
+│   ├── Services/        Service لكل وحدة: Auth/، Patients/، Appointments/ (+ BookingRules: كل أرقام الحجز)، Staff/، Treatments/ (الزيارات والخطط)، Billing/ (قائمة الخدمات، الفواتير والدفعات)
 │   └── DependencyInjection.cs   AddApplication، AddJwtAuthService
 │
 ├── Diclin.Infrastructure/
@@ -289,20 +289,20 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 | `GET /mine` | المريض | زياراته وزيارات من هو وليّ أمرهم |
 | `GET /{treatmentId}` | مسجّل دخول | زيارة واحدة مع الخدمات (بنود فاتورتها)؛ المريض: لنفسه/لتابعيه فقط (403) |
 | `POST /` | الطبيب | تسجيل زيارة ← 201 |
-| `PUT /{treatmentId}` | الطبيب كاتبها فقط | تعديل التشخيص والملاحظات وربط الخطة |
+| `PUT /{treatmentId}` | الطبيب كاتبها أو الطبيب المسؤول | تعديل التشخيص والملاحظات وربط الخطة (المسؤول يصحّح السجل إذا غادر الطبيب العيادة) |
 
 **سير تسجيل الزيارة (`TreatmentService.CreateAsync`) بالترتيب:**
 1. الطبيب من التوكن (`dentist_id`) — لا يُرسل من الواجهة. غير الطبيب ← 403.
 2. المريض موجود (404) وغير مؤرشف (422).
 3. الموعد (اختياري؛ فارغ = حالة طارئة/بدون موعد): لنفس المريض (400)، لنفس الطبيب (403)، Approved أو Completed، يومه اليوم أو قبله (422)، وليس له زيارة مسجلة (409 — زيارة واحدة لكل موعد).
-4. الخطة (اختيارية): لنفس المريض (400) وحالتها Planned أو InProgress (422).
+4. الخطة (اختيارية): لنفس المريض (400) وغير ملغاة (422). الخطة المكتملة تقبل **زيارات المتابعة الدورية** وتبقى Completed.
 5. الخدمات: كل بند = خدمة **فعّالة** + رقم السن (حد 50 بنداً). السعر = سعر القائمة الآن، أو سعر يكتبه الطبيب (خصم مثلاً).
 6. الحفظ في **عملية واحدة** (`SaveChangesAsync` مرة واحدة — إما يُحفظ كل شيء أو لا شيء):
    - صف الزيارة (`VisitDate` = الآن UTC).
    - الموعد Approved ← **Completed** وتُحذف تذكيراته غير المرسلة.
    - الخطة Planned ← **InProgress**.
    - إذا وُجدت خدمات: **فاتورة** واحدة رقمها `INV-yyyyMMdd-0001` (تسلسل يومي)، المجموع = مجموع البنود، المدفوع 0، الحالة Unpaid. بدون خدمات ← بدون فاتورة.
-7. بنود الفاتورة لا تُعدّل من الزيارة؛ تصحيحها من وحدة الفواتير. تغيير سعر الخدمة لاحقاً لا يغيّر الفواتير القديمة (كل بند يحفظ سعره).
+7. بنود الفاتورة لا تُعدّل من الزيارة؛ تصحيحها من `/invoices/{id}/items` (طبيب الزيارة أو Admin). تغيير سعر الخدمة لاحقاً لا يغيّر الفواتير القديمة (كل بند يحفظ سعره).
 - **القراءة:** كل الأطباء والسكرتيرة يقرؤون كل الزيارات (السجل الطبي يلزم من يعالج المريض) — قيد "الطبيب يرى مواعيده فقط" خاص بالجدول. ملف المؤرشف يُقرأ ولا تُضاف له زيارات.
 - **لا حذف للزيارات** — جزء من السجل الطبي والمالي.
 
@@ -316,7 +316,7 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 | `POST /` | الطبيب | خطة جديدة ← Planned. التكلفة 0 + خدمة مختارة ← التكلفة = سعر الخدمة |
 | `PUT /{treatmentPlanId}` | الطبيب منشئها أو الطبيب المسؤول | تعديل + تقديم الحالة |
 
-**حالات الخطة:** `Planned → InProgress | Completed | Cancelled` ، `InProgress → Completed | Cancelled`. لا رجوع للخلف (422). Completed/Cancelled = خطة مغلقة: لا تعديل ولا زيارات جديدة (422). Completed يضع `CompletedAt`. أول زيارة تنقل Planned ← InProgress تلقائياً.
+**حالات الخطة:** `Planned → InProgress | Completed | Cancelled` ، `InProgress → Completed | Cancelled`. لا رجوع للخلف (422). Completed/Cancelled = خطة مغلقة للتعديل (422). المكتملة تقبل زيارات متابعة؛ الملغاة لا تقبل زيارات. علاج جديد = خطة جديدة. Completed يضع `CompletedAt`. أول زيارة تنقل Planned ← InProgress تلقائياً.
 
 ### ✅ جاهز — قائمة الخدمات والأسعار (`/api/v1/services`)
 
@@ -327,11 +327,38 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 | `POST /` | Admin | إضافة خدمة — الاسم فريد (409) |
 | `PUT /{serviceId}` | Admin | تعديل الاسم/السعر، أو `isActive=false` لإيقافها (لا حذف — بنود الفواتير القديمة تشير إليها) |
 
+### ✅ جاهز — الفواتير (`/api/v1/invoices`)
+
+| الطلب | من | الوظيفة |
+|---|---|---|
+| `GET /` | Staff | فواتير مقسّمة: `patientId`، `paymentStatus` (Unpaid/PartiallyPaid/Paid)، `hasBalance=true` (عليها مبلغ)، `fromDate`/`toDate`، `searchTerm` (رقم الفاتورة أو اسم المريض)، `sortBy` (`issueDate` الأحدث أولاً، `totalAmount`، `remainingAmount`، `patientName`) |
+| `GET /mine` | المريض | فواتيره وفواتير تابعيه |
+| `GET /balance?patientId=` | مسجّل دخول | **رصيد ملف المريض**: المفوتر، المدفوع، المتبقي، عدد الفواتير المفتوحة (المريض: بدون id = نفسه، أو id تابع) |
+| `GET /{invoiceId}` | مسجّل دخول | الفاتورة مع البنود وسجل الدفعات |
+| `POST /{invoiceId}/payments` | Secretary، Admin | تسجيل دفعة كاملة أو جزئية |
+| `POST /{invoiceId}/refunds` | Admin | استرجاع مبلغ / تصحيح دفعة خاطئة (السبب إجباري) |
+| `POST /{invoiceId}/items` | طبيب الزيارة، Admin | إضافة بند منسي |
+| `DELETE /{invoiceId}/items/{itemId}` | طبيب الزيارة، Admin | حذف بند خاطئ |
+
+**قواعد الفواتير (`BillingService`):**
+- الفاتورة تُنشأ فقط عند تسجيل زيارة فيها خدمات. لا حذف للفواتير.
+- **الدفعة:** أكبر من 0 (400) ولا تتجاوز المتبقي (422 — لا دفع زائد). كل دفعة صف مستقل: المبلغ، الطريقة، الوقت، **من سجّلها**، مربوط بالفاتورة **وبملف المريض**.
+- **الدفعات لا تُعدّل ولا تُحذف.** الخطأ يصحّحه الـ Admin بـ **استرجاع** = صف دفعة **سالب** مع سبب، لا يتجاوز المدفوع. فيبقى السجل كاملاً (من دفع، ومن صحّح، ولماذا).
+- **تصحيح البنود:** طبيب الزيارة أو Admin فقط (السكرتيرة والأطباء الآخرون 403). لا يمكن أن يصبح المجموع أقل من المدفوع (422 — استرجع أولاً)، وتبقى الفاتورة ببند واحد على الأقل.
+- **إعادة الحساب بعد كل تغيير** من الصفوف نفسها، لا من أرقام ترسلها الواجهة: المجموع = مجموع البنود، المدفوع = مجموع الدفعات، الحالة Unpaid/PartiallyPaid/Paid، `PaidAt` = لحظة اكتمال الدفع (تُمسح إذا رجعت جزئية).
+- المريض المؤرشف: فواتيره تُقرأ وتُدفع (تحصيل الديون القديمة).
+
+### ✅ جاهز — سجل الدفعات (`/api/v1/payments`)
+
+| الطلب | من | الوظيفة |
+|---|---|---|
+| `GET /` | Secretary، Admin | دفتر الصندوق مقسّم: `patientId`، `paymentMethod` (Cash/Card/BankTransfer)، `recordedByUserId`، `fromDate`/`toDate`، `sortBy` (`paidAt` الأحدث أولاً، `amount`). الاسترجاع يظهر بالسالب |
+| `GET /mine` | المريض | دفعاته ودفعات تابعيه |
+
 ### ⏳ المرحلة 6 — الباقي
 
 | الوحدة | المسار | من | ملاحظات |
 |---|---|---|---|
-| الفواتير والدفعات | `/api/v1/invoices`، `/payments` | SecretaryOrAdmin (المريض: لنفسه) | سجل دفعات مرتبط بملف المريض |
 | المخزون | `/api/v1/inventory`، `/purchase-orders` | SecretaryOrAdmin | كل تغيير يكتب StockMovement |
 | الطابور والغرف | `/api/v1/queue`، `/rooms` | DentistOrSecretary (المريض: حالته) | |
 | الإشعارات | `/api/v1/notifications` | SecretaryOrAdmin (المريض: إشعاراته) | |
