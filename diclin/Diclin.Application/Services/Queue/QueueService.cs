@@ -21,6 +21,8 @@ namespace Diclin.Application.Services.Queue;
 ///   - Order: appointment time when the patient arrived on time or up to 15 minutes late, otherwise arrival time.
 ///     Walk-ins and emergencies have no appointment: the secretary or dentist chooses their place (after a ticket, or a time);
 ///     without a choice they go to the end, so they never push patients who booked.
+///     A booked patient can be moved too (e.g. arrives early with an emergency), but only with a written reason;
+///     every move saves the reason, who and when.
 ///   - A dentist running late never changes the order. The wait estimate uses the dentist's estimate per case and the real
 ///     time already spent in the room. "Notify delay" sends an in-app message to waiting and later patients.
 ///   - Flow: PendingConfirmation → Waiting → Called (room becomes Occupied) → InService → Done (room → Sterilizing,
@@ -238,13 +240,26 @@ public class QueueService(
     public async Task<QueueTicketDto> MoveAsync(int ticketId, MoveTicketDto moveTicketDto, CancellationToken cancellationToken = default)
     {
         var savedTicket = await LoadTodayTicketAsync(ticketId, cancellationToken);
-        if (savedTicket.AppointmentId is not null)
-            throw new BusinessRuleException("Patients with an appointment follow their appointment time. Only walk-ins and emergencies can be moved.");
         if (savedTicket.Status != QueueTicketStatus.Waiting)
             throw new BusinessRuleException("Only a waiting patient can be moved.");
 
+        // A booked patient normally keeps the appointment's place: moving them needs a written reason (e.g. an emergency)
+        var moveReason = string.IsNullOrWhiteSpace(moveTicketDto.Reason) ? null : moveTicketDto.Reason.Trim();
+        if (savedTicket.AppointmentId is not null && moveReason is null)
+            throw new ValidationException(nameof(moveTicketDto.Reason),
+                "This patient has an appointment. Write the reason for moving them (e.g. \"Emergency: severe pain\").");
+        if (moveTicketDto.PlaceAfterTicketId is null && moveTicketDto.PlannedTime is null)
+            throw new ValidationException(nameof(moveTicketDto.PlannedTime), "Choose a patient to follow or a time.");
+
+        var oldPriorityTime = savedTicket.PriorityTime;
         savedTicket.PriorityTime = await ChoosePlaceAsync(savedTicket.DentistId, moveTicketDto.PlaceAfterTicketId, moveTicketDto.PlannedTime, savedTicket.Id, cancellationToken);
+        savedTicket.MoveReason = moveReason;
+        savedTicket.MovedByUserId = currentUser.UserId;
+        savedTicket.MovedAt = DateTime.UtcNow;
         await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        logger.LogWarning("Ticket {TicketId} (appointment {AppointmentId}) moved by user {UserId}: {OldPriority} → {NewPriority}. Reason: {Reason}",
+            ticketId, savedTicket.AppointmentId, currentUser.UserId, oldPriorityTime, savedTicket.PriorityTime, moveReason);
         return await BuildDtoAsync(savedTicket.Id, cancellationToken);
     }
 
@@ -532,6 +547,9 @@ public class QueueService(
         ticket.CalledAt = null;
         ticket.CompletedAt = null;
         ticket.LeftReason = null;
+        ticket.MoveReason = null;
+        ticket.MovedByUserId = null;
+        ticket.MovedAt = null;
     }
 
     /// <summary>

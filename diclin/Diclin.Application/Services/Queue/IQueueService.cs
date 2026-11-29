@@ -21,7 +21,7 @@ public interface IQueueService
     /// <summary>Secretary checks a patient in directly (appointment, walk-in or emergency).</summary>
     Task<QueueTicketDto> ReceptionCheckInAsync(ReceptionCheckInDto checkInDto, CancellationToken cancellationToken = default);
 
-    /// <summary>Moves a waiting walk-in / emergency to another place.</summary>
+    /// <summary>Moves a waiting patient to another place (booked patients only with a reason, e.g. an emergency).</summary>
     Task<QueueTicketDto> MoveAsync(int ticketId, MoveTicketDto moveTicketDto, CancellationToken cancellationToken = default);
 
     /// <summary>Calls a waiting patient to an available room (room → Occupied).</summary>

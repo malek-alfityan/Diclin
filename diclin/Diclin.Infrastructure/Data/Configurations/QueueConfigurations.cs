@@ -32,6 +32,11 @@ public class QueueTicketConfiguration : IEntityTypeConfiguration<QueueTicket>
             .HasForeignKey(t => t.CheckedInByUserId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        b.HasOne(t => t.MovedByUser)
+            .WithMany()
+            .HasForeignKey(t => t.MovedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         b.HasOne(t => t.Dentist)
             .WithMany(d => d.QueueTickets)
             .HasForeignKey(t => t.DentistId)

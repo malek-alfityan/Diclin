@@ -21,7 +21,8 @@ namespace Diclin.Api.Controllers;
 ///                                                     or walk-in / emergency with a chosen place (placeAfterTicketId or plannedTime)
 ///   POST /tickets/{ticketId}/confirm       (Staff)    ✓ the patient is really here → takes their place in the queue
 ///   POST /tickets/{ticketId}/leave         (Staff)    ✗ / apologised / removed, reason required (cancelAppointment=true by default)
-///   PUT  /tickets/{ticketId}/position      (Staff)    move a waiting walk-in / emergency
+///   PUT  /tickets/{ticketId}/position      (Staff)    move a waiting patient (placeAfterTicketId or plannedTime);
+///                                                     a patient WITH an appointment needs a reason (emergency) — saved with who/when
 ///   POST /tickets/{ticketId}/call          (Staff)    call to an available room (room → Occupied)
 ///   POST /tickets/{ticketId}/start         (Staff)    the patient is with the dentist
 ///   POST /tickets/{ticketId}/done          (Staff)    "Done": room → Sterilizing, appointment → Completed, reply has today's invoice
@@ -41,7 +42,7 @@ namespace Diclin.Api.Controllers;
 // savedTicket         = final ticket (with people ahead / wait / invoice) after the action
 // arrivalRequestDto   = appointment the patient arrived for
 // checkInDto          = reception check-in (patient, appointment or dentist, place, estimate)
-// moveTicketDto       = new place of a walk-in (after a ticket, or a time)
+// moveTicketDto       = new place (after a ticket, or a time) + reason (required for booked patients)
 // callTicketDto       = room to call the patient to
 // leaveQueueDto       = reason + whether to cancel the appointment
 // setEstimateDto      = minutes the dentist expects for the case
@@ -118,7 +119,7 @@ public class QueueController(IQueueService queueService) : ControllerBase
         return Ok(savedTicket);
     }
 
-    /// <summary>Moves a waiting walk-in / emergency.</summary>
+    /// <summary>Moves a waiting patient (booked patients only with a reason).</summary>
     [HttpPut("tickets/{ticketId:int}/position")]
     [Authorize(Policy = AuthorizationPolicies.StaffOnly)]
     [ProducesResponseType<QueueTicketDto>(StatusCodes.Status200OK)]

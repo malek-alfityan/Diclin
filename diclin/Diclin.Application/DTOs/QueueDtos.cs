@@ -42,6 +42,11 @@ public class QueueTicketDto
     public DateTime? CompletedAt { get; set; }
     public string? LeftReason { get; set; }
 
+    /// <summary>Set when the staff moved this patient: why, who (user id) and when.</summary>
+    public string? MoveReason { get; set; }
+    public int? MovedByUserId { get; set; }
+    public DateTime? MovedAt { get; set; }
+
     /// <summary>Today's invoice of this patient with this dentist (filled after "Done", so the secretary can take the payment).</summary>
     public int? InvoiceId { get; set; }
     public PaymentStatus? InvoicePaymentStatus { get; set; }
@@ -117,7 +122,8 @@ public class ReceptionCheckInDto
 }
 
 /// <summary>
-/// Moves a walk-in / emergency to another place in the queue.
+/// Moves a waiting patient to another place in the queue: right after a ticket, or the place of a time today.
+/// A patient WITH an appointment can be moved only with a reason (e.g. an emergency); the reason, who and when are saved.
 /// Used by: Secretary, Dentist.
 /// Used for: Queue board → Move.
 /// </summary>
@@ -125,6 +131,10 @@ public class MoveTicketDto
 {
     public int? PlaceAfterTicketId { get; set; }
     public TimeOnly? PlannedTime { get; set; }
+
+    /// <summary>Required for a patient with an appointment; optional for walk-ins.</summary>
+    [MaxLength(200)]
+    public string? Reason { get; set; }
 }
 
 /// <summary>

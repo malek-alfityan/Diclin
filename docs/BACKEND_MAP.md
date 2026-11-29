@@ -408,7 +408,7 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 | `POST /tickets/{id}/confirm` | Staff | **✓ تأكيد السكرتيرة** أنه موجود فعلاً ← يدخل الدور |
 | `POST /tickets/{id}/leave` | Staff | **✗ / اعتذر / خرج** مع سبب. `cancelAppointment=true` (افتراضي) يلغي الموعد؛ للرفض (ليس في العيادة) `false` فيبقى الموعد ويستطيع الضغط مرة أخرى |
 | `POST /check-in` | Staff | السكرتيرة تفعّل مباشرة: صاحب موعد نسي (بدون اختيار مكان)، أو **بدون موعد / طارئ** مع `dentistId` ومكان يختاره الطاقم: `placeAfterTicketId` أو `plannedTime` (بدونهما = آخر الدور) |
-| `PUT /tickets/{id}/position` | Staff | نقل مريض بدون موعد / طارئ (أصحاب المواعيد لا يُنقلون — 422) |
+| `PUT /tickets/{id}/position` | Staff | نقل مريض منتظر (`placeAfterTicketId` أو `plannedTime`). **صاحب الموعد يُنقل فقط مع سبب إجباري** (مثل حالة طارئة) وإلا 400؛ يُحفظ السبب ومن نقله ومتى، ويُكتب في الـ Log |
 | `POST /tickets/{id}/call` | Staff | مناداة لغرفة **متاحة** (غيرها 422) ← الغرفة مشغولة |
 | `POST /tickets/{id}/start` | Staff | المريض عند الطبيب |
 | `POST /tickets/{id}/done` | Staff (السكرتيرة **و**الطبيب) | **"انتهى"**: يخرج من الدور، الغرفة ← **تعقيم**، الموعد ← Completed، والرد فيه فاتورة اليوم لتسجيل الدفع |

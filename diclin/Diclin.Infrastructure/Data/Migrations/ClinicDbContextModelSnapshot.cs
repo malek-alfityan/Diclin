@@ -644,6 +644,16 @@ namespace Diclin.Infrastructure.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("MoveReason")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("MovedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("MovedByUserId")
+                        .HasColumnType("int");
+
                     b.Property<int>("PatientId")
                         .HasColumnType("int");
 
@@ -669,6 +679,8 @@ namespace Diclin.Infrastructure.Data.Migrations
                     b.HasIndex("DentalRoomId");
 
                     b.HasIndex("DentistId");
+
+                    b.HasIndex("MovedByUserId");
 
                     b.HasIndex("PatientId");
 
@@ -1289,6 +1301,11 @@ namespace Diclin.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Diclin.Domain.Entities.User", "MovedByUser")
+                        .WithMany()
+                        .HasForeignKey("MovedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Diclin.Domain.Entities.Patient", "Patient")
                         .WithMany("QueueTickets")
                         .HasForeignKey("PatientId")
@@ -1308,6 +1325,8 @@ namespace Diclin.Infrastructure.Data.Migrations
                     b.Navigation("DentalRoom");
 
                     b.Navigation("Dentist");
+
+                    b.Navigation("MovedByUser");
 
                     b.Navigation("Patient");
 

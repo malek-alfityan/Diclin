@@ -52,6 +52,15 @@ public class QueueTicket : BaseEntity
     /// </summary>
     public DateTime? PriorityTime { get; set; }
 
+    /// <summary>Why the staff moved this patient (required for a patient with an appointment, e.g. "Emergency: severe pain").</summary>
+    [MaxLength(200)]
+    public string? MoveReason { get; set; }
+
+    /// <summary>Staff member who last moved this patient, and when (audit of every change to the order).</summary>
+    public int? MovedByUserId { get; set; }
+    public User? MovedByUser { get; set; }
+    public DateTime? MovedAt { get; set; }
+
     /// <summary>Expected treatment length in minutes, set by the dentist per case (default: the dentist's slot length).</summary>
     public int EstimatedMinutes { get; set; } = 30;
 
