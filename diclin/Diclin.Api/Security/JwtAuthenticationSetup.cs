@@ -44,6 +44,8 @@ public static class JwtAuthenticationSetup
                     ValidAudience = jwtSettings.Audience,
                     ValidateIssuerSigningKey = true,
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.SecretKey)),
+                    // Only the algorithm we sign with: a token signed any other way ("none", RSA tricks) is refused
+                    ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
                     ValidateLifetime = true,
                     // Default is 5 minutes; keep expiry close to the real 15 minutes
                     ClockSkew = TimeSpan.FromSeconds(30),

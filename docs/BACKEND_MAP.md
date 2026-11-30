@@ -3,7 +3,7 @@
 > مرجع واحد لهيكل المشروع: أين يوجد كل شيء، كيف يمر الطلب بين الطبقات، ومن يستطيع استدعاء ماذا.
 > حدّث هذا الملف مع كل وحدة جديدة.
 
-**الحالة:** المراحل 1–7 منتهية. المرحلة 8: ✅ 8.1 الاختبارات داخل المشروع — التالي 8.2 مراجعة أمنية، 8.3 الأداء، 8.4 المعلّق، 8.5 التسليم.
+**الحالة:** المراحل 1–7 منتهية. المرحلة 8: ✅ 8.1 الاختبارات داخل المشروع ✅ 8.2 المراجعة الأمنية — التالي 8.3 الأداء، 8.4 المعلّق، 8.5 التسليم.
 
 ---
 
@@ -68,7 +68,7 @@ diclin/
 ├── Diclin.Api/
 │   ├── Controllers/     Controller لكل وحدة
 │   ├── ErrorHandling/   GlobalExceptionHandler، ErrorStatusCodes، ProblemDetailsSetup
-│   ├── Security/        JwtAuthenticationSetup، AuthorizationPolicies
+│   ├── Security/        JwtAuthenticationSetup، AuthorizationPolicies، CorsSetup، SecurityHeadersMiddleware
 │   ├── Versioning/      ApiVersioningSetup، ApiVersions (إصدارات الـ API)
 │   ├── OpenApi/         OpenApiSetup (Swagger UI + زر Authorize)، شرح الـ DTOs ومعاملات البحث من تعليقات XML
 │   ├── HealthChecks/    HealthEndpoints (/health/live، /health/ready، /health/details)
@@ -76,7 +76,8 @@ diclin/
 │   └── Program.cs
 │
 ├── Diclin.Web/          بوابات MVC (Areas: Admin, Dentist, Secretary, Patient)
-└── Diclin.Application.Tests/   اختبارات (Mapping حالياً)
+├── Diclin.Application.Tests/   اختبارات الـ Mapping
+└── Diclin.Api.Tests/           تدقيق صلاحيات كل Endpoint (بدون تشغيل خادم)
 
 tests/e2e/               (في جذر المستودع) 16 مجموعة اختبار شاملة + run_all.ps1 (أمر واحد) + cleanup.sql
 ```
@@ -520,6 +521,19 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 - **تنظيف:** حذف `PagingParams.SkipCount` (غير مستخدم وكان يظهر كمعامل بحث وهمي).
 - **فحص:** المستند والصفحة والأقفال والأوصاف والـ Enums (13/13)، والإنتاج بدون توثيق (2/2)، وإعادة فحص الإصدارات (27/27).
 
+### ✅ المرحلة 8.2 — المراجعة الأمنية
+
+| الفحص | النتيجة |
+|---|---|
+| **صلاحية كل Endpoint** (110) | مشروع جديد `Diclin.Api.Tests` يقرأ كل الـ Controllers ويتأكد: العامة **بالضبط 6** (login، refresh، logout، الجدول العام، دوام الطبيب وأوقاته الفارغة)، و"أي مستخدم مسجّل" **بالضبط 10** (كل منها يفحص الملكية داخل الـ Service)، والباقي بصلاحية دور مسجّلة، وكل Controller له إصدار. أي Endpoint جديد يصبح عاماً أو بلا صلاحية بالخطأ ← **يفشل الاختبار** (جرّبت ذلك فعلاً). |
+| **أسرار في تاريخ Git** | كلمة مرور الـ Admin ومفتاح الـ JWT **غير موجودين** في أي commit؛ لم يُرفع أي ملف حسّاس أبداً؛ قيم `SecretKey` المرفوعة فقط: فارغ و"CHANGE-ME". |
+| **ثغرات المكتبات** | كل المشاريع السبعة: **لا مكتبات فيها ثغرات معروفة**. |
+| **تقوية الـ JWT** | `ValidAlgorithms = HS256` فقط: توكن بدون توقيع (`alg: none`) أو بمفتاح آخر أو بمحتوى معدّل أو بانتهاء معدّل ← 401 (مُختبر). |
+| **CORS للواجهة** | `Cors:AllowedOrigins` في الإعدادات (التطوير: `http://localhost:5500` و`http://127.0.0.1:5500` لـ Live Server؛ الإنتاج: فارغ حتى يُحدَّد عنوان الواجهة). GET/POST/PUT/DELETE، أي Header، **بدون Cookies**، والواجهة تقرأ `api-supported-versions`. `*` **مرفوض عند التشغيل** (التطبيق لا يقوم). موقع غير مسموح لا يأخذ أي إذن. |
+| **Headers أمان** | على كل رد (حتى الأخطاء): `X-Content-Type-Options: nosniff`، `X-Frame-Options: DENY`، `Referrer-Policy: no-referrer`، `Content-Security-Policy` (عدا صفحة Swagger)، `Cache-Control: no-store` على `/api`. لا يُعلن عن الخادم (بدون `Server: Kestrel`). **HSTS** في الإنتاج. |
+
+- مجموعة اختبار جديدة `security` (13/13) أُضيفت إلى `run_all.ps1`، واختبارات الوحدة صارت مشروعين (Mapping 7/7 + الصلاحيات 5/5).
+
 ### ✅ المرحلة 8.1 — الاختبارات داخل المشروع (`tests/e2e`)
 
 - **الـ 16 مجموعة** انتقلت من المجلد المؤقت إلى `tests/e2e` في المستودع، مع `prep_staff.py` و`cleanup.sql` و[README](../tests/e2e/README.md).
@@ -611,4 +625,4 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 | `dotnet ef migrations add <Name> --project diclin/Diclin.Infrastructure --startup-project diclin/Diclin.Api --output-dir Data/Migrations` | Migration جديد |
 | `sqllocaldb stop MSSQLLocalDB -k` ثم `sqllocaldb start MSSQLLocalDB` | إذا علقت LocalDB (SQL error 121) |
 
-**أول تشغيل على جهاز جديد:** انسخ `appsettings.Development.example.json` إلى `appsettings.Development.json` في `Diclin.Api` و`Diclin.Web` واملأ `SeedAdmin` و`Jwt:SecretKey` (32 حرفاً على الأقل).
+**أول تشغيل على جهاز جديد:** انسخ `appsettings.Development.example.json` إلى `appsettings.Development.json` في `Diclin.Api` و`Diclin.Web` واملأ `SeedAdmin` و`Jwt:SecretKey` (32 حرفاً على الأقل). عنوان واجهتك (إن لم يكن Live Server على 5500) يُضاف في `Cors:AllowedOrigins`.

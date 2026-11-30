@@ -157,6 +157,7 @@ if ($Only.Count -eq 0 -or $Only -contains 'notif') {
 Invoke-Suite versioning
 Invoke-Suite swagger -Arguments @()
 Invoke-Suite health -Arguments @($DevSettings, 'up')
+Invoke-Suite security
 
 # Production copy on port 5019: documentation hidden, and /health/ready reports a broken database
 if ($Only.Count -eq 0 -or $Only -contains 'production') {
@@ -176,9 +177,11 @@ if ($Only.Count -eq 0 -or $Only -contains 'production') {
 
 # ---------- Unit tests ----------
 if ($Only.Count -eq 0 -or $Only -contains 'unit') {
-    $unitOutput = & dotnet test (Join-Path $SolutionDir 'Diclin.Application.Tests') --no-build -nologo 2>&1 | Out-String
-    $unitOk = $unitOutput -match 'Passed!'
-    $Results.Add([pscustomobject]@{ Suite = 'unit (mapping)'; Result = ([regex]::Match($unitOutput, '(Passed|Failed)!.*?Total:\s+\d+').Value); ServerErrors = '-'; Ok = $unitOk })
+    foreach ($unitProject in @('Diclin.Application.Tests', 'Diclin.Api.Tests')) {
+        $unitOutput = & dotnet test (Join-Path $SolutionDir $unitProject) --no-build -nologo 2>&1 | Out-String
+        $unitOk = ($unitOutput -match 'Passed!') -and -not ($unitOutput -match 'Failed!')
+        $Results.Add([pscustomobject]@{ Suite = "unit: $unitProject"; Result = ([regex]::Match($unitOutput, '(Passed|Failed)!.*?Total:\s+\d+').Value); ServerErrors = '-'; Ok = $unitOk })
+    }
 }
 
 Write-Host ''

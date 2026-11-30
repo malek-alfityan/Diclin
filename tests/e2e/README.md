@@ -1,6 +1,6 @@
 # Diclin — end-to-end tests
 
-16 test suites that call the real API (`http://localhost:5009`) the way the front end will, and check every rule:
+17 test suites that call the real API (`http://localhost:5009`) the way the front end will, and check every rule:
 permissions, validation, business rules, money totals, stock, the queue, notifications, dashboards, versioning,
 Swagger and health checks. Every suite creates its own data and the runner deletes it afterwards.
 
@@ -20,7 +20,7 @@ powershell -ExecutionPolicy Bypass -File tests\e2e\run_all.ps1 -Only queue,billi
 
 Names for `-Only`: `auth`, `patients`, `archive`, `appointments`, `appointments_rules`, `family`, `staff`,
 `treatments`, `billing`, `inventory`, `queue`, `dashboard`, `notif`, `versioning`, `swagger`, `health`,
-`production`, `unit`.
+`security`, `production`, `unit`.
 
 The run takes about 8–10 minutes and ends with a table. Exit code 1 means at least one suite failed.
 
@@ -33,7 +33,8 @@ Extra checks:
 - **notif** back-dates visits in SQL between its two phases (the check-up recall needs visits older than 6 months).
 - **production** starts a Production copy on port 5019: the documentation must be hidden, and with a broken
   database `/health/ready` must answer 503 while `/health/live` stays 200.
-- **unit** runs `Diclin.Application.Tests` (AutoMapper profiles).
+- **security** checks CORS for the front end, the security headers and forged / tampered tokens.
+- **unit** runs `Diclin.Application.Tests` (AutoMapper profiles) and `Diclin.Api.Tests` (permission audit of every endpoint).
 
 ## Requirements
 

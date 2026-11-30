@@ -51,6 +51,12 @@ try
     // Health checks: database (ready) + notification worker; endpoints mapped below
     builder.Services.AddDiclinHealthChecks();
 
+    // CORS: the HTML/JS front end may call the API from the origins in appsettings → Cors:AllowedOrigins
+    builder.Services.AddDiclinCors(builder.Configuration);
+
+    // No "Server: Kestrel" header (do not advertise the server software)
+    builder.WebHost.ConfigureKestrel(kestrel => kestrel.AddServerHeader = false);
+
     // API versioning: the version is in the URL (/api/v1/...); responses report the supported versions.
     // It also registers one OpenAPI document per version (Swagger UI comes in phase 7.2).
     builder.Services.AddDiclinApiVersioning();
@@ -59,6 +65,9 @@ try
 
     // Must be first: catches exceptions from every middleware and controller below
     app.UseDiclinErrorHandling();
+
+    // nosniff, no framing, no referrer, CSP, no-store on /api — also on error responses
+    app.UseDiclinSecurityHeaders();
 
     // One log line per request: method, path, status code, duration
     app.UseSerilogRequestLogging();
@@ -73,7 +82,13 @@ try
         app.UseDiclinSwaggerUi();
     }
 
+    // Production: browsers must use HTTPS for this site (HSTS); every environment redirects http → https when HTTPS is set up
+    if (!app.Environment.IsDevelopment())
+        app.UseHsts();
     app.UseHttpsRedirection();
+
+    // CORS before authentication, so browser preflight (OPTIONS) requests are answered without a token
+    app.UseCors(CorsSetup.PolicyName);
 
     // Who is calling (JWT) → may they call this endpoint (policies) → are they calling too often (login limit)
     app.UseAuthentication();
