@@ -29,10 +29,14 @@ public class ClinicDbContext(DbContextOptions<ClinicDbContext> options) : DbCont
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     /// <summary>
-    /// Stores every enum as readable text in the database ("Male", "Pending"...) instead of numbers.
+    /// Stores every enum as readable text in the database ("Male", "Pending"...) instead of numbers,
+    /// and reads every DateTime back as UTC (so the API sends "...Z" and browsers show the right local time).
+    /// A NEW enum must be added here with StoreAsText, or it is stored as a number.
     /// </summary>
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+
         StoreAsText<UserRole>(configurationBuilder);
         StoreAsText<Gender>(configurationBuilder);
         StoreAsText<AppointmentStatus>(configurationBuilder);
