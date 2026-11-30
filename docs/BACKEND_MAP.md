@@ -3,7 +3,7 @@
 > مرجع واحد لهيكل المشروع: أين يوجد كل شيء، كيف يمر الطلب بين الطبقات، ومن يستطيع استدعاء ماذا.
 > حدّث هذا الملف مع كل وحدة جديدة.
 
-**الحالة:** المراحل 1–7 منتهية (وحدات العمل + Versioning + Swagger + Health checks + فحص شامل). التالي: المرحلة 8 (الفحص النهائي).
+**الحالة:** المراحل 1–7 منتهية. المرحلة 8: ✅ 8.1 الاختبارات داخل المشروع — التالي 8.2 مراجعة أمنية، 8.3 الأداء، 8.4 المعلّق، 8.5 التسليم.
 
 ---
 
@@ -77,6 +77,8 @@ diclin/
 │
 ├── Diclin.Web/          بوابات MVC (Areas: Admin, Dentist, Secretary, Patient)
 └── Diclin.Application.Tests/   اختبارات (Mapping حالياً)
+
+tests/e2e/               (في جذر المستودع) 16 مجموعة اختبار شاملة + run_all.ps1 (أمر واحد) + cleanup.sql
 ```
 
 ---
@@ -518,6 +520,18 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 - **تنظيف:** حذف `PagingParams.SkipCount` (غير مستخدم وكان يظهر كمعامل بحث وهمي).
 - **فحص:** المستند والصفحة والأقفال والأوصاف والـ Enums (13/13)، والإنتاج بدون توثيق (2/2)، وإعادة فحص الإصدارات (27/27).
 
+### ✅ المرحلة 8.1 — الاختبارات داخل المشروع (`tests/e2e`)
+
+- **الـ 16 مجموعة** انتقلت من المجلد المؤقت إلى `tests/e2e` في المستودع، مع `prep_staff.py` و`cleanup.sql` و[README](../tests/e2e/README.md).
+- **أمر واحد يشغّل كل شيء** (PowerShell):
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File tests\e2e\run_all.ps1
+  ```
+  أو جزء منها: `-Only queue,billing -SkipBuild`.
+- **ماذا يفعل:** Build مرة واحدة ← لكل مجموعة: تشغيل API جديد (يصفّر حد تسجيل الدخول) ← الاختبار ← إيقاف الـ API ← حذف بيانات الاختبار. ثم: نسخة **Production** على المنفذ 5019 (التوثيق مخفي، وقاعدة بيانات معطّلة ← ready = 503)، واختبارات الـ Mapping. في النهاية جدول نتائج، و**exit code 1** إذا فشل أي شيء.
+- **بيانات الاختبار:** أرقام `0788xxxxxx` ومواد/غرف باسم `ZTest ...`، و`cleanup.sql` يحذفها فقط (لا يلمس الـ Admin ولا الخدمات ولا الغرف الأساسية). مخرجات آخر تشغيل في `tests/e2e/out` (غير مرفوعة).
+- **لا أسرار في الاختبارات:** تقرأ بيانات الـ Admin من `appsettings.Development.json` المحلي ولا تطبع كلمة المرور.
+
 ### ✅ المرحلة 7.4 — الفحص الشامل (Regression)
 
 أُعيد تشغيل **كل** اختبارات المشروع على النظام بعد تغييرات المرحلة 7 — كل مجموعة على API يُشغَّل من جديد وقاعدة بيانات نظيفة، ثم تُحذف بياناتها:
@@ -592,7 +606,8 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 |---|---|
 | `dotnet run --project diclin/Diclin.Api` | تشغيل الـ API على `http://localhost:5009` — صفحة التوثيق: `/swagger` |
 | `dotnet run --project diclin/Diclin.Web` | تشغيل البوابات على `http://localhost:5084` |
-| `dotnet test diclin/Diclin.Application.Tests` | تشغيل الاختبارات |
+| `dotnet test diclin/Diclin.Application.Tests` | اختبارات الـ Mapping |
+| `powershell -ExecutionPolicy Bypass -File tests\e2e\run_all.ps1` | **كل الاختبارات الشاملة** (16 مجموعة + الإنتاج + الوحدة) |
 | `dotnet ef migrations add <Name> --project diclin/Diclin.Infrastructure --startup-project diclin/Diclin.Api --output-dir Data/Migrations` | Migration جديد |
 | `sqllocaldb stop MSSQLLocalDB -k` ثم `sqllocaldb start MSSQLLocalDB` | إذا علقت LocalDB (SQL error 121) |
 

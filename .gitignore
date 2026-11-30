@@ -19,6 +19,12 @@
 # Local backups
 _backup/
 
+# End-to-end test runs: outputs, API logs and state files of the last run
+tests/e2e/out/
+tests/e2e/staff_ids.json
+tests/e2e/notif_state.json
+__pycache__/
+
 # OS files
 Thumbs.db
 .DS_Store
