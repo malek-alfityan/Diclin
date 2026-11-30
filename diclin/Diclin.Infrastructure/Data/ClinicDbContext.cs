@@ -47,6 +47,7 @@ public class ClinicDbContext(DbContextOptions<ClinicDbContext> options) : DbCont
         StoreAsText<PurchaseOrderStatus>(configurationBuilder);
         StoreAsText<PaymentMethod>(configurationBuilder);
         StoreAsText<StockMovementType>(configurationBuilder);
+        StoreAsText<InvoiceReviewStatus>(configurationBuilder);
         StoreAsText<DayOfWeek>(configurationBuilder);
     }
 

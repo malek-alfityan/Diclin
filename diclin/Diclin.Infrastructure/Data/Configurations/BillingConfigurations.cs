@@ -63,6 +63,10 @@ public class PatientInvoiceConfiguration : IEntityTypeConfiguration<PatientInvoi
         b.HasIndex(i => new { i.DentistId, i.ReviewStatus });
         b.HasIndex(i => new { i.PatientId, i.DentistId, i.IssueDate });
 
+        // Billed amount of a period: whole clinic and per dentist (dashboards) — phase 8.3
+        b.HasIndex(i => i.IssueDate).IncludeProperties(i => new { i.TotalAmount, i.DentistId });
+        b.HasIndex(i => new { i.DentistId, i.IssueDate }).IncludeProperties(i => i.TotalAmount);
+
         // Lines belong to the invoice and are removed with it
         b.HasMany(i => i.Items)
             .WithOne(it => it.PatientInvoice)

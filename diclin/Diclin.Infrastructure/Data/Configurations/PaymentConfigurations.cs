@@ -29,5 +29,8 @@ public class PatientPaymentConfiguration : IEntityTypeConfiguration<PatientPayme
 
         // Patient file lists payments newest first
         b.HasIndex(p => new { p.PatientId, p.PaidAt });
+
+        // Cash box and payment lists by date (dashboards, "today's cash box") — phase 8.3
+        b.HasIndex(p => p.PaidAt).IncludeProperties(p => new { p.Amount, p.PaymentMethod });
     }
 }

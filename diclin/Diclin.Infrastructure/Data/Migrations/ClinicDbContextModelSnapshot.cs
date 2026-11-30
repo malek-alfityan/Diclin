@@ -73,11 +73,15 @@ namespace Diclin.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Date");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("Date"), new[] { "Status", "DentistId", "PatientId" });
+
                     b.HasIndex("PatientId");
 
                     b.HasIndex("ReviewedByUserId");
 
-                    b.HasIndex("Status");
+                    b.HasIndex("Status", "Date");
 
                     b.HasIndex("DentistId", "Date", "StartTime");
 
@@ -429,8 +433,10 @@ namespace Diclin.Infrastructure.Data.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
-                    b.Property<int>("ReviewStatus")
-                        .HasColumnType("int");
+                    b.Property<string>("ReviewStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<DateTime?>("ReviewedAt")
                         .HasColumnType("datetime2");
@@ -453,11 +459,19 @@ namespace Diclin.Infrastructure.Data.Migrations
                     b.HasIndex("InvoiceNumber")
                         .IsUnique();
 
+                    b.HasIndex("IssueDate");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("IssueDate"), new[] { "TotalAmount", "DentistId" });
+
                     b.HasIndex("ReviewedByUserId");
 
                     b.HasIndex("TreatmentId")
                         .IsUnique()
                         .HasFilter("[TreatmentId] IS NOT NULL");
+
+                    b.HasIndex("DentistId", "IssueDate");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("DentistId", "IssueDate"), new[] { "TotalAmount" });
 
                     b.HasIndex("DentistId", "ReviewStatus");
 
@@ -529,6 +543,10 @@ namespace Diclin.Infrastructure.Data.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("PaidAt");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("PaidAt"), new[] { "Amount", "PaymentMethod" });
 
                     b.HasIndex("PatientInvoiceId");
 

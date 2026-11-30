@@ -26,7 +26,9 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
 
         // Schedule "by dentist and date" (spec section 4) and overlap checks
         b.HasIndex(a => new { a.DentistId, a.Date, a.StartTime });
-        b.HasIndex(a => a.Status);
+        // Pending requests from today on, and clinic-wide date ranges (today's list, schedules, dashboards) — phase 8.3
+        b.HasIndex(a => new { a.Status, a.Date });
+        b.HasIndex(a => a.Date).IncludeProperties(a => new { a.Status, a.DentistId, a.PatientId });
     }
 }
 
