@@ -1,6 +1,8 @@
 using Diclin.Application.DTOs;
 using Diclin.Application.Services.Appointments;
 using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
+using Diclin.Api.Versioning;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Diclin.Api.Controllers;
@@ -22,7 +24,8 @@ namespace Diclin.Api.Controllers;
 // fromDate/toDate = optional range (yyyy-MM-dd)
 // scheduleSlots   = final list of slots (dentist, date, start, end, booked/free) returned to the visitor
 [ApiController]
-[Route("api/v1/schedule")]
+[ApiVersion(ApiVersions.V1)]
+[Route("api/v{version:apiVersion}/schedule")]
 [Produces("application/json")]
 [AllowAnonymous]
 public class ScheduleController(IDentistScheduleService dentistScheduleService) : ControllerBase

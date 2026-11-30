@@ -3,6 +3,8 @@ using Diclin.Application.Common.Paging;
 using Diclin.Application.DTOs;
 using Diclin.Application.Services.Inventory;
 using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
+using Diclin.Api.Versioning;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Diclin.Api.Controllers;
@@ -40,7 +42,8 @@ namespace Diclin.Api.Controllers;
 // changeStatusDto  = the next status
 // receiveDto       = one delivery (full/partial, quantities per line, close the rest, note)
 [ApiController]
-[Route("api/v1/purchase-orders")]
+[ApiVersion(ApiVersions.V1)]
+[Route("api/v{version:apiVersion}/purchase-orders")]
 [Produces("application/json")]
 [Authorize(Policy = AuthorizationPolicies.StaffOnly)]
 public class PurchaseOrdersController(IPurchaseOrderService purchaseOrderService) : ControllerBase

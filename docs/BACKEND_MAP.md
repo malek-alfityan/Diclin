@@ -3,7 +3,7 @@
 > مرجع واحد لهيكل المشروع: أين يوجد كل شيء، كيف يمر الطلب بين الطبقات، ومن يستطيع استدعاء ماذا.
 > حدّث هذا الملف مع كل وحدة جديدة.
 
-**الحالة:** المراحل 1–6 منتهية (كل وحدات العمل). التالي: المرحلة 7 (Swagger + API Versioning + Health checks) ثم المرحلة 8 (الفحص النهائي).
+**الحالة:** المراحل 1–6 منتهية (كل وحدات العمل). المرحلة 7: ✅ 7.1 API Versioning — التالي 7.2 Swagger ثم 7.3 Health checks ثم 7.4 الفحص الشامل؛ ثم المرحلة 8.
 
 ---
 
@@ -69,6 +69,8 @@ diclin/
 │   ├── Controllers/     Controller لكل وحدة
 │   ├── ErrorHandling/   GlobalExceptionHandler، ErrorStatusCodes، ProblemDetailsSetup
 │   ├── Security/        JwtAuthenticationSetup، AuthorizationPolicies
+│   ├── Versioning/      ApiVersioningSetup، ApiVersions (إصدارات الـ API)
+│   ├── Diclin.Api.http  طلبات جاهزة للتجربة من Visual Studio (+ http-client.env.json)
 │   └── Program.cs
 │
 ├── Diclin.Web/          بوابات MVC (Areas: Admin, Dentist, Secretary, Patient)
@@ -489,9 +491,20 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 - **الطبيب المسؤول:** لوحة العيادة بدون المال، ودخله هو في لوحته.
 - **الطبيب:** دخله هو فقط في لوحته؛ لا يفتح لوحة العيادة ولا لوحة طبيب آخر (403).
 
+### ✅ المرحلة 7.1 — إصدارات الـ API (Asp.Versioning 10.2)
+
+- **الإصدار جزء من الرابط:** كل Controller عليه `[ApiVersion(ApiVersions.V1)]` و`[Route("api/v{version:apiVersion}/...")]`. الروابط لم تتغير للواجهة: `/api/v1/patients` كما هي.
+- **كل رد** فيه الـ header **`api-supported-versions: 1.0`** (و`api-deprecated-versions` عند إيقاف إصدار لاحقاً).
+- **إصدار غير موجود** (`/api/v9/...`) أو رابط بدون إصدار (`/api/patients`) = مسار غير موجود ← **404** بنفس شكل أخطائنا (`errorCode: not_found`). الزائر بدون تسجيل دخول يأخذ **401** أولاً، فلا يكشف شيئاً عن المسارات.
+- **مستند OpenAPI لكل إصدار:** `/openapi/v1.json` (في التطوير فقط)، والروابط فيه حقيقية `/api/v1/...` (ليست `{version}`). صفحة Swagger تأتي في 7.2.
+- **إضافة v2 لاحقاً:** نضيف `V2` في `ApiVersions`، ونعلّم الـ Endpoint الجديد بـ `[ApiVersion(ApiVersions.V2)]`، ونترك القديم يعمل للتطبيقات القديمة.
+- **فحص:** طلب لكل Controller (17) على `/api/v1` + سلوك الإصدارات + المستند ← 27/27.
+
+**التجربة من Visual Studio:** `Diclin.Api/Diclin.Api.http` فيه طلبات جاهزة (تسجيل دخول الـ Admin والتوكن يُعاد استخدامه تلقائياً). اختر البيئة `dev`؛ رقم وكلمة مرور الـ Admin في `http-client.env.json.user` (محلي، Git يتجاهله).
+
 ### ✅ المرحلة 6 منتهية
 
-كل وحدات العمل جاهزة. التالي: المرحلة 7 — Swagger مع JWT، API Versioning بدل `api/v1` المكتوبة يدوياً، Health checks؛ ثم المرحلة 8 — الفحص النهائي.
+كل وحدات العمل جاهزة. المرحلة 7: ✅ 7.1 Versioning؛ الباقي 7.2 Swagger مع JWT، 7.3 Health checks، 7.4 الفحص الشامل؛ ثم المرحلة 8.
 
 ---
 

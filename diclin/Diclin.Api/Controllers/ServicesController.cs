@@ -2,6 +2,8 @@ using Diclin.Api.Security;
 using Diclin.Application.DTOs;
 using Diclin.Application.Services.Billing;
 using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
+using Diclin.Api.Versioning;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Diclin.Api.Controllers;
@@ -27,7 +29,8 @@ namespace Diclin.Api.Controllers;
 // createServiceDto  = new service form (name, description, price)
 // updateServiceDto  = edited service (name, description, price, active)
 [ApiController]
-[Route("api/v1/services")]
+[ApiVersion(ApiVersions.V1)]
+[Route("api/v{version:apiVersion}/services")]
 [Produces("application/json")]
 [Authorize(Policy = AuthorizationPolicies.StaffOnly)]
 public class ServicesController(IServiceCatalogService serviceCatalogService) : ControllerBase

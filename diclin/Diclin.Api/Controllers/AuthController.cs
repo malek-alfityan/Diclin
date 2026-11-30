@@ -4,6 +4,8 @@ using Diclin.Application.DTOs;
 using Diclin.Application.Interfaces.Security;
 using Diclin.Application.Services.Auth;
 using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
+using Diclin.Api.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -32,7 +34,8 @@ namespace Diclin.Api.Controllers;
 // authResponse          = final result sent to the client: both tokens with expiry times + user info
 // currentUserId         = id of the signed-in user, read from the access token ("sub" claim)
 [ApiController]
-[Route("api/v1/auth")]
+[ApiVersion(ApiVersions.V1)]
+[Route("api/v{version:apiVersion}/auth")]
 [Produces("application/json")]
 public class AuthController(IAuthService authService, ICurrentUser currentUser) : ControllerBase
 {

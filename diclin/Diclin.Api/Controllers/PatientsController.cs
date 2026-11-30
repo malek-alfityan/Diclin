@@ -3,6 +3,8 @@ using Diclin.Application.Common.Paging;
 using Diclin.Application.DTOs;
 using Diclin.Application.Services.Patients;
 using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
+using Diclin.Api.Versioning;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Diclin.Api.Controllers;
@@ -43,7 +45,8 @@ namespace Diclin.Api.Controllers;
 // archivePatientDto          = optional reason for moving the patient to the archive
 // familyMembers              = final "book for" list returned to the patient (me first, then my dependents)
 [ApiController]
-[Route("api/v1/patients")]
+[ApiVersion(ApiVersions.V1)]
+[Route("api/v{version:apiVersion}/patients")]
 [Produces("application/json")]
 public class PatientsController(IPatientService patientService) : ControllerBase
 {

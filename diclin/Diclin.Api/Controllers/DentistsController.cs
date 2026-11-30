@@ -3,6 +3,8 @@ using Diclin.Application.DTOs;
 using Diclin.Application.Services.Appointments;
 using Diclin.Application.Services.Staff;
 using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
+using Diclin.Api.Versioning;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Diclin.Api.Controllers;
@@ -33,7 +35,8 @@ namespace Diclin.Api.Controllers;
 // setHeadDentistDto   = true = make head dentist, false = remove
 // staffAccount        = final dentist account (with IsHeadDentist) returned to the admin
 [ApiController]
-[Route("api/v1/dentists")]
+[ApiVersion(ApiVersions.V1)]
+[Route("api/v{version:apiVersion}/dentists")]
 [Produces("application/json")]
 public class DentistsController(IDentistScheduleService dentistScheduleService, IStaffService staffService) : ControllerBase
 {

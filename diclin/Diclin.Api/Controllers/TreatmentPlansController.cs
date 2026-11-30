@@ -3,6 +3,8 @@ using Diclin.Application.Common.Paging;
 using Diclin.Application.DTOs;
 using Diclin.Application.Services.Treatments;
 using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
+using Diclin.Api.Versioning;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Diclin.Api.Controllers;
@@ -35,7 +37,8 @@ namespace Diclin.Api.Controllers;
 // createPlanDto    = new plan form (patient, service, title, description, estimated cost)
 // updatePlanDto    = edited plan + new status
 [ApiController]
-[Route("api/v1/treatment-plans")]
+[ApiVersion(ApiVersions.V1)]
+[Route("api/v{version:apiVersion}/treatment-plans")]
 [Produces("application/json")]
 public class TreatmentPlansController(ITreatmentPlanService treatmentPlanService) : ControllerBase
 {

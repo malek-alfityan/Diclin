@@ -2,6 +2,8 @@ using Diclin.Api.Security;
 using Diclin.Application.DTOs;
 using Diclin.Application.Services.Queue;
 using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
+using Diclin.Api.Versioning;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Diclin.Api.Controllers;
@@ -49,7 +51,8 @@ namespace Diclin.Api.Controllers;
 // delayNoticeDto      = dentist, minutes late, optional message
 // delayNoticeResult   = how many patients got the message
 [ApiController]
-[Route("api/v1/queue")]
+[ApiVersion(ApiVersions.V1)]
+[Route("api/v{version:apiVersion}/queue")]
 [Produces("application/json")]
 public class QueueController(IQueueService queueService) : ControllerBase
 {

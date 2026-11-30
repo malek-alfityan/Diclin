@@ -2,6 +2,8 @@ using Diclin.Api.Security;
 using Diclin.Application.DTOs;
 using Diclin.Application.Services.Queue;
 using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
+using Diclin.Api.Versioning;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Diclin.Api.Controllers;
@@ -29,7 +31,8 @@ namespace Diclin.Api.Controllers;
 // updateRoomDto     = renamed / archived room
 // updateStatusDto   = new state (Available or Sterilizing)
 [ApiController]
-[Route("api/v1/rooms")]
+[ApiVersion(ApiVersions.V1)]
+[Route("api/v{version:apiVersion}/rooms")]
 [Produces("application/json")]
 [Authorize(Policy = AuthorizationPolicies.StaffOnly)]
 public class RoomsController(IDentalRoomService roomService) : ControllerBase

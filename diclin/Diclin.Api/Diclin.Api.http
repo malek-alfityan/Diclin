@@ -1,0 +1,83 @@
+﻿### =====================================================================
+### Diclin API — ready requests for Visual Studio (Endpoints Explorer / .http)
+### 1) Run Diclin.Api (profile "http" → http://localhost:5009).
+### 2) Click "Send request" above "Login as admin" first: the token is reused by every request below.
+### Admin phone/password come from http-client.env.json.user (git-ignored, never committed).
+### The access token lives 15 minutes: send the login again when you get 401. Login: max 5 per minute.
+### =====================================================================
+
+@baseUrl = http://localhost:5009/api/v1
+
+### Public schedule (no login needed)
+GET {{baseUrl}}/schedule
+
+### Login as admin
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "phoneNumber": "{{adminPhone}}",
+  "password": "{{adminPassword}}"
+}
+
+### Who am I
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Staff list
+GET {{baseUrl}}/users?pageSize=10
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Patients (search + paging)
+GET {{baseUrl}}/patients?pageNumber=1&pageSize=10&searchTerm=
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Dentists
+GET {{baseUrl}}/dentists
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Services and prices
+GET {{baseUrl}}/services
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Today's appointments
+GET {{baseUrl}}/appointments/today
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Queue board (secretary home page)
+GET {{baseUrl}}/queue/board
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Rooms
+GET {{baseUrl}}/rooms
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Invoices with money still to pay
+GET {{baseUrl}}/invoices?hasBalance=true
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Inventory (low stock)
+GET {{baseUrl}}/inventory?lowStockOnly=true
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Check-up recall preview
+GET {{baseUrl}}/notifications/checkup-recall
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Clinic dashboard (this week)
+GET {{baseUrl}}/dashboards/clinic?period=Weekly
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Create a patient (example body — change the phone before sending)
+POST {{baseUrl}}/patients
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "firstName": "Test",
+  "lastName": "Patient",
+  "phoneNumber": "0799999999",
+  "dateOfBirth": "1995-05-20",
+  "gender": "Male"
+}

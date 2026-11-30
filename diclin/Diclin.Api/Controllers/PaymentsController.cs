@@ -3,6 +3,8 @@ using Diclin.Application.Common.Paging;
 using Diclin.Application.DTOs;
 using Diclin.Application.Services.Billing;
 using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
+using Diclin.Api.Versioning;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Diclin.Api.Controllers;
@@ -25,7 +27,8 @@ namespace Diclin.Api.Controllers;
 // paging          = page and sort for the patient's own list
 // pagedPayments   = final page of payments returned to the client
 [ApiController]
-[Route("api/v1/payments")]
+[ApiVersion(ApiVersions.V1)]
+[Route("api/v{version:apiVersion}/payments")]
 [Produces("application/json")]
 public class PaymentsController(IBillingService billingService) : ControllerBase
 {

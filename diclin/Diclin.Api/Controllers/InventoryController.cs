@@ -3,6 +3,8 @@ using Diclin.Application.Common.Paging;
 using Diclin.Application.DTOs;
 using Diclin.Application.Services.Inventory;
 using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
+using Diclin.Api.Versioning;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Diclin.Api.Controllers;
@@ -38,7 +40,8 @@ namespace Diclin.Api.Controllers;
 // updateItemDto     = edited item (name, unit, minimum, price, active)
 // adjustStockDto    = stock change (type, +/- change, reason)
 [ApiController]
-[Route("api/v1/inventory")]
+[ApiVersion(ApiVersions.V1)]
+[Route("api/v{version:apiVersion}/inventory")]
 [Produces("application/json")]
 [Authorize(Policy = AuthorizationPolicies.StaffOnly)]
 public class InventoryController(IInventoryService inventoryService) : ControllerBase

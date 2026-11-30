@@ -3,6 +3,8 @@ using Diclin.Application.Common.Paging;
 using Diclin.Application.DTOs;
 using Diclin.Application.Services.Billing;
 using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
+using Diclin.Api.Versioning;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Diclin.Api.Controllers;
@@ -46,7 +48,8 @@ namespace Diclin.Api.Controllers;
 // createItemDto     = new line (service, optional price, tooth)
 // receptionInvoiceDto = reception invoice (patient, dentist, today's appointment, services)
 [ApiController]
-[Route("api/v1/invoices")]
+[ApiVersion(ApiVersions.V1)]
+[Route("api/v{version:apiVersion}/invoices")]
 [Produces("application/json")]
 public class InvoicesController(IBillingService billingService) : ControllerBase
 {

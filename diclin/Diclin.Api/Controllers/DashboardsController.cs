@@ -2,6 +2,8 @@ using Diclin.Api.Security;
 using Diclin.Application.DTOs;
 using Diclin.Application.Services.Dashboards;
 using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
+using Diclin.Api.Versioning;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Diclin.Api.Controllers;
@@ -27,7 +29,8 @@ namespace Diclin.Api.Controllers;
 // clinicDashboard    = final clinic numbers returned to the client
 // dentistDashboard   = final dentist numbers returned to the client
 [ApiController]
-[Route("api/v1/dashboards")]
+[ApiVersion(ApiVersions.V1)]
+[Route("api/v{version:apiVersion}/dashboards")]
 [Produces("application/json")]
 public class DashboardsController(IDashboardService dashboardService) : ControllerBase
 {

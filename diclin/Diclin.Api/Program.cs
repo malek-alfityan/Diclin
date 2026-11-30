@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Diclin.Api.ErrorHandling;
 using Diclin.Api.Security;
+using Diclin.Api.Versioning;
 using Diclin.Application;
 using Diclin.Infrastructure;
 using Serilog;
@@ -36,15 +37,16 @@ try
     // Security: JWT sign-in (15 min access token + 1 hour rotating refresh token), role policies, login rate limit.
     // Every endpoint requires a signed-in user unless marked [AllowAnonymous].
     builder.Services.AddJwtTokens(builder.Configuration);
-
-    // Background sending of reminders and SMS (API only)
-    builder.Services.AddNotificationWorker(builder.Configuration);
     builder.Services.AddJwtAuthService();
     builder.Services.AddDiclinJwtAuthentication(builder.Configuration);
     builder.Services.AddDiclinAuthorization();
 
-    // Phase 7 replaces this with Swagger + API versioning
-    builder.Services.AddOpenApi();
+    // Background sending of reminders and SMS (API only)
+    builder.Services.AddNotificationWorker(builder.Configuration);
+
+    // API versioning: the version is in the URL (/api/v1/...); responses report the supported versions.
+    // It also registers one OpenAPI document per version (Swagger UI comes in phase 7.2).
+    builder.Services.AddDiclinApiVersioning();
 
     var app = builder.Build();
 
@@ -60,7 +62,7 @@ try
     if (app.Environment.IsDevelopment())
     {
         // API description must be readable without signing in (development only)
-        app.MapOpenApi().AllowAnonymous();
+        app.MapOpenApi().WithDocumentPerVersion().AllowAnonymous();
     }
 
     app.UseHttpsRedirection();

@@ -3,6 +3,8 @@ using Diclin.Application.Common.Paging;
 using Diclin.Application.DTOs;
 using Diclin.Application.Services.Appointments;
 using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
+using Diclin.Api.Versioning;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Diclin.Api.Controllers;
@@ -41,7 +43,8 @@ namespace Diclin.Api.Controllers;
 // updateAppointmentDto   = new dentist/date/time/reason
 // changeStatusDto        = new status + reason (reason required to reject)
 [ApiController]
-[Route("api/v1/appointments")]
+[ApiVersion(ApiVersions.V1)]
+[Route("api/v{version:apiVersion}/appointments")]
 [Produces("application/json")]
 public class AppointmentsController(IAppointmentService appointmentService) : ControllerBase
 {

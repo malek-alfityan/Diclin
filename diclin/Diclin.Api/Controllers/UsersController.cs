@@ -3,6 +3,8 @@ using Diclin.Application.Common.Paging;
 using Diclin.Application.DTOs;
 using Diclin.Application.Services.Staff;
 using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
+using Diclin.Api.Versioning;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Diclin.Api.Controllers;
@@ -33,7 +35,8 @@ namespace Diclin.Api.Controllers;
 // createUserDto   = new staff account form (names, phone, password, role, profile fields)
 // updateUserDto   = edited staff account form (no role change)
 [ApiController]
-[Route("api/v1/users")]
+[ApiVersion(ApiVersions.V1)]
+[Route("api/v{version:apiVersion}/users")]
 [Produces("application/json")]
 [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
 public class UsersController(IStaffService staffService) : ControllerBase

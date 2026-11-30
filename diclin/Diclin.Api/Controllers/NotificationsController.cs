@@ -3,6 +3,8 @@ using Diclin.Application.Common.Paging;
 using Diclin.Application.DTOs;
 using Diclin.Application.Services.Notifications;
 using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
+using Diclin.Api.Versioning;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Diclin.Api.Controllers;
@@ -40,7 +42,8 @@ namespace Diclin.Api.Controllers;
 // recallResult            = how many patients got it and how many SMS were queued
 // unreadCount             = unread in-app notifications of the patient
 [ApiController]
-[Route("api/v1/notifications")]
+[ApiVersion(ApiVersions.V1)]
+[Route("api/v{version:apiVersion}/notifications")]
 [Produces("application/json")]
 public class NotificationsController(INotificationService notificationService) : ControllerBase
 {
