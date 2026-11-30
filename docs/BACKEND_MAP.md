@@ -3,7 +3,7 @@
 > مرجع واحد لهيكل المشروع: أين يوجد كل شيء، كيف يمر الطلب بين الطبقات، ومن يستطيع استدعاء ماذا.
 > حدّث هذا الملف مع كل وحدة جديدة.
 
-**الحالة:** المراحل 1–6 منتهية (كل وحدات العمل). المرحلة 7: ✅ 7.1 API Versioning — التالي 7.2 Swagger ثم 7.3 Health checks ثم 7.4 الفحص الشامل؛ ثم المرحلة 8.
+**الحالة:** المراحل 1–6 منتهية (كل وحدات العمل). المرحلة 7: ✅ 7.1 API Versioning ✅ 7.2 Swagger — التالي 7.3 Health checks ثم 7.4 الفحص الشامل؛ ثم المرحلة 8.
 
 ---
 
@@ -70,6 +70,7 @@ diclin/
 │   ├── ErrorHandling/   GlobalExceptionHandler، ErrorStatusCodes، ProblemDetailsSetup
 │   ├── Security/        JwtAuthenticationSetup، AuthorizationPolicies
 │   ├── Versioning/      ApiVersioningSetup، ApiVersions (إصدارات الـ API)
+│   ├── OpenApi/         OpenApiSetup (Swagger UI + زر Authorize)، شرح الـ DTOs ومعاملات البحث من تعليقات XML
 │   ├── Diclin.Api.http  طلبات جاهزة للتجربة من Visual Studio (+ http-client.env.json)
 │   └── Program.cs
 │
@@ -502,9 +503,23 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 
 **التجربة من Visual Studio:** `Diclin.Api/Diclin.Api.http` فيه طلبات جاهزة (تسجيل دخول الـ Admin والتوكن يُعاد استخدامه تلقائياً). اختر البيئة `dev`؛ رقم وكلمة مرور الـ Admin في `http-client.env.json.user` (محلي، Git يتجاهله).
 
+### ✅ المرحلة 7.2 — توثيق الـ API (OpenAPI + Swagger UI)
+
+- **الصفحة:** `http://localhost:5009/swagger` — **في التطوير فقط** (قرار المستخدم). في الإنتاج لا الصفحة ولا المستند موجودان (الزائر يأخذ 401 كأي مسار غير موجود).
+- **المستند:** `/openapi/v1.json` لكل إصدار (من Asp.Versioning)، وفي الصفحة قائمة لاختيار الإصدار.
+- **زر Authorize:** سجّل الدخول من `POST /api/v1/auth/login`، انسخ `accessToken`، اضغط Authorize والصقه (بدون كلمة Bearer). يبقى محفوظاً بعد تحديث الصفحة. الـ Endpoints المحمية عليها قفل 🔒، والعامة (login، refresh، الجدول العام) بدون قفل.
+- **الشرح من الكود نفسه** (`GenerateDocumentationFile` في Api و Application):
+  - وصف كل Endpoint من `/// <summary>` في الـ Controller.
+  - وصف كل DTO وكل حقل فيه من تعليقات مشروع Application (`DtoXmlCommentsSchemaTransformer`).
+  - وصف كل معامل بحث (pageSize، sortBy...) من حقله في الـ DTO (`QueryParameterDescriptionTransformer`) — وليس نص الـ Endpoint مكرراً.
+- **الـ Enums كنص** (`Approved` لا `1`) كما يرسلها الـ API.
+- **الردود:** كل `ProducesResponseType` يظهر (200، 400، 403، 404، 409، 422...) مع شكل الخطأ الموحّد.
+- **تنظيف:** حذف `PagingParams.SkipCount` (غير مستخدم وكان يظهر كمعامل بحث وهمي).
+- **فحص:** المستند والصفحة والأقفال والأوصاف والـ Enums (13/13)، والإنتاج بدون توثيق (2/2)، وإعادة فحص الإصدارات (27/27).
+
 ### ✅ المرحلة 6 منتهية
 
-كل وحدات العمل جاهزة. المرحلة 7: ✅ 7.1 Versioning؛ الباقي 7.2 Swagger مع JWT، 7.3 Health checks، 7.4 الفحص الشامل؛ ثم المرحلة 8.
+كل وحدات العمل جاهزة. المرحلة 7: ✅ 7.1 Versioning ✅ 7.2 Swagger؛ الباقي 7.3 Health checks، 7.4 الفحص الشامل؛ ثم المرحلة 8.
 
 ---
 
@@ -538,7 +553,7 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 
 | الأمر | الوظيفة |
 |---|---|
-| `dotnet run --project diclin/Diclin.Api` | تشغيل الـ API على `http://localhost:5009` |
+| `dotnet run --project diclin/Diclin.Api` | تشغيل الـ API على `http://localhost:5009` — صفحة التوثيق: `/swagger` |
 | `dotnet run --project diclin/Diclin.Web` | تشغيل البوابات على `http://localhost:5084` |
 | `dotnet test diclin/Diclin.Application.Tests` | تشغيل الاختبارات |
 | `dotnet ef migrations add <Name> --project diclin/Diclin.Infrastructure --startup-project diclin/Diclin.Api --output-dir Data/Migrations` | Migration جديد |

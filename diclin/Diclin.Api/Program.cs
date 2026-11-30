@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Diclin.Api.ErrorHandling;
+using Diclin.Api.OpenApi;
 using Diclin.Api.Security;
 using Diclin.Api.Versioning;
 using Diclin.Application;
@@ -27,6 +28,8 @@ try
     // Enums are sent and received as text ("Admin", "Pending"), the same way they are stored in the database
     builder.Services.AddControllers()
         .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    // Same rule for the OpenAPI document, so enums are documented as text too
+    builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
     // Application layer: AutoMapper profiles + business services
     builder.Services.AddApplication(builder.Configuration[Diclin.Application.DependencyInjection.AutoMapperLicenseKeySetting]);
@@ -61,8 +64,9 @@ try
 
     if (app.Environment.IsDevelopment())
     {
-        // API description must be readable without signing in (development only)
+        // API documentation, development only: /openapi/v1.json and the Swagger UI page at /swagger
         app.MapOpenApi().WithDocumentPerVersion().AllowAnonymous();
+        app.UseDiclinSwaggerUi();
     }
 
     app.UseHttpsRedirection();

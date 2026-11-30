@@ -1,4 +1,5 @@
 using Asp.Versioning;
+using Diclin.Api.OpenApi;
 
 namespace Diclin.Api.Versioning;
 
@@ -45,7 +46,7 @@ public static class ApiVersioningSetup
                 options.GroupNameFormat = "'v'VVV";            // "v1"
                 options.SubstituteApiVersionInUrl = true;      // documents show /api/v1/... not /api/v{version}/...
             })
-            .AddOpenApi();                                      // one OpenAPI document per version: /openapi/v1.json
+            .AddOpenApi(OpenApiSetup.ConfigureDocuments);       // one OpenAPI document per version: /openapi/v1.json
 
         return services;
     }

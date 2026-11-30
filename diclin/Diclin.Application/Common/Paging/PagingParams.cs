@@ -39,7 +39,4 @@ public class PagingParams
 
     /// <summary>true = Z→A / newest first.</summary>
     public bool SortDescending { get; set; }
-
-    /// <summary>Number of rows to skip before the requested page.</summary>
-    public int SkipCount => (PageNumber - 1) * PageSize;
 }
