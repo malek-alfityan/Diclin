@@ -3,6 +3,7 @@ using Diclin.Application.Interfaces.Messaging;
 using Diclin.Application.Interfaces.Persistence;
 using Diclin.Application.Interfaces.Security;
 using Diclin.Infrastructure.Data;
+using Diclin.Infrastructure.HealthChecks;
 using Diclin.Infrastructure.Messaging;
 using Diclin.Infrastructure.Repositories;
 using Diclin.Infrastructure.Security;
@@ -71,8 +72,25 @@ public static class DependencyInjection
     {
         var notificationSection = configuration.GetSection(NotificationSettings.SectionName);
         services.Configure<NotificationSettings>(notificationSection);
+        services.AddSingleton<NotificationWorkerStatus>();
         if (notificationSection.GetValue(nameof(NotificationSettings.WorkerEnabled), defaultValue: true))
             services.AddHostedService<NotificationDispatchWorker>();
+        return services;
+    }
+
+    /// <summary>Tag of the checks that decide "ready to take requests" (/health/ready).</summary>
+    public const string ReadyHealthTag = "ready";
+
+    /// <summary>
+    /// Health checks. Called only by Diclin.Api, after AddNotificationWorker.
+    ///   database             (tag "ready") = SQL Server answers a query through ClinicDbContext (Unhealthy → 503)
+    ///   notification-worker               = the background sender ran recently (Degraded only: the API still works)
+    /// </summary>
+    public static IServiceCollection AddDiclinHealthChecks(this IServiceCollection services)
+    {
+        services.AddHealthChecks()
+            .AddDbContextCheck<ClinicDbContext>("database", tags: [ReadyHealthTag])
+            .AddCheck<NotificationWorkerHealthCheck>("notification-worker");
         return services;
     }
 

@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Diclin.Api.ErrorHandling;
+using Diclin.Api.HealthChecks;
 using Diclin.Api.OpenApi;
 using Diclin.Api.Security;
 using Diclin.Api.Versioning;
@@ -47,6 +48,9 @@ try
     // Background sending of reminders and SMS (API only)
     builder.Services.AddNotificationWorker(builder.Configuration);
 
+    // Health checks: database (ready) + notification worker; endpoints mapped below
+    builder.Services.AddDiclinHealthChecks();
+
     // API versioning: the version is in the URL (/api/v1/...); responses report the supported versions.
     // It also registers one OpenAPI document per version (Swagger UI comes in phase 7.2).
     builder.Services.AddDiclinApiVersioning();
@@ -77,6 +81,9 @@ try
     app.UseRateLimiter();
 
     app.MapControllers();
+
+    // /health/live and /health/ready (anonymous, status only) + /health/details (admin)
+    app.MapDiclinHealthChecks();
 
     app.Run();
 }
