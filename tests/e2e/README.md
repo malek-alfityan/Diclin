@@ -1,6 +1,6 @@
 # Diclin — end-to-end tests
 
-17 test suites that call the real API (`http://localhost:5009`) the way the front end will, and check every rule:
+18 test suites that call the real API (`http://localhost:5009`) the way the front end will, and check every rule:
 permissions, validation, business rules, money totals, stock, the queue, notifications, dashboards, versioning,
 Swagger and health checks. Every suite creates its own data and the runner deletes it afterwards.
 
@@ -18,7 +18,7 @@ Only some suites, without building again:
 powershell -ExecutionPolicy Bypass -File tests\e2e\run_all.ps1 -Only queue,billing -SkipBuild
 ```
 
-Names for `-Only`: `auth`, `patients`, `archive`, `appointments`, `appointments_rules`, `family`, `staff`,
+Names for `-Only`: `auth`, `patients`, `archive`, `appointments`, `appointments_rules`, `family`, `staff`, `patient_password`,
 `treatments`, `billing`, `inventory`, `queue`, `dashboard`, `notif`, `versioning`, `swagger`, `health`,
 `security`, `production`, `unit`.
 

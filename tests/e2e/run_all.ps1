@@ -128,6 +128,7 @@ Invoke-Suite appointments -NeedsStaff
 Invoke-Suite appointments_rules -NeedsStaff
 Invoke-Suite family -NeedsStaff
 Invoke-Suite staff
+Invoke-Suite patient_password
 Invoke-Suite treatments
 Invoke-Suite billing
 Invoke-Suite inventory

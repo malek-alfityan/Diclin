@@ -110,6 +110,18 @@ public class UpdatePatientDto : PatientInfoDto
 }
 
 /// <summary>
+/// New password a secretary or admin sets for a patient (patients cannot change their own password).
+/// Used by: Secretary, Admin.
+/// Used for: Secretary area → Patient file → Set new password (the patient asked at the desk or by phone).
+/// </summary>
+public class ResetPatientPasswordDto
+{
+    [Required, DataType(DataType.Password)]
+    [RegularExpression(ValidationRules.PasswordPattern, ErrorMessage = ValidationRules.PasswordMessage)]
+    public string NewPassword { get; set; } = string.Empty;
+}
+
+/// <summary>
 /// Gives an existing patient a login (phone + password), e.g. a minor who turned 18.
 /// Used by: Secretary.
 /// Used for: Secretary area → Patient file → Enable login.
