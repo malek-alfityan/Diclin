@@ -22,7 +22,8 @@ namespace Diclin.Application.Services.Inventory;
 ///     PurchaseReceived is written only by receiving a purchase order.
 ///   - Adjustment and Damaged need a reason. Stock can never go below 0 (422).
 ///   - Dentists use the materials, so they record every stock change too (Usage, Damaged, Adjustment).
-///     Adding, editing and archiving items stays with the secretary and the admin.
+///     Adding and editing items: every staff member, dentists included (they know which materials they need).
+///     Archiving or restoring an item (IsActive) stays with the secretary and the admin: it hides the item from everyone.
 ///     To ask for new stock a dentist writes a draft purchase order with a note (PurchaseOrderService).
 ///   - Item names are unique (409). Items are archived (IsActive = false), never deleted.
 ///   - Low stock = quantity at or below the item's minimum quantity.
@@ -114,6 +115,9 @@ public class InventoryService(
     public async Task<InventoryItemDto> UpdateItemAsync(int inventoryItemId, UpdateInventoryItemDto updateItemDto, CancellationToken cancellationToken = default)
     {
         var savedItem = await LoadItemAsync(inventoryItemId, cancellationToken);
+        if (currentUser.Role == UserRole.Dentist && updateItemDto.IsActive != savedItem.IsActive)
+            throw new ForbiddenException("Only the secretary or the admin can archive or restore an inventory item.");
+
         var itemName = updateItemDto.Name.Trim();
         await EnsureNameIsFreeAsync(itemName, exceptItemId: inventoryItemId, cancellationToken);
 

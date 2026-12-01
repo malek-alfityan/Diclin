@@ -17,9 +17,10 @@ namespace Diclin.Api.Controllers;
 ///   GET  /                              (Staff)             paged stock; ?lowStockOnly=true&amp;includeInactive=&amp;searchTerm=
 ///                                                           &amp;pageNumber=&amp;pageSize=&amp;sortBy=&amp;sortDescending=
 ///   GET  /{inventoryItemId}             (Staff)             one item
-///   POST /                              (Secretary, Admin)  add an item → 201 (opening quantity = first history row)
-///   PUT  /{inventoryItemId}             (Secretary, Admin)  edit name/unit/minimum/price, or isActive=false to archive.
-///                                                           The quantity is NOT edited here.
+///   POST /                              (Staff)             add an item → 201 (opening quantity = first history row).
+///                                                           Dentists too (they know which materials they need).
+///   PUT  /{inventoryItemId}             (Staff)             edit name/unit/minimum/price. The quantity is NOT edited here.
+///                                                           isActive=false (archive) / true (restore): Secretary and Admin only.
 ///   POST /{inventoryItemId}/adjustments (Staff)             change stock: Usage (−), Damaged (−, reason), Adjustment (±, reason).
 ///                                                           Dentists too (they use the materials). Stock never goes below 0 (422).
 ///   GET  /movements                     (Staff)             paged stock history; ?inventoryItemId=&amp;movementType=&amp;performedByUserId=
@@ -76,7 +77,6 @@ public class InventoryController(IInventoryService inventoryService) : Controlle
 
     /// <summary>Adds a stock item.</summary>
     [HttpPost]
-    [Authorize(Policy = AuthorizationPolicies.SecretaryOrAdmin)]
     [ProducesResponseType<InventoryItemDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<InventoryItemDto>> Create(CreateInventoryItemDto createItemDto, CancellationToken cancellationToken)
@@ -87,8 +87,8 @@ public class InventoryController(IInventoryService inventoryService) : Controlle
 
     /// <summary>Edits or archives a stock item (never its quantity).</summary>
     [HttpPut("{inventoryItemId:int}")]
-    [Authorize(Policy = AuthorizationPolicies.SecretaryOrAdmin)]
     [ProducesResponseType<InventoryItemDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<InventoryItemDto>> Update(int inventoryItemId, UpdateInventoryItemDto updateItemDto, CancellationToken cancellationToken)
     {
