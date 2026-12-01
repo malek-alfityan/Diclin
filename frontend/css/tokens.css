@@ -1,0 +1,187 @@
+/* =====================================================================
+   Diclin design tokens — colors and gradients (phase 1, light theme)
+
+   Three layers. Pages and components use ONLY layer 2 and 3.
+     1. Palette   --blue-*, --slate-*, --green-*, ...   raw hex values
+     2. Roles     --color-*, --status-*, --chart-*      what a color is FOR
+     3. Gradients --gradient-*
+
+   Rules (checked against WCAG 2.1 AA — 4.5:1 text, 3:1 UI parts):
+     - White text only on --blue-700 / 800 / 900 and on status "solid".
+       --blue-500 (cyan) is 2.5:1 with white: icons and accents only.
+     - Text on any light blue (50–400) uses --blue-800 or --blue-900.
+     - --color-text-muted is never placed on --slate-100 (4.4:1, fails).
+     - A badge always shows a dot or icon plus text, never color alone.
+     - Blue badge = "happening now". Waiting / planned = neutral gray.
+     - Green is a status, never the brand. The primary button is blue.
+     - Gradients only where listed in layer 3; tables and forms stay flat.
+
+   Dark mode is deferred. When it comes, it only redefines layer 2
+   under :root[data-theme="dark"]; no page or component changes.
+   ===================================================================== */
+
+:root {
+  /* ---------- 1. Palette ---------- */
+
+  /* Brand: navy to cyan (hue 196–210) */
+  --blue-50:  #F5FBFF;
+  --blue-100: #EAF7FF;
+  --blue-200: #D6F0FF;
+  --blue-300: #BCE7FF;
+  --blue-400: #8EDAFF;
+  --blue-500: #00AEEF;
+  --blue-600: #008BCB;
+  --blue-700: #006DA6;
+  --blue-800: #003F6B;
+  --blue-900: #001F3F;
+
+  /* Neutrals: cool slate, same hue as the brand (~208) */
+  --slate-50:  #F6F8FA;
+  --slate-100: #EEF2F5;
+  --slate-200: #E1E7EC;
+  --slate-300: #CBD4DC;
+  --slate-400: #8494A3;
+  --slate-500: #5F7282;
+  --slate-600: #4E5F6E;
+  --slate-700: #394854;
+  --slate-800: #25323E;
+  --slate-900: #15202B;
+
+  /* Status hues: 100 = badge background, 300 = border, 600 = solid, 800 = text */
+  --green-100: #E8F6EC;
+  --green-300: #A6DDB7;
+  --green-600: #15803D;
+  --green-800: #14532D;
+
+  --amber-100: #FFF4DE;
+  --amber-300: #F5CF8A;
+  --amber-600: #B45309;
+  --amber-800: #7A3E06;
+
+  --red-100: #FDECEC;
+  --red-300: #F4B4B4;
+  --red-600: #C62828;
+  --red-800: #8A1C1C;
+
+  --white: #FFFFFF;
+
+  /* ---------- 2. Roles ---------- */
+
+  /* Surfaces */
+  --color-bg-page:          var(--blue-50);   /* page behind everything */
+  --color-surface:          var(--white);     /* cards, modals, tables */
+  --color-surface-muted:    var(--slate-50);  /* table header, section band */
+  --color-surface-disabled: var(--slate-100); /* disabled field, zebra row */
+  --color-surface-hover:    var(--blue-100);  /* row hover, highlighted card */
+  --color-surface-selected: var(--blue-200);  /* selected row or item */
+
+  /* Text */
+  --color-text-heading:   var(--blue-900);   /* 15.9:1 on page */
+  --color-text:           var(--slate-800);  /* body, 12.5:1 */
+  --color-text-strong:    var(--slate-900);  /* key numbers */
+  --color-text-secondary: var(--slate-600);  /* labels, 6.3:1 */
+  --color-text-muted:     var(--slate-500);  /* hints, dates, placeholders, 4.8:1 */
+  --color-text-disabled:  var(--slate-400);
+  --color-text-on-primary: var(--white);
+  --color-text-on-dark:    var(--white);
+  --color-link:           var(--blue-700);
+  --color-link-hover:     var(--blue-800);
+
+  /* Borders */
+  --color-border:        var(--slate-200);  /* cards, dividers */
+  --color-border-strong: var(--slate-300);  /* secondary button, disabled field */
+  --color-border-input:  var(--slate-400);  /* active form fields, 3.1:1 */
+  --color-border-brand:  var(--blue-300);   /* light blue frame */
+  --color-focus-ring:    var(--blue-400);   /* 3px ring around focused control */
+  --color-focus-border:  var(--blue-700);
+
+  /* Actions */
+  --color-primary:        var(--blue-700);  /* main button, 5.6:1 with white */
+  --color-primary-hover:  var(--blue-800);
+  --color-primary-active: var(--blue-900);
+  --color-accent:         var(--blue-500);  /* active nav mark, icons, indicators */
+  --color-icon-brand:     var(--blue-600);  /* brand icons on white, 3.8:1 */
+
+  --color-secondary-bg:     var(--white);
+  --color-secondary-border: var(--slate-300);
+  --color-secondary-text:   var(--slate-700);
+  --color-secondary-hover:  var(--slate-50);
+
+  --color-ghost-text:  var(--blue-700);
+  --color-ghost-hover: var(--blue-100);
+
+  --color-danger:        var(--red-600);   /* destructive solid button */
+  --color-danger-hover:  var(--red-800);
+  --color-danger-outline-hover: var(--red-100); /* reject / delete beside a main action */
+
+  --color-approve:       var(--green-600); /* approve button in approve/reject pairs */
+  --color-approve-hover: var(--green-800);
+
+  /* Sidebar (dark navy) */
+  --color-sidebar-bg:          var(--blue-900);
+  --color-sidebar-item:        var(--blue-300);  /* 12.6:1 */
+  --color-sidebar-item-active-bg: var(--blue-800);
+  --color-sidebar-item-active: var(--white);
+  --color-sidebar-mark:        var(--blue-500);  /* active item edge */
+  --color-sidebar-subtitle:    var(--blue-400);
+
+  /* Text on the top bar / hero gradient */
+  --color-on-gradient:           var(--white);
+  --color-on-gradient-secondary: var(--blue-200);
+
+  /* Status badges: the color says what to DO, not the status name.
+       success = done or good             warning = needs someone's action
+       danger  = problem                  info    = happening now
+       neutral = closed or nothing to do
+     Full map of every enum in Diclin.Domain/Enums/Enums.cs:
+       AppointmentStatus    Pending=warning Approved=success Rejected=danger Cancelled=neutral Completed=neutral
+       QueueTicketStatus    PendingConfirmation=warning Waiting=neutral Called=info InService=info
+                            Done=success NoShow=danger Left=neutral
+       RoomStatus           Available=success Occupied=info Sterilizing=warning
+       TreatmentPlanStatus  Planned=neutral InProgress=info Completed=success Cancelled=neutral
+       PaymentStatus        Unpaid=danger PartiallyPaid=warning Paid=success
+       InvoiceReviewStatus  NotRequired=neutral PendingReview=warning Reviewed=success
+       PurchaseOrderStatus  Draft=neutral Submitted=warning Ordered=info* PartiallyReceived=warning
+                            Received=success Cancelled=neutral
+       NotificationStatus   Scheduled=info* Sent=success Failed=danger Cancelled=neutral
+       Low stock = danger badge. Emergency = danger solid button.
+       * "scheduled" meaning; allowed only because these screens never show the queue. */
+  --status-success-bg:     var(--green-100);
+  --status-success-border: var(--green-300);
+  --status-success-text:   var(--green-800);  /* 8.2:1 */
+  --status-success-solid:  var(--green-600);  /* 5.0:1 with white */
+
+  --status-warning-bg:     var(--amber-100);
+  --status-warning-border: var(--amber-300);
+  --status-warning-text:   var(--amber-800);  /* 7.6:1 */
+  --status-warning-solid:  var(--amber-600);  /* 5.0:1 with white */
+
+  --status-danger-bg:      var(--red-100);
+  --status-danger-border:  var(--red-300);
+  --status-danger-text:    var(--red-800);    /* 8.1:1 */
+  --status-danger-solid:   var(--red-600);    /* 5.6:1 with white */
+
+  --status-info-bg:        var(--blue-100);
+  --status-info-border:    var(--blue-300);
+  --status-info-text:      var(--blue-800);   /* 10.0:1 */
+  --status-info-dot:       var(--blue-600);
+  --status-info-solid:     var(--blue-700);
+
+  --status-neutral-bg:     var(--slate-100);
+  --status-neutral-border: var(--slate-300);
+  --status-neutral-text:   var(--slate-700);  /* 8.4:1 */
+  --status-neutral-solid:  var(--slate-500);
+
+  /* Charts: six colors, no more */
+  --chart-primary:   var(--blue-600);
+  --chart-secondary: var(--blue-400);
+  --chart-highlight: var(--blue-500);
+  --chart-success:   var(--green-600);
+  --chart-warning:   var(--amber-600);
+  --chart-danger:    var(--red-600);
+
+  /* ---------- 3. Gradients (only these, only here) ---------- */
+  --gradient-topbar: linear-gradient(270deg, var(--blue-800), var(--blue-700)); /* top bar; 270deg starts at the right in RTL */
+  --gradient-hero:   linear-gradient(135deg, var(--blue-800), var(--blue-700)); /* the ONE highlighted stat card */
+  --gradient-login:  linear-gradient(135deg, var(--blue-900) 0%, var(--blue-800) 55%, var(--blue-700) 100%); /* login side panel */
+}

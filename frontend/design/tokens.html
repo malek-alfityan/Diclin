@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ألوان ديكلين</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../css/tokens.css">
+<style>
+  body { margin: 0; background: var(--color-bg-page); color: var(--color-text); font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; }
+  header { background: var(--gradient-topbar); color: var(--color-on-gradient); padding: 24px 32px; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 4px 0 0; color: var(--color-on-gradient-secondary); font-size: 14px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; display: flex; flex-direction: column; gap: 24px; }
+  section { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; padding: 20px; }
+  h2 { margin: 0 0 4px; font-size: 18px; color: var(--color-text-heading); }
+  .hint { margin: 0 0 16px; font-size: 13px; color: var(--color-text-secondary); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .sw { border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; font-size: 12px; }
+  .sw i { display: block; height: 56px; }
+  .sw div { padding: 8px; }
+  .sw b { display: block; font-weight: 500; color: var(--color-text); direction: ltr; text-align: right; }
+  .sw span { color: var(--color-text-muted); font-family: ui-monospace, monospace; direction: ltr; display: block; text-align: right; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 6px 10px; border-radius: 6px; border: 1px solid; }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .badge.success { background: var(--status-success-bg); border-color: var(--status-success-border); color: var(--status-success-text); }
+  .badge.warning { background: var(--status-warning-bg); border-color: var(--status-warning-border); color: var(--status-warning-text); }
+  .badge.danger  { background: var(--status-danger-bg);  border-color: var(--status-danger-border);  color: var(--status-danger-text); }
+  .badge.info    { background: var(--status-info-bg);    border-color: var(--status-info-border);    color: var(--status-info-text); }
+  .badge.info::before { background: var(--status-info-dot); }
+  .badge.neutral { background: var(--status-neutral-bg); border-color: var(--status-neutral-border); color: var(--status-neutral-text); }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  button { font: inherit; font-size: 14px; height: 40px; padding: 0 18px; border-radius: 8px; cursor: pointer; }
+  .b-primary { border: none; background: var(--color-primary); color: var(--color-text-on-primary); }
+  .b-primary:hover { background: var(--color-primary-hover); } .b-primary:active { background: var(--color-primary-active); }
+  .b-secondary { border: 1px solid var(--color-secondary-border); background: var(--color-secondary-bg); color: var(--color-secondary-text); }
+  .b-secondary:hover { background: var(--color-secondary-hover); }
+  .b-ghost { border: none; background: transparent; color: var(--color-ghost-text); }
+  .b-ghost:hover { background: var(--color-ghost-hover); }
+  .b-approve { border: none; background: var(--color-approve); color: var(--color-text-on-primary); }
+  .b-approve:hover { background: var(--color-approve-hover); }
+  .b-reject { border: 1px solid var(--color-danger); background: var(--color-surface); color: var(--color-danger); }
+  .b-reject:hover { background: var(--color-danger-outline-hover); }
+  .b-danger { border: none; background: var(--color-danger); color: var(--color-text-on-primary); }
+  .b-danger:hover { background: var(--color-danger-hover); }
+  input { font: inherit; height: 40px; width: 100%; max-width: 320px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--color-border-input); border-radius: 8px; color: var(--color-text); background: var(--color-surface); }
+  input::placeholder { color: var(--color-text-muted); }
+  input:focus { outline: none; border-color: var(--color-focus-border); box-shadow: 0 0 0 3px var(--color-focus-ring); }
+  input:disabled { background: var(--color-surface-disabled); border-color: var(--color-border-strong); color: var(--color-text-disabled); }
+  .grads { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .grads div { height: 96px; border-radius: 10px; color: var(--color-on-gradient); display: flex; align-items: flex-end; padding: 12px; box-sizing: border-box; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ألوان ديكلين</h1>
+  <p>مرجع حيّ لملف css/tokens.css — أي تعديل في الملف يظهر هنا مباشرة</p>
+</header>
+<main>
+  <section>
+    <h2>الهوية</h2>
+    <p class="hint">النص الأبيض على 700 فما فوق فقط. السماوي 500 للتمييز والأيقونات.</p>
+    <div class="grid" data-tokens="--blue-50 --blue-100 --blue-200 --blue-300 --blue-400 --blue-500 --blue-600 --blue-700 --blue-800 --blue-900"></div>
+  </section>
+  <section>
+    <h2>المحايدات</h2>
+    <p class="hint">النص الأساسي 800، الثانوي 600، التلميح 500، حدود الحقول 400.</p>
+    <div class="grid" data-tokens="--slate-50 --slate-100 --slate-200 --slate-300 --slate-400 --slate-500 --slate-600 --slate-700 --slate-800 --slate-900"></div>
+  </section>
+  <section>
+    <h2>الحالات</h2>
+    <p class="hint">اللون يقول ما يجب فعله. الأزرق = يحدث الآن.</p>
+    <div class="badges">
+      <span class="badge warning">بانتظار الموافقة</span>
+      <span class="badge success">موافق عليه</span>
+      <span class="badge danger">مرفوض</span>
+      <span class="badge info">قيد العلاج</span>
+      <span class="badge info">غرفة مشغولة</span>
+      <span class="badge neutral">ينتظر</span>
+      <span class="badge neutral">مكتمل</span>
+      <span class="badge warning">قيد التعقيم</span>
+      <span class="badge success">مدفوعة</span>
+      <span class="badge warning">مدفوعة جزئياً</span>
+      <span class="badge danger">غير مدفوعة</span>
+      <span class="badge danger">مخزون منخفض</span>
+    </div>
+  </section>
+  <section>
+    <h2>الأزرار والحقول</h2>
+    <p class="hint">زر أساسي واحد في كل شاشة. الرفض مفرّغ بجانب الموافقة.</p>
+    <div class="row" style="margin-bottom: 16px">
+      <button class="b-primary">موعد جديد</button>
+      <button class="b-secondary">تصدير</button>
+      <button class="b-ghost">عرض الكل</button>
+      <button class="b-approve">موافقة</button>
+      <button class="b-reject">رفض</button>
+      <button class="b-danger">حذف نهائي</button>
+    </div>
+    <div class="row">
+      <input placeholder="اسم المريض أو رقم الهاتف" aria-label="مثال حقل نشط">
+      <input placeholder="حقل معطّل" disabled aria-label="مثال حقل معطّل">
+    </div>
+  </section>
+  <section>
+    <h2>التدرجات</h2>
+    <p class="hint">ثلاثة فقط، ولا تدرجات في الجداول والنماذج.</p>
+    <div class="grads">
+      <div style="background: var(--gradient-topbar)">--gradient-topbar</div>
+      <div style="background: var(--gradient-hero)">--gradient-hero</div>
+      <div style="background: var(--gradient-login)">--gradient-login</div>
+    </div>
+  </section>
+</main>
+<script>
+  document.querySelectorAll('[data-tokens]').forEach(function (grid) {
+    var css = getComputedStyle(document.documentElement);
+    grid.dataset.tokens.split(' ').forEach(function (name) {
+      var card = document.createElement('div');
+      card.className = 'sw';
+      var chip = document.createElement('i');
+      chip.style.background = 'var(' + name + ')';
+      var info = document.createElement('div');
+      var label = document.createElement('b');
+      label.textContent = name;
+      var value = document.createElement('span');
+      value.textContent = css.getPropertyValue(name).trim();
+      info.append(label, value);
+      card.append(chip, info);
+      grid.append(card);
+    });
+  });
+</script>
+</body>
+</html>
