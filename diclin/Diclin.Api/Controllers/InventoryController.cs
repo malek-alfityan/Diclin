@@ -19,8 +19,8 @@ namespace Diclin.Api.Controllers;
 ///   GET  /{inventoryItemId}             (Staff)             one item
 ///   POST /                              (Staff)             add an item → 201 (opening quantity = first history row).
 ///                                                           Dentists too (they know which materials they need).
-///   PUT  /{inventoryItemId}             (Staff)             edit name/unit/minimum/price. The quantity is NOT edited here.
-///                                                           isActive=false (archive) / true (restore): Secretary and Admin only.
+///   PUT  /{inventoryItemId}             (Staff)             edit name/unit/minimum/price, isActive=false (archive) / true (restore).
+///                                                           The quantity is NOT edited here. Dentists too.
 ///   POST /{inventoryItemId}/adjustments (Staff)             change stock: Usage (−), Damaged (−, reason), Adjustment (±, reason).
 ///                                                           Dentists too (they use the materials). Stock never goes below 0 (422).
 ///   GET  /movements                     (Staff)             paged stock history; ?inventoryItemId=&amp;movementType=&amp;performedByUserId=
@@ -88,7 +88,6 @@ public class InventoryController(IInventoryService inventoryService) : Controlle
     /// <summary>Edits or archives a stock item (never its quantity).</summary>
     [HttpPut("{inventoryItemId:int}")]
     [ProducesResponseType<InventoryItemDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<InventoryItemDto>> Update(int inventoryItemId, UpdateInventoryItemDto updateItemDto, CancellationToken cancellationToken)
     {
