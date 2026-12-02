@@ -181,7 +181,7 @@
   --chart-danger:    var(--red-600);
 
   /* ---------- 3. Gradients (only these, only here) ---------- */
-  --gradient-topbar: linear-gradient(270deg, var(--blue-800), var(--blue-700)); /* top bar; 270deg starts at the right in RTL */
+  --gradient-topbar: linear-gradient(90deg, var(--blue-800), var(--blue-700)); /* top bar; dark at the start (left, the UI is LTR) */
   --gradient-hero:   linear-gradient(135deg, var(--blue-800), var(--blue-700)); /* the ONE highlighted stat card */
   --gradient-login:  linear-gradient(135deg, var(--blue-900) 0%, var(--blue-800) 55%, var(--blue-700) 100%); /* login side panel */
 }

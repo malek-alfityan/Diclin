@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ألوان ديكلين</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<title>Diclin colors</title>
 <link rel="stylesheet" href="../css/tokens.css">
 <style>
-  body { margin: 0; background: var(--color-bg-page); color: var(--color-text); font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; }
+  /* The UI font is chosen in phase 3; system-ui until then. */
+  body { margin: 0; background: var(--color-bg-page); color: var(--color-text); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
   header { background: var(--gradient-topbar); color: var(--color-on-gradient); padding: 24px 32px; }
   header h1 { margin: 0; font-size: 22px; }
   header p { margin: 4px 0 0; color: var(--color-on-gradient-secondary); font-size: 14px; }
@@ -19,8 +19,8 @@
   .sw { border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; font-size: 12px; }
   .sw i { display: block; height: 56px; }
   .sw div { padding: 8px; }
-  .sw b { display: block; font-weight: 500; color: var(--color-text); direction: ltr; text-align: right; }
-  .sw span { color: var(--color-text-muted); font-family: ui-monospace, monospace; direction: ltr; display: block; text-align: right; }
+  .sw b { display: block; font-weight: 500; color: var(--color-text); }
+  .sw span { display: block; color: var(--color-text-muted); font-family: ui-monospace, monospace; }
   .badges { display: flex; flex-wrap: wrap; gap: 8px; }
   .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 6px 10px; border-radius: 6px; border: 1px solid; }
   .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
@@ -54,57 +54,57 @@
 </head>
 <body>
 <header>
-  <h1>ألوان ديكلين</h1>
-  <p>مرجع حيّ لملف css/tokens.css — أي تعديل في الملف يظهر هنا مباشرة</p>
+  <h1>Diclin colors</h1>
+  <p>Live reference for css/tokens.css. Change the file and this page follows.</p>
 </header>
 <main>
   <section>
-    <h2>الهوية</h2>
-    <p class="hint">النص الأبيض على 700 فما فوق فقط. السماوي 500 للتمييز والأيقونات.</p>
+    <h2>Brand</h2>
+    <p class="hint">White text only on 700 and darker. Cyan 500 is for accents and icons.</p>
     <div class="grid" data-tokens="--blue-50 --blue-100 --blue-200 --blue-300 --blue-400 --blue-500 --blue-600 --blue-700 --blue-800 --blue-900"></div>
   </section>
   <section>
-    <h2>المحايدات</h2>
-    <p class="hint">النص الأساسي 800، الثانوي 600، التلميح 500، حدود الحقول 400.</p>
+    <h2>Neutrals</h2>
+    <p class="hint">Body text 800, secondary 600, hints 500, field borders 400.</p>
     <div class="grid" data-tokens="--slate-50 --slate-100 --slate-200 --slate-300 --slate-400 --slate-500 --slate-600 --slate-700 --slate-800 --slate-900"></div>
   </section>
   <section>
-    <h2>الحالات</h2>
-    <p class="hint">اللون يقول ما يجب فعله. الأزرق = يحدث الآن.</p>
+    <h2>Status</h2>
+    <p class="hint">The color says what to do. Blue means happening now.</p>
     <div class="badges">
-      <span class="badge warning">بانتظار الموافقة</span>
-      <span class="badge success">موافق عليه</span>
-      <span class="badge danger">مرفوض</span>
-      <span class="badge info">قيد العلاج</span>
-      <span class="badge info">غرفة مشغولة</span>
-      <span class="badge neutral">ينتظر</span>
-      <span class="badge neutral">مكتمل</span>
-      <span class="badge warning">قيد التعقيم</span>
-      <span class="badge success">مدفوعة</span>
-      <span class="badge warning">مدفوعة جزئياً</span>
-      <span class="badge danger">غير مدفوعة</span>
-      <span class="badge danger">مخزون منخفض</span>
+      <span class="badge warning">Pending approval</span>
+      <span class="badge success">Approved</span>
+      <span class="badge danger">Rejected</span>
+      <span class="badge info">In treatment</span>
+      <span class="badge info">Room occupied</span>
+      <span class="badge neutral">Waiting</span>
+      <span class="badge neutral">Completed</span>
+      <span class="badge warning">Sterilizing</span>
+      <span class="badge success">Paid</span>
+      <span class="badge warning">Partially paid</span>
+      <span class="badge danger">Unpaid</span>
+      <span class="badge danger">Low stock</span>
     </div>
   </section>
   <section>
-    <h2>الأزرار والحقول</h2>
-    <p class="hint">زر أساسي واحد في كل شاشة. الرفض مفرّغ بجانب الموافقة.</p>
+    <h2>Buttons and fields</h2>
+    <p class="hint">One primary button per screen. Reject is outlined next to approve.</p>
     <div class="row" style="margin-bottom: 16px">
-      <button class="b-primary">موعد جديد</button>
-      <button class="b-secondary">تصدير</button>
-      <button class="b-ghost">عرض الكل</button>
-      <button class="b-approve">موافقة</button>
-      <button class="b-reject">رفض</button>
-      <button class="b-danger">حذف نهائي</button>
+      <button class="b-primary">New appointment</button>
+      <button class="b-secondary">Export</button>
+      <button class="b-ghost">View all</button>
+      <button class="b-approve">Approve</button>
+      <button class="b-reject">Reject</button>
+      <button class="b-danger">Delete permanently</button>
     </div>
     <div class="row">
-      <input placeholder="اسم المريض أو رقم الهاتف" aria-label="مثال حقل نشط">
-      <input placeholder="حقل معطّل" disabled aria-label="مثال حقل معطّل">
+      <input placeholder="Patient name or phone" aria-label="Active field example">
+      <input placeholder="Disabled field" disabled aria-label="Disabled field example">
     </div>
   </section>
   <section>
-    <h2>التدرجات</h2>
-    <p class="hint">ثلاثة فقط، ولا تدرجات في الجداول والنماذج.</p>
+    <h2>Gradients</h2>
+    <p class="hint">Only these three. Tables and forms stay flat.</p>
     <div class="grads">
       <div style="background: var(--gradient-topbar)">--gradient-topbar</div>
       <div style="background: var(--gradient-hero)">--gradient-hero</div>
