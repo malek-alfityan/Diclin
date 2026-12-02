@@ -4,9 +4,10 @@
     {
       "name": "frontend",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "5510", "--bind", "127.0.0.1"],
+      "runtimeArgs": ["-m", "http.server", "5500", "--bind", "127.0.0.1"],
       "cwd": "frontend",
-      "port": 5510,
+      "port": 5500,
+      "url": "http://localhost:5500",
       "autoPort": false
     }
   ]

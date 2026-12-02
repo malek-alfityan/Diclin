@@ -13,14 +13,14 @@
 الواجهة ملفات ثابتة؛ أي خادم بسيط يكفي. من مجلد المشروع:
 
 ```powershell
-python -m http.server 5510 --bind 127.0.0.1 -d frontend
+python -m http.server 5500 --bind 127.0.0.1 -d frontend
 ```
 
-ثم افتح `http://localhost:5510/`. (أو Live Server من VS Code على المجلد `frontend`.)
+ثم افتح `http://localhost:5500/` — **بكلمة `localhost` وليس `127.0.0.1`**، لأن الـ API يقبل هذا العنوان بالضبط. (أو Live Server من VS Code على المجلد `frontend`، وهو يستعمل 5500 أيضاً.)
 
 **الربط بالـ API:**
 - العنوان الافتراضي `http://localhost:5009/api/v1` في [js/core/config.js](../frontend/js/core/config.js). لتغييره لصفحة دون تعديل الكود: `<meta name="diclin-api" content="https://…/api/v1">`.
-- يجب أن يكون عنوان الواجهة في `Cors:AllowedOrigins` في الـ API. الافتراضي هناك `http://localhost:5500` فقط؛ إن شغّلت على 5510 أضفه.
+- الـ API لا يقبل طلبات المتصفح إلا من العناوين المكتوبة في `Cors:AllowedOrigins`، والافتراضي هناك `http://localhost:5500`. لذلك تعمل الواجهة على 5500. إن شغّلتها على منفذ آخر، أضف عنوانه هناك.
 
 ## 2. صفحات المرجع (`frontend/design/`)
 

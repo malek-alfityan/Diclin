@@ -505,40 +505,189 @@
 }
 
 /* ---------- 4. Auth, public and error pages ---------- */
-.auth-shell {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+/* Sign-in (the user's design, approved 2026-12-02 in the prototype):
+   - a small card (360) in the middle with a large soft blue glow behind it
+   - the logo: a round navy badge with a white tooth, sitting on a round white
+     halo that flows out of the card's top edge (the halo is the card itself)
+   - the tooth is drawn as a line that starts from a dot when the page opens;
+     clicking the logo replays it
+   - "Diclin" huge and faded, centred at the TOP of the page (phones: smaller,
+     so the whole word shows above the card) */
+.auth-page {
+  position: relative;
   min-height: 100vh;
-  background: var(--color-surface);
-}
-.auth-form-side {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-12) var(--space-6);
+  padding: 72px var(--space-6) var(--space-12);
+  overflow: hidden;
+  background: var(--color-bg-page);
 }
-.auth-form {
+
+/* The faded wordmark (decoration only, aria-hidden). */
+.auth-wordmark {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  margin: 0;
+  color: var(--blue-900);
+  opacity: 0.05;
+  font-size: 260px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.auth-card-wrap {
+  position: relative;
   width: 100%;
-  max-width: 400px;
+  max-width: 360px;
+}
+/* The blue glow: a blurred gradient larger than the card, behind it. */
+.auth-card-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -72px -64px -48px;
+  border-radius: 48px;
+  background: linear-gradient(135deg, var(--blue-700), var(--blue-500) 55%, var(--blue-300));
+  opacity: 0.38;
+  filter: blur(56px);
+  pointer-events: none;
+}
+
+.auth-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: 18px;
+  padding: 44px 28px 28px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-overlay);
 }
-.auth-brand-side {
-  position: relative;
-  overflow: hidden;
-  display: flex;
+
+/* The round white halo rising out of the card's top edge. */
+.auth-halo {
+  position: absolute;
+  left: 50%;
+  top: -49px;
+  width: 168px;
+  height: 50px;
+  transform: translateX(-50%);
+  overflow: visible;
+  filter: drop-shadow(0 -4px 8px rgb(0 31 63 / 0.06));
+  pointer-events: none;
+}
+.auth-halo .halo-fill { fill: var(--color-surface); }
+.auth-halo .halo-edge { fill: none; stroke: var(--color-border); stroke-width: 1; }
+
+/* The logo badge on the halo; a button so the drawing can be replayed. */
+.auth-logo {
+  position: absolute;
+  left: 50%;
+  top: -36px;
+  transform: translateX(-50%);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-12);
-  background: var(--gradient-login);
-  color: var(--color-on-gradient);
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--gradient-hero);
+  color: var(--white);
+  box-shadow: 0 6px 16px rgb(0 31 63 / 0.25);
+  cursor: pointer;
 }
-.auth-brand-side p { color: var(--color-on-gradient-secondary); }
-@media (max-width: 899px) {
-  .auth-shell { grid-template-columns: 1fr; }
-  .auth-brand-side { display: none; }
-  .auth-form-side { padding: var(--space-8) var(--space-4); align-items: flex-start; }
+.auth-logo:focus-visible {
+  border-radius: 50%;
+  box-shadow: 0 6px 16px rgb(0 31 63 / 0.25), var(--focus-ring);
+}
+.auth-logo svg {
+  width: 34px;
+  height: 34px;
+  overflow: visible;
+}
+.auth-logo .tooth-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.auth-logo .tooth-dot {
+  fill: currentColor;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.auth-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.auth-subtitle {
+  color: var(--color-text-secondary);
+  font-size: 15px;
+  line-height: 22px;
+}
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.auth-help {
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-line);
+}
+
+/* The tooth animation: 1. the dot pops in, 2. the outline draws from it,
+   3. the small inner line, 4. the dot fades. --tooth-length is measured by
+   login.js (getTotalLength). */
+.auth-logo.is-drawing .tooth-dot {
+  animation: tooth-dot-life 2000ms var(--ease-standard) forwards;
+}
+.auth-logo.is-drawing .tooth-line {
+  stroke-dasharray: var(--tooth-length);
+  stroke-dashoffset: var(--tooth-length);
+  animation: tooth-draw 1400ms var(--ease-standard) 300ms forwards;
+}
+.auth-logo.is-drawing .tooth-line-inner {
+  animation-duration: 300ms;
+  animation-delay: 1650ms;
+}
+@keyframes tooth-dot-life {
+  0%   { opacity: 0; transform: scale(0); }
+  15%  { opacity: 1; transform: scale(1); }
+  80%  { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+@keyframes tooth-draw { to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-logo.is-drawing .tooth-line { animation: none; stroke-dashoffset: 0; }
+  .auth-logo.is-drawing .tooth-dot { animation: none; opacity: 0; }
+}
+
+/* Phones: same design; the wordmark is smaller so the whole word shows,
+   and the card starts lower so nothing covers it. */
+@media (max-width: 639px) {
+  .auth-page { padding: 160px var(--space-4) var(--space-8); align-items: flex-start; }
+  .auth-wordmark { top: 25px; font-size: 112px; }
+  .auth-card-wrap::before { inset: -48px -16px -24px; border-radius: 40px; filter: blur(40px); opacity: 0.28; }
+  .auth-card { padding: 44px 20px 24px; }
 }
 
 .public-topbar {
