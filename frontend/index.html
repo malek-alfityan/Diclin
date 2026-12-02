@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diclin</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+<!-- index.html — the front door. Sends a signed-in user to their home page
+     (Patient → My appointments, Secretary → Queue, Dentist → My day, Admin → Dashboard)
+     and everyone else to the sign-in page. Nothing is shown here. -->
+<noscript><p style="padding: 24px">Diclin needs JavaScript. Turn it on and reload the page.</p></noscript>
+<script type="module">
+  import { currentUser, homeUrlFor } from './js/core/auth.js';
+  import { appUrl } from './js/core/config.js';
+
+  const user = currentUser();
+  location.replace(user ? homeUrlFor(user) : appUrl('login.html'));
+</script>
+</body>
+</html>

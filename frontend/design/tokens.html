@@ -3,16 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Diclin colors</title>
+<title>Diclin design tokens</title>
 <link rel="stylesheet" href="../css/tokens.css">
 <style>
-  /* The UI font is chosen in phase 3; system-ui until then. */
-  body { margin: 0; background: var(--color-bg-page); color: var(--color-text); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0; background: var(--color-bg-page); color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-body-size); line-height: var(--text-body-line); }
+  .type-row { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--color-border); }
+  .type-row:first-of-type { border-top: none; }
+  .type-row code { font-family: var(--font-mono); font-size: var(--text-caption-size); line-height: var(--text-caption-line); color: var(--color-text-muted); }
+  .type-row code b { display: block; font-family: var(--font-sans); font-size: var(--text-small-size); font-weight: var(--weight-medium); color: var(--color-text); }
+  .type-row p { margin: 0; color: var(--color-text-heading); }
+  .tabular { font-variant-numeric: var(--numeric-tabular); }
   header { background: var(--gradient-topbar); color: var(--color-on-gradient); padding: 24px 32px; }
   header h1 { margin: 0; font-size: 22px; }
   header p { margin: 4px 0 0; color: var(--color-on-gradient-secondary); font-size: 14px; }
   main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; display: flex; flex-direction: column; gap: 24px; }
-  section { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; padding: 20px; }
+  section { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); }
+  .sp-row { display: grid; grid-template-columns: 90px 40px minmax(0, 1fr); gap: var(--space-3); align-items: center; font-size: var(--text-caption-size); margin-bottom: var(--space-2); }
+  .sp-row code { font-family: var(--font-mono); color: var(--color-text-secondary); }
+  .sp-bar { height: 12px; background: var(--blue-400); border-radius: 2px; }
+  .demo-row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; margin-bottom: var(--space-6); }
+  .demo-row:last-child { margin-bottom: 0; }
+  .demo-box { width: 140px; height: 64px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: var(--text-caption-size); color: var(--blue-800); background: var(--color-surface-hover); border: 1px solid var(--color-border-brand); }
+  .demo-label { font-size: var(--text-caption-size); color: var(--color-text-muted); margin-top: var(--space-1); text-align: center; }
+  .on-page { background: var(--color-bg-page); padding: var(--space-4); border-radius: var(--radius-lg); }
+  /* .icon moves to css/components.css in step 3.6c */
+  .icon { width: var(--icon-md); height: var(--icon-md); fill: none; stroke: currentColor; stroke-width: var(--icon-stroke); stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--space-2); }
+  .icon-cell { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-md); font-size: var(--text-caption-size); color: var(--color-text-secondary); transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+  .icon-cell:hover { background: var(--color-surface-hover); color: var(--color-link); }
+  .icon-cell .icon { color: var(--color-text); }
   h2 { margin: 0 0 4px; font-size: 18px; color: var(--color-text-heading); }
   .hint { margin: 0 0 16px; font-size: 13px; color: var(--color-text-secondary); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
@@ -22,7 +41,7 @@
   .sw b { display: block; font-weight: 500; color: var(--color-text); }
   .sw span { display: block; color: var(--color-text-muted); font-family: ui-monospace, monospace; }
   .badges { display: flex; flex-wrap: wrap; gap: 8px; }
-  .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 6px 10px; border-radius: 6px; border: 1px solid; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-caption-size); font-weight: var(--weight-medium); padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid; }
   .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
   .badge.success { background: var(--status-success-bg); border-color: var(--status-success-border); color: var(--status-success-text); }
   .badge.warning { background: var(--status-warning-bg); border-color: var(--status-warning-border); color: var(--status-warning-text); }
@@ -31,7 +50,7 @@
   .badge.info::before { background: var(--status-info-dot); }
   .badge.neutral { background: var(--status-neutral-bg); border-color: var(--status-neutral-border); color: var(--status-neutral-text); }
   .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  button { font: inherit; font-size: 14px; height: 40px; padding: 0 18px; border-radius: 8px; cursor: pointer; }
+  button { font: inherit; font-size: var(--text-body-size); font-weight: var(--weight-medium); height: var(--control-md); padding: 0 var(--space-4); border-radius: var(--radius-md); cursor: pointer; }
   .b-primary { border: none; background: var(--color-primary); color: var(--color-text-on-primary); }
   .b-primary:hover { background: var(--color-primary-hover); } .b-primary:active { background: var(--color-primary-active); }
   .b-secondary { border: 1px solid var(--color-secondary-border); background: var(--color-secondary-bg); color: var(--color-secondary-text); }
@@ -44,9 +63,9 @@
   .b-reject:hover { background: var(--color-danger-outline-hover); }
   .b-danger { border: none; background: var(--color-danger); color: var(--color-text-on-primary); }
   .b-danger:hover { background: var(--color-danger-hover); }
-  input { font: inherit; height: 40px; width: 100%; max-width: 320px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--color-border-input); border-radius: 8px; color: var(--color-text); background: var(--color-surface); }
+  input { font: inherit; height: var(--control-md); width: 100%; max-width: 320px; box-sizing: border-box; padding: 0 var(--space-3); border: 1px solid var(--color-border-input); border-radius: var(--radius-md); color: var(--color-text); background: var(--color-surface); }
   input::placeholder { color: var(--color-text-muted); }
-  input:focus { outline: none; border-color: var(--color-focus-border); box-shadow: 0 0 0 3px var(--color-focus-ring); }
+  input:focus { outline: none; border-color: var(--color-focus-border); box-shadow: var(--focus-ring); }
   input:disabled { background: var(--color-surface-disabled); border-color: var(--color-border-strong); color: var(--color-text-disabled); }
   .grads { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
   .grads div { height: 96px; border-radius: 10px; color: var(--color-on-gradient); display: flex; align-items: flex-end; padding: 12px; box-sizing: border-box; font-size: 13px; }
@@ -54,7 +73,7 @@
 </head>
 <body>
 <header>
-  <h1>Diclin colors</h1>
+  <h1>Diclin design tokens</h1>
   <p>Live reference for css/tokens.css. Change the file and this page follows.</p>
 </header>
 <main>
@@ -87,6 +106,18 @@
     </div>
   </section>
   <section>
+    <h2>Type</h2>
+    <p class="hint">Inter, three weights, nothing under 12px. Numbers in tables use tabular figures.</p>
+    <div class="type-row"><code><b>display</b>30 / 36 · 600</code><p class="tabular" style="font-size: var(--text-display-size); line-height: var(--text-display-line); font-weight: var(--weight-semibold); letter-spacing: var(--heading-tracking)">1,470.00 JD</p></div>
+    <div class="type-row"><code><b>h1</b>24 / 32 · 600</code><p style="font-size: var(--text-h1-size); line-height: var(--text-h1-line); font-weight: var(--weight-semibold); letter-spacing: var(--heading-tracking)">Appointments</p></div>
+    <div class="type-row"><code><b>h2</b>20 / 28 · 600</code><p style="font-size: var(--text-h2-size); line-height: var(--text-h2-line); font-weight: var(--weight-semibold); letter-spacing: var(--heading-tracking)">Waiting for approval</p></div>
+    <div class="type-row"><code><b>h3</b>16 / 24 · 600</code><p style="font-size: var(--text-h3-size); line-height: var(--text-h3-line); font-weight: var(--weight-semibold)">Room 2 · Dr. Layla Hassan</p></div>
+    <div class="type-row"><code><b>body-lg</b>16 / 24 · 400</code><p style="font-size: var(--text-body-lg-size); line-height: var(--text-body-lg-line); color: var(--color-text)">Your appointment is tomorrow at 10:30. Press “I've arrived” when you reach the clinic.</p></div>
+    <div class="type-row"><code><b>body</b>14 / 20 · 400</code><p class="tabular" style="font-size: var(--text-body-size); line-height: var(--text-body-line); color: var(--color-text)">Sara Mohammad · Filling on tooth 36 · checked in at 09:42</p></div>
+    <div class="type-row"><code><b>small</b>13 / 18 · 500</code><p style="font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: var(--weight-medium); color: var(--color-text-secondary)">Phone number · Last visit · Balance</p></div>
+    <div class="type-row"><code><b>caption</b>12 / 16 · 400</code><p class="tabular" style="font-size: var(--text-caption-size); line-height: var(--text-caption-line); color: var(--color-text-muted)">Updated 2 min ago · INV-20261202-0011</p></div>
+  </section>
+  <section>
     <h2>Buttons and fields</h2>
     <p class="hint">One primary button per screen. Reject is outlined next to approve.</p>
     <div class="row" style="margin-bottom: 16px">
@@ -103,6 +134,43 @@
     </div>
   </section>
   <section>
+    <h2>Spacing and sizes</h2>
+    <p class="hint">One 4px scale, four corners, shadows only on layers that float over the page.</p>
+    <div style="margin-bottom: var(--space-6)">
+      <div class="sp-row"><code>--space-1</code><span>4</span><div class="sp-bar" style="width: var(--space-1)"></div></div>
+      <div class="sp-row"><code>--space-2</code><span>8</span><div class="sp-bar" style="width: var(--space-2)"></div></div>
+      <div class="sp-row"><code>--space-3</code><span>12</span><div class="sp-bar" style="width: var(--space-3)"></div></div>
+      <div class="sp-row"><code>--space-4</code><span>16</span><div class="sp-bar" style="width: var(--space-4)"></div></div>
+      <div class="sp-row"><code>--space-5</code><span>20</span><div class="sp-bar" style="width: var(--space-5)"></div></div>
+      <div class="sp-row"><code>--space-6</code><span>24</span><div class="sp-bar" style="width: var(--space-6)"></div></div>
+      <div class="sp-row"><code>--space-8</code><span>32</span><div class="sp-bar" style="width: var(--space-8)"></div></div>
+      <div class="sp-row"><code>--space-10</code><span>40</span><div class="sp-bar" style="width: var(--space-10)"></div></div>
+      <div class="sp-row"><code>--space-12</code><span>48</span><div class="sp-bar" style="width: var(--space-12)"></div></div>
+      <div class="sp-row"><code>--space-16</code><span>64</span><div class="sp-bar" style="width: var(--space-16)"></div></div>
+    </div>
+    <div class="demo-row">
+      <div><div class="demo-box" style="border-radius: var(--radius-sm)">--radius-sm</div><p class="demo-label">badges</p></div>
+      <div><div class="demo-box" style="border-radius: var(--radius-md)">--radius-md</div><p class="demo-label">buttons, fields</p></div>
+      <div><div class="demo-box" style="border-radius: var(--radius-lg)">--radius-lg</div><p class="demo-label">cards, drawers</p></div>
+      <div><div class="demo-box" style="border-radius: var(--radius-full); height: 40px">--radius-full</div><p class="demo-label">chips, avatars</p></div>
+    </div>
+    <div class="demo-row on-page">
+      <div><div class="demo-box" style="background: var(--color-surface); border-color: var(--color-border); border-radius: var(--radius-lg)">Card: border</div><p class="demo-label">in the page</p></div>
+      <div><div class="demo-box" style="background: var(--color-surface); border: none; border-radius: var(--radius-lg); box-shadow: var(--shadow-popover)">--shadow-popover</div><p class="demo-label">menus, bell</p></div>
+      <div><div class="demo-box" style="background: var(--color-surface); border: none; border-radius: var(--radius-lg); box-shadow: var(--shadow-overlay)">--shadow-overlay</div><p class="demo-label">drawers, dialogs</p></div>
+    </div>
+    <div class="demo-row">
+      <div><button class="b-primary" style="height: var(--control-sm); font-size: var(--text-small-size)">Approve</button><p class="demo-label">--control-sm</p></div>
+      <div><button class="b-primary">New appointment</button><p class="demo-label">--control-md</p></div>
+      <div><button class="b-primary" style="height: var(--control-lg); font-size: var(--text-body-lg-size); padding: 0 var(--space-5)">Sign in</button><p class="demo-label">--control-lg</p></div>
+    </div>
+  </section>
+  <section>
+    <h2>Icons</h2>
+    <p class="hint">Tabler Icons outline, from icons/icons.svg. They take the color of the text around them.</p>
+    <div class="icon-grid" id="icon-grid"></div>
+  </section>
+  <section>
     <h2>Gradients</h2>
     <p class="hint">Only these three. Tables and forms stay flat.</p>
     <div class="grads">
@@ -113,6 +181,22 @@
   </section>
 </main>
 <script>
+  // Icons: read every symbol id from the sprite and show it with its name.
+  fetch('../icons/icons.svg').then(function (response) { return response.text(); }).then(function (spriteText) {
+    var iconGrid = document.getElementById('icon-grid');
+    var iconIds = spriteText.match(/id="i-[a-z0-9-]+"/g) || [];
+    iconIds.forEach(function (match) {
+      var iconId = match.slice(4, -1);
+      var cell = document.createElement('div');
+      cell.className = 'icon-cell';
+      cell.innerHTML = '<svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#' + iconId + '"></use></svg>';
+      var label = document.createElement('span');
+      label.textContent = iconId.slice(2);
+      cell.append(label);
+      iconGrid.append(cell);
+    });
+  });
+
   document.querySelectorAll('[data-tokens]').forEach(function (grid) {
     var css = getComputedStyle(document.documentElement);
     grid.dataset.tokens.split(' ').forEach(function (name) {

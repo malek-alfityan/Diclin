@@ -1,10 +1,14 @@
 /* =====================================================================
-   Diclin design tokens — colors and gradients (phase 1, light theme)
+   Diclin design tokens — colors, gradients (phase 1), type (3.1), sizes (3.2),
+   icons and motion (3.5)
 
-   Three layers. Pages and components use ONLY layer 2 and 3.
-     1. Palette   --blue-*, --slate-*, --green-*, ...   raw hex values
-     2. Roles     --color-*, --status-*, --chart-*      what a color is FOR
-     3. Gradients --gradient-*
+   Six layers. Pages and components use ONLY layers 2 to 6.
+     1. Palette    --blue-*, --slate-*, --green-*, ...   raw hex values
+     2. Roles      --color-*, --status-*, --chart-*      what a color is FOR
+     3. Gradients  --gradient-*
+     4. Type       --font-*, --text-*-size / -line, --weight-*
+     5. Sizes      --space-*, --radius-*, --shadow-*, --control-*, layout sizes, --z-*
+     6. Motion     --duration-*, --ease-standard, --icon-*
 
    Rules (checked against WCAG 2.1 AA — 4.5:1 text, 3:1 UI parts):
      - White text only on --blue-700 / 800 / 900 and on status "solid".
@@ -18,7 +22,50 @@
 
    Dark mode is deferred. When it comes, it only redefines layer 2
    under :root[data-theme="dark"]; no page or component changes.
+
+   Type rules:
+     - Inter only, self-hosted (../fonts, SIL Open Font License 1.1).
+     - Three weights: 400 text, 500 labels and buttons, 600 headings and big numbers.
+     - Nothing smaller than 12px. Staff body 14px, patient body 16px
+       (iOS zooms into inputs under 16px).
+     - Times, amounts, invoice numbers and phones use tabular numbers
+       (font-variant-numeric: var(--numeric-tabular)) so columns line up.
+
+   Size rules:
+     - Every gap and padding comes from the 4px --space-* scale. No 7px, no 15px.
+     - Four corners only: sm badges, md buttons and fields, lg cards / drawers /
+       dialogs, full chips and avatars.
+     - Cards in the page get a border, never a shadow. Shadows mark layers that
+       float over the page (popover, drawer, dialog, toast).
+     - Controls are 40px (staff), 32px inside table rows, 48px for the patient
+       app and sign-in. On touch screens they grow to 44px (see the media query
+       at the end of this file).
+     - Breakpoints (CSS variables cannot be used inside @media, so use these
+       numbers): phone < 640px, tablet 640–1023px, desktop 1024–1439px,
+       wide >= 1440px. Staff is desktop-first, the patient app phone-first.
    ===================================================================== */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/Inter-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/Inter-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/Inter-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   /* ---------- 1. Palette ---------- */
@@ -184,4 +231,111 @@
   --gradient-topbar: linear-gradient(90deg, var(--blue-800), var(--blue-700)); /* top bar; dark at the start (left, the UI is LTR) */
   --gradient-hero:   linear-gradient(135deg, var(--blue-800), var(--blue-700)); /* the ONE highlighted stat card */
   --gradient-login:  linear-gradient(135deg, var(--blue-900) 0%, var(--blue-800) 55%, var(--blue-700) 100%); /* login side panel */
+
+  /* ---------- 4. Type ---------- */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --weight-regular:  400;  /* text */
+  --weight-medium:   500;  /* labels, table headers, buttons */
+  --weight-semibold: 600;  /* headings, big numbers */
+
+  --numeric-tabular: tabular-nums;      /* times, amounts, IDs, phones */
+  --heading-tracking: -0.01em;          /* 20px and up */
+
+  /* size / line height (px) */
+  --text-display-size: 30px;  --text-display-line: 36px;  /* big numbers: cash totals, dashboard cards */
+  --text-h1-size:      24px;  --text-h1-line:      32px;  /* page title */
+  --text-h2-size:      20px;  --text-h2-line:      28px;  /* section title */
+  --text-h3-size:      16px;  --text-h3-line:      24px;  /* card / drawer title */
+  --text-body-lg-size: 16px;  --text-body-lg-line: 24px;  /* patient app body, all form inputs on phones */
+  --text-body-size:    14px;  --text-body-line:    20px;  /* staff app body, table cells */
+  --text-small-size:   13px;  --text-small-line:   18px;  /* labels, table headers */
+  --text-caption-size: 12px;  --text-caption-line: 16px;  /* badges, hints, timestamps */
+
+  /* ---------- 5. Sizes ---------- */
+
+  /* Spacing: one 4px scale */
+  --space-1:  4px;   /* icon to its text */
+  --space-2:  8px;   /* inside buttons and badges */
+  --space-3:  12px;  /* between buttons, list items */
+  --space-4:  16px;  /* card padding, page padding on phones */
+  --space-5:  20px;  /* drawer and dialog padding */
+  --space-6:  24px;  /* between sections, page padding on desktop */
+  --space-8:  32px;  /* large section gaps */
+  --space-10: 40px;  /* empty states */
+  --space-12: 48px;  /* sign-in panel */
+  --space-16: 64px;  /* hero spacing */
+
+  /* Corners */
+  --radius-sm:   6px;    /* badges, small chips */
+  --radius-md:   8px;    /* buttons, fields, menu items */
+  --radius-lg:   12px;   /* cards, drawers, dialogs, popovers */
+  --radius-full: 999px;  /* family switcher chips, avatars, counters */
+
+  /* Shadows: floating layers only, tinted with the brand navy (blue-900) */
+  --shadow-popover: 0 4px 12px rgb(0 31 63 / 0.10), 0 1px 3px rgb(0 31 63 / 0.08);  /* menus, notification bell */
+  --shadow-overlay: 0 12px 32px rgb(0 31 63 / 0.16), 0 2px 6px rgb(0 31 63 / 0.08); /* drawers, dialogs, toasts */
+  --backdrop:       rgb(0 31 63 / 0.40);                                            /* page dimming behind a dialog */
+  --focus-ring:     0 0 0 3px var(--color-focus-ring);
+
+  /* Controls */
+  --control-sm: 32px;  /* actions inside table rows */
+  --control-md: 40px;  /* staff default: buttons, fields, selects */
+  --control-lg: 48px;  /* patient app, sign-in */
+  --touch-min:  44px;  /* smallest tap target on touch screens */
+  --table-row:  48px;
+
+  /* Layout */
+  --sidebar-width:           240px;
+  --sidebar-width-collapsed: 72px;   /* icons only, under 1024px */
+  --topbar-height:           64px;
+  --bottombar-height:        64px;   /* patient tab bar on phones, plus env(safe-area-inset-bottom) */
+  --drawer-width:            480px;
+  --drawer-width-wide:       640px;  /* booking, today's services */
+  --dialog-width:            400px;  /* confirm */
+  --dialog-width-form:       520px;  /* short forms */
+  --content-max-patient:     720px;
+  --content-max-staff:       1440px;
+  --bottombar-orb-overhang:  22px;   /* the "valley" circle rises this far above the patient tab bar */
+
+  /* Stacking order, bottom to top */
+  --z-sidebar: 10;
+  --z-topbar:  20;
+  --z-popover: 30;
+  --z-drawer:  40;
+  --z-dialog:  50;
+  --z-toast:   60;
+
+  /* ---------- 6. Icons and motion ---------- */
+
+  /* Tabler Icons (outline), one SVG sprite: icons/icons.svg. Color = currentColor. */
+  --icon-sm: 16px;      /* in text, badges */
+  --icon-md: 20px;      /* buttons, sidebar, fields */
+  --icon-lg: 24px;      /* patient tab bar, empty states */
+  --icon-stroke: 1.75;
+
+  /* One easing curve for everything: starts fast, settles gently. */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 120ms;  /* hover, press, toggles */
+  --duration-base: 200ms;  /* menus, toasts, dialogs, tab bar hide/show */
+  --duration-slow: 280ms;  /* drawer slide, tab bar valley + orb */
+}
+
+/* Touch screens: every control is at least 44px tall. */
+@media (pointer: coarse) {
+  :root {
+    --control-sm: 44px;
+    --control-md: 44px;
+  }
+}
+
+/* People who asked their device for less motion get none:
+   things still change, they just don't slide or fade. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
 }

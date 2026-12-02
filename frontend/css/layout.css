@@ -1,0 +1,573 @@
+/* =====================================================================
+   layout.css — the three fixed shells every page lives in (phase 3.3).
+   The markup is written by js/shell/staff-shell.js and patient-shell.js;
+   sign-in, public schedule and error pages use the static shells below.
+
+     1. Staff shell    navy sidebar (left) + gradient top bar + page
+                       ≥1024 full sidebar 240 · 640–1023 icons only 72 ·
+                       <640 sidebar slides in from a menu button
+     2. Page header    h1 on the left, ONE primary action on the right
+     3. Patient shell  white top bar + content 720 wide; on phones a bottom
+                       tab bar with the "valley" and floating circle, hidden
+                       while scrolling down, back on the slightest scroll up
+     4. Auth / public  sign-in split screen, public schedule, error page
+
+   Load it LAST (tokens → base → components → layout): the shells adjust a few
+   components (the menu button, the bell), so these rules must win.
+
+   Breakpoints (numbers, CSS variables can't be used in @media):
+     phone < 640 · tablet 640–1023 · desktop ≥ 1024
+   ===================================================================== */
+
+/* ---------- 1. Staff shell ---------- */
+.staff-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sidebar);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: var(--sidebar-width);
+  height: 100vh;
+  flex-shrink: 0;
+  padding: var(--space-4) var(--space-3);
+  overflow-y: auto;
+  background: var(--color-sidebar-bg);
+  scrollbar-width: thin;
+  scrollbar-color: var(--blue-800) transparent;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2) var(--space-5);
+  color: var(--white);
+  text-decoration: none;
+}
+.sidebar-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--blue-800);
+  color: var(--color-sidebar-mark);
+  flex-shrink: 0;
+}
+.sidebar-brand-name {
+  font-size: var(--text-h3-size);
+  font-weight: var(--weight-semibold);
+}
+.sidebar-brand-sub {
+  display: block;
+  color: var(--color-sidebar-subtitle);
+  font-size: var(--text-caption-size);
+  font-weight: var(--weight-regular);
+}
+
+.nav-group-label {
+  padding: var(--space-4) var(--space-3) var(--space-1);
+  color: var(--color-sidebar-subtitle);
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-sidebar-item);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+.nav-item:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: var(--white);
+}
+.nav-item[aria-current="page"] {
+  background: var(--color-sidebar-item-active-bg);
+  color: var(--color-sidebar-item-active);
+  box-shadow: inset 3px 0 0 var(--color-sidebar-mark);
+}
+.nav-item:focus-visible {
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+.nav-item .counter {
+  margin-left: auto;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: var(--space-4);
+  color: var(--color-sidebar-subtitle);
+  font-size: var(--text-caption-size);
+}
+
+.staff-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-topbar);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--topbar-height);
+  padding: 0 var(--space-6);
+  background: var(--gradient-topbar);
+  color: var(--color-on-gradient);
+}
+.topbar-menu {
+  display: none;
+  background: transparent;
+  border-color: rgb(255 255 255 / 0.35);
+  color: var(--white);
+}
+.topbar-menu:hover { background: rgb(255 255 255 / 0.1); }
+.topbar-date {
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+.topbar-search {
+  flex: 1;
+  max-width: 420px;
+  margin: 0 auto;
+}
+.topbar-search .input {
+  background: rgb(255 255 255 / 0.12);
+  border-color: rgb(255 255 255 / 0.35);
+  color: var(--white);
+}
+.topbar-search .input::placeholder { color: var(--blue-200); }
+.topbar-search .input:focus {
+  background: var(--color-surface);
+  border-color: var(--color-surface);
+  color: var(--color-text);
+}
+.topbar-search .input:focus::placeholder { color: var(--color-text-muted); }
+.topbar-search > .icon { color: var(--blue-200); }
+.topbar-search:focus-within > .icon { color: var(--color-text-muted); }
+.topbar-search-results {
+  left: 0;
+  right: 0;
+  top: calc(100% + var(--space-1));
+}
+.topbar-account {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.account-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--white);
+  text-align: left;
+}
+.account-button:hover { background: rgb(255 255 255 / 0.1); }
+.account-name { font-weight: var(--weight-medium); line-height: 1.2; }
+.account-role { display: block; color: var(--color-on-gradient-secondary); font-size: var(--text-caption-size); }
+.topbar-account .menu { right: 0; top: calc(100% + var(--space-2)); }
+
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max-staff);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* Tablet: icons-only sidebar; the label becomes a tooltip-like title. */
+@media (max-width: 1023px) {
+  .sidebar {
+    width: var(--sidebar-width-collapsed);
+    padding: var(--space-4) var(--space-2);
+    align-items: center;
+  }
+  .sidebar-brand { padding: var(--space-1) 0 var(--space-5); }
+  .sidebar-brand-text,
+  .nav-group-label,
+  .sidebar-footer,
+  .nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .nav-item {
+    justify-content: center;
+    width: 48px;
+    padding: 0;
+  }
+  .nav-item .counter {
+    position: absolute;
+    top: 4px;
+    right: 2px;
+    min-width: 16px;
+    height: 16px;
+    font-size: 10px;
+    padding: 0 4px;
+  }
+  .account-text { display: none; }
+}
+
+/* Phone: the sidebar slides in from the left behind a menu button. */
+@media (max-width: 639px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: var(--z-drawer);
+    width: min(280px, 85vw);
+    padding: var(--space-4) var(--space-3);
+    align-items: stretch;
+    transform: translateX(-100%);
+    transition: transform var(--duration-slow) var(--ease-standard);
+  }
+  .sidebar.is-open { transform: none; box-shadow: var(--shadow-overlay); }
+  .sidebar-brand-text,
+  .nav-group-label,
+  .sidebar-footer,
+  .nav-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
+  .nav-item { justify-content: flex-start; width: auto; padding: 0 var(--space-3); }
+  .nav-item .counter { position: static; margin-left: auto; }
+  .sidebar-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-drawer) - 1);
+    background: var(--backdrop);
+  }
+  .topbar { padding: 0 var(--space-4); gap: var(--space-3); }
+  .topbar-menu { display: inline-flex; }
+  .topbar-date { display: none; }
+  .topbar-search { max-width: none; }
+  .page { padding: var(--space-4); gap: var(--space-4); }
+}
+
+/* ---------- 2. Page header ---------- */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+}
+.page-header-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.page-subtitle {
+  color: var(--color-text-secondary);
+}
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+@media (max-width: 639px) {
+  .page-actions { width: 100%; }
+  .page-actions .btn-primary { flex: 1; }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Flex children may shrink below their content (wide tables scroll in their box). */
+.page > *,
+.section > *,
+.patient-page > * {
+  min-width: 0;
+}
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* ---------- 3. Patient shell ---------- */
+.patient-topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-topbar);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--topbar-height);
+  padding: 0 var(--space-4);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+.patient-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-heading);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-h3-size);
+  text-decoration: none;
+}
+.patient-brand .icon { color: var(--color-primary); }
+.patient-links {
+  display: none;
+  align-self: stretch;
+  gap: var(--space-6);
+  margin-left: var(--space-8);
+}
+.patient-link {
+  display: flex;
+  align-items: center;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body-size);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  box-shadow: inset 0 -2px 0 transparent;
+}
+.patient-link:hover { color: var(--color-text); }
+.patient-link[aria-current="page"] {
+  color: var(--color-primary);
+  box-shadow: inset 0 -2px 0 var(--color-primary);
+}
+.patient-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+  position: relative;
+}
+.bell-button,
+.account-avatar-button {
+  position: relative;
+  border-color: transparent;
+  background: transparent;
+}
+.bell-button:hover,
+.account-avatar-button:hover {
+  background: var(--color-surface-hover);
+}
+.bell-button .counter {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  font-size: 10px;
+}
+
+.patient-page {
+  width: 100%;
+  max-width: var(--content-max-patient);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4)
+           calc(var(--bottombar-height) + var(--bottombar-orb-overhang) + var(--space-4) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Bottom tab bar with the valley (phones only). */
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-topbar);
+  height: calc(var(--bottombar-height) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+.tabbar.is-hidden {
+  transform: translateY(calc(100% + var(--bottombar-orb-overhang) + 8px));
+}
+.tabbar-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.tabbar-bg path {
+  fill: var(--color-surface);
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+.tabbar-bg-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: env(safe-area-inset-bottom);
+  background: var(--color-surface);
+}
+.tabbar-orb {
+  position: absolute;
+  top: calc(-1 * var(--bottombar-orb-overhang));
+  left: 0;
+  width: 25%;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+.tabbar-orb span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--gradient-hero);
+  color: var(--white);
+  box-shadow: 0 6px 14px rgb(0 31 63 / 0.25);
+}
+.tabbar-item {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--color-text-muted);
+  font-size: var(--text-caption-size);
+  line-height: 14px;
+  text-decoration: none;
+}
+.tabbar-item .icon {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+.tabbar-item[aria-current="page"] {
+  justify-content: flex-end;
+  padding-bottom: 10px;
+  color: var(--color-primary);
+  font-weight: var(--weight-semibold);
+}
+.tabbar-item[aria-current="page"] .icon { display: none; }
+.tabbar-item:focus-visible { box-shadow: inset 0 0 0 3px var(--color-focus-ring); }
+
+/* Desktop / tablet: links in the top bar, no tab bar. */
+@media (min-width: 640px) {
+  .patient-links { display: flex; }
+  .tabbar { display: none; }
+  .patient-page { padding: var(--space-6); }
+  .patient-topbar { padding: 0 var(--space-6); }
+}
+
+/* Family switcher sits right under the top bar. */
+.family-switcher {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* ---------- 4. Auth, public and error pages ---------- */
+.auth-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--color-surface);
+}
+.auth-form-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-12) var(--space-6);
+}
+.auth-form {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.auth-brand-side {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-12);
+  background: var(--gradient-login);
+  color: var(--color-on-gradient);
+}
+.auth-brand-side p { color: var(--color-on-gradient-secondary); }
+@media (max-width: 899px) {
+  .auth-shell { grid-template-columns: 1fr; }
+  .auth-brand-side { display: none; }
+  .auth-form-side { padding: var(--space-8) var(--space-4); align-items: flex-start; }
+}
+
+.public-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--topbar-height);
+  padding: 0 var(--space-6);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+.public-page {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+@media (max-width: 639px) {
+  .public-topbar { padding: 0 var(--space-4); }
+  .public-page { padding: var(--space-4); }
+}
+
+.center-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+}

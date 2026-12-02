@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff shell demo</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/layout.css">
+</head>
+<body>
+<!-- Demo of the staff frame with a made-up user (no API). ?role=Secretary|Dentist|HeadDentist|Admin -->
+<main id="main" class="page">
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Queue</h1>
+      <p class="page-subtitle">Demo of the staff shell · <span id="role-links"></span></p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-secondary" type="button" id="refresh">Refresh</button>
+      <button class="btn btn-primary" type="button">Check in walk-in</button>
+    </div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" type="button">All dentists</button>
+    <button class="tab" role="tab" aria-selected="false" type="button">Dr. Layla Hassan</button>
+    <button class="tab" role="tab" aria-selected="false" type="button">Dr. Omar Salem</button>
+  </div>
+  <div class="card"><div class="empty-state">
+    <h3 class="empty-state-title">No one is waiting</h3>
+    <p class="empty-state-text">Patients appear here when they arrive. Press “/” to jump to the patient search.</p>
+  </div></div>
+</main>
+<script type="module">
+  import { renderStaffShell, setNavCounter } from '../js/shell/staff-shell.js';
+  import { h } from '../js/ui/dom.js';
+  import { showToast } from '../js/ui/toast.js';
+
+  const role = new URLSearchParams(location.search).get('role') || 'Secretary';
+  const users = {
+    Secretary: { fullName: 'Salma Ahmad', role: 'Secretary' },
+    Dentist: { fullName: 'Layla Hassan', role: 'Dentist', isHeadDentist: false },
+    HeadDentist: { fullName: 'Omar Salem', role: 'Dentist', isHeadDentist: true },
+    Admin: { fullName: 'Malek Admin', role: 'Admin' },
+  };
+  const active = { Secretary: 'queue', Dentist: 'myDay', HeadDentist: 'myDay', Admin: 'queue' }[role];
+  renderStaffShell({ user: users[role], active });
+  // Demo only: the logo normally opens the role's real home page; keep it on this demo.
+  document.querySelector('.sidebar-brand').href = `?role=${role}`;
+  setNavCounter('appointments', 3);
+  setNavCounter('purchaseOrders', 2);
+  setNavCounter('invoices', 2);
+
+  document.getElementById('role-links').append(...Object.keys(users).flatMap((key, index) => [
+    index ? ' · ' : '', h('a', { href: `?role=${key}` }, key)]));
+  document.getElementById('refresh').addEventListener('click', () => showToast('Queue updated'));
+  window.addEventListener('diclin:open-account', () => showToast('My account would open here'));
+</script>
+</body>
+</html>

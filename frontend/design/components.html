@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diclin components</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/layout.css">
+<style>
+  /* Gallery-only layout; real pages never add styles like these. */
+  .gallery { max-width: 1100px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-16); display: flex; flex-direction: column; gap: var(--space-6); }
+  .gallery-header { background: var(--gradient-topbar); color: var(--color-on-gradient); padding: var(--space-6) var(--space-8); }
+  .gallery-header h1 { color: var(--color-on-gradient); }
+  .gallery-header p { color: var(--color-on-gradient-secondary); margin-top: var(--space-1); }
+  .gallery-header a { color: var(--white); }
+  .demo { display: flex; flex-direction: column; gap: var(--space-4); }
+  .demo-label { font-size: var(--text-caption-size); color: var(--color-text-muted); margin-bottom: var(--space-2); }
+  .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); }
+</style>
+</head>
+<body>
+<header class="gallery-header">
+  <h1>Diclin components</h1>
+  <p>Every shared component, built from css/components.css and js/ui. Shell demos:
+    <a href="staff-shell.html">staff</a> · <a href="patient-shell.html">patient</a> · <a href="tokens.html">tokens</a></p>
+</header>
+<main class="gallery" id="main">
+
+  <section class="card demo">
+    <h2>Buttons</h2>
+    <div>
+      <p class="demo-label">Six types · one primary per screen</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button">New appointment</button>
+        <button class="btn btn-secondary" type="button">Export</button>
+        <button class="btn btn-ghost" type="button">View all</button>
+        <button class="btn btn-approve" type="button">Approve</button>
+        <button class="btn btn-reject" type="button">Reject</button>
+        <button class="btn btn-danger" type="button">Delete item</button>
+      </div>
+    </div>
+    <div>
+      <p class="demo-label">Sizes, icon, loading, disabled</p>
+      <div class="btn-row" id="button-states"></div>
+    </div>
+  </section>
+
+  <section class="card demo">
+    <h2>Fields</h2>
+    <form class="form-grid" id="demo-form" novalidate></form>
+    <div class="btn-row">
+      <button class="btn btn-secondary" type="button" id="show-errors">Show errors</button>
+      <span class="text-small text-secondary">Errors clear on the first edit.</span>
+    </div>
+    <div class="btn-row">
+      <label class="check"><input type="checkbox" checked> Remember this device</label>
+      <label class="check"><input type="radio" name="receive" checked> Full receive</label>
+      <label class="check"><input type="radio" name="receive"> Partial receive</label>
+      <label class="switch"><input type="checkbox" role="switch" checked> Head dentist</label>
+    </div>
+  </section>
+
+  <section class="card demo">
+    <h2>Badges, counters, avatars</h2>
+    <div class="btn-row">
+      <span class="badge badge-warning">Pending approval</span>
+      <span class="badge badge-success">Approved</span>
+      <span class="badge badge-info">In treatment</span>
+      <span class="badge badge-neutral">Waiting</span>
+      <span class="badge badge-danger">Unpaid</span>
+      <span class="counter">3</span>
+      <span class="counter counter-urgent">2</span>
+      <span class="avatar">SM</span>
+      <span class="avatar avatar-sm">A</span>
+    </div>
+  </section>
+
+  <section class="demo">
+    <h2>Stat cards</h2>
+    <div class="stat-grid">
+      <div class="stat-card stat-card-hero"><span class="stat-card-label">Today's cash</span><span class="stat-card-value">470.00 JD</span><span class="stat-card-note">12 payments</span></div>
+      <div class="stat-card"><span class="stat-card-label">Waiting now</span><span class="stat-card-value">4</span><span class="stat-card-note">~25 min average</span></div>
+      <div class="stat-card"><span class="stat-card-label">To approve</span><span class="stat-card-value">3</span><span class="stat-card-note">booking requests</span></div>
+      <div class="stat-card"><span class="stat-card-label">Rooms free</span><span class="stat-card-value">1</span><span class="stat-card-note">of 3</span></div>
+    </div>
+  </section>
+
+  <section class="card demo">
+    <h2>Tabs and chips</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" type="button">All</button>
+      <button class="tab" role="tab" aria-selected="false" type="button">With balance</button>
+      <button class="tab" role="tab" aria-selected="false" type="button">To review <span class="counter">2</span></button>
+    </div>
+    <div class="chip-row">
+      <button class="chip chip-filter" aria-pressed="true" type="button">Pending · 3</button>
+      <button class="chip chip-filter" aria-pressed="false" type="button">Approved</button>
+      <button class="chip chip-person" aria-pressed="true" type="button">All</button>
+      <button class="chip chip-person" aria-pressed="false" type="button">Me</button>
+      <button class="chip chip-person" aria-pressed="false" type="button">Omar</button>
+    </div>
+  </section>
+
+  <section class="demo">
+    <h2>Table</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr>
+          <th aria-sort="ascending"><button class="table-sort" type="button">Patient <span id="sort-icon"></span></button></th>
+          <th>Phone</th><th>Last visit</th><th>Balance</th><th><span class="visually-hidden">Actions</span></th>
+        </tr></thead>
+        <tbody id="demo-rows"></tbody>
+      </table>
+      <div class="pagination"><span>1–20 of 248</span><div class="pagination-pages" id="demo-pages"></div></div>
+    </div>
+    <p class="demo-label">Phones: the same rows as cards</p>
+    <div class="list-cards" style="max-width: 360px">
+      <a class="list-card" href="#"><span class="list-card-top">Sara Mohammad <span class="badge badge-danger">70.00 JD</span></span><span class="list-card-sub">0787654321 · last visit 1 Dec</span></a>
+    </div>
+  </section>
+
+  <section class="demo-grid">
+    <div class="card demo">
+      <h2>Read-only details</h2>
+      <dl class="details">
+        <dt>Patient no.</dt><dd>1042</dd>
+        <dt>Date of birth</dt><dd>20 May 1995 · 31 yrs</dd>
+        <dt>Notifications</dt><dd>Same as phone</dd>
+        <dt>Guardian of</dt><dd><a href="#">Omar</a>, <a href="#">Sara</a></dd>
+      </dl>
+    </div>
+    <div class="card demo">
+      <h2>Overlays and messages</h2>
+      <div class="btn-row" id="overlay-buttons"></div>
+    </div>
+  </section>
+
+  <section class="demo">
+    <h2>Banners</h2>
+    <div class="banner banner-warning" id="banner-archived"></div>
+    <div class="banner banner-info" id="banner-info"></div>
+  </section>
+
+  <section class="demo-grid">
+    <div class="card demo">
+      <h2>Loading</h2>
+      <div>
+        <div class="skeleton-row"><span class="skeleton skeleton-circle"></span><span class="skeleton" style="flex: 1"></span><span class="skeleton" style="width: 70px"></span></div>
+        <div class="skeleton-row"><span class="skeleton skeleton-circle"></span><span class="skeleton" style="flex: 1"></span><span class="skeleton" style="width: 70px"></span></div>
+        <div class="skeleton-row"><span class="skeleton skeleton-circle"></span><span class="skeleton" style="flex: 1"></span><span class="skeleton" style="width: 70px"></span></div>
+      </div>
+    </div>
+    <div class="card"><div class="empty-state" id="empty-demo"></div></div>
+  </section>
+</main>
+
+<script type="module">
+  import { h } from '../js/ui/dom.js';
+  import { icon } from '../js/ui/icons.js';
+  import { field, passwordField, showFieldErrors, clearFieldErrors, withLoading } from '../js/ui/forms.js';
+  import { showToast } from '../js/ui/toast.js';
+  import { confirmDialog, reasonDialog, formDialog } from '../js/ui/dialog.js';
+  import { openDrawer } from '../js/ui/drawer.js';
+  import { attachMenu } from '../js/ui/menu.js';
+  import { formatMoney } from '../js/core/format.js';
+
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  // Buttons: sizes, icon, loading, disabled.
+  const saveButton = h('button', { class: 'btn btn-primary', type: 'button' }, icon('check'), 'Save');
+  saveButton.addEventListener('click', () => withLoading(saveButton, () => wait(1500)));
+  document.getElementById('button-states').append(
+    h('button', { class: 'btn btn-secondary btn-sm', type: 'button' }, 'Approve (sm)'),
+    h('button', { class: 'btn btn-primary btn-lg', type: 'button' }, 'Sign in (lg)'),
+    h('button', { class: 'btn btn-icon', type: 'button', 'aria-label': 'Refresh' }, icon('refresh')),
+    saveButton,
+    h('span', { class: 'text-small text-secondary' }, '← click: loading'),
+    h('button', { class: 'btn btn-primary', type: 'button', disabled: true }, 'Call'),
+    h('span', { class: 'text-small text-secondary' }, 'All rooms are busy'),
+  );
+
+  // Fields.
+  const form = document.getElementById('demo-form');
+  form.append(
+    field({ name: 'phoneNumber', label: 'Phone number', type: 'tel', required: true, placeholder: '0791234567', help: 'Used to sign in.' }),
+    field({ name: 'dentistId', label: 'Dentist', options: [{ value: 1, label: 'Dr. Layla Hassan' }, { value: 2, label: 'Dr. Omar Salem' }] }),
+    passwordField({ name: 'password', label: 'Password', help: '8+ characters with upper, lower, digit and symbol.' }),
+    field({ name: 'medicalHistory', label: 'Medical history', rows: 3, placeholder: 'Allergic to penicillin…' }),
+  );
+  const searchGroup = h('div', { class: 'field' }, h('label', { class: 'field-label', for: 'demo-search' }, 'Search'),
+    h('div', { class: 'input-group' }, icon('search'), h('input', { class: 'input', id: 'demo-search', type: 'search', placeholder: 'Name or phone' })));
+  form.append(searchGroup);
+  form.addEventListener('input', () => clearFieldErrors(form));
+  document.getElementById('show-errors').addEventListener('click', () => showFieldErrors(form, {
+    phoneNumber: 'Enter a 10-digit phone number.',
+    password: 'Use at least 8 characters with a capital letter, a digit and a symbol.',
+  }));
+
+  // Table rows.
+  const rows = [['Ahmad Ali', '0791234567', '1 Dec 2026', 0], ['Sara Mohammad', '0787654321', '1 Dec 2026', 70], ['Khaled Yousef', '0779988776', '14 Nov 2026', 0]];
+  document.getElementById('sort-icon').append(icon('arrow-up', { size: 'sm' }));
+  document.getElementById('demo-rows').append(...rows.map(([name, phone, last, owe]) => h('tr', {},
+    h('td', {}, name), h('td', {}, phone), h('td', {}, last),
+    h('td', {}, h('span', { class: owe ? 'badge badge-danger' : 'badge badge-neutral' }, owe ? formatMoney(owe) : 'None')),
+    h('td', {}, h('div', { class: 'table-actions' }, h('button', { class: 'btn btn-secondary btn-sm', type: 'button' }, 'Open'))))));
+  document.getElementById('demo-pages').append(
+    h('button', { class: 'btn btn-secondary btn-sm', type: 'button', 'aria-label': 'Previous page' }, icon('chevron-left', { size: 'sm' })),
+    h('button', { class: 'btn btn-secondary btn-sm', type: 'button', 'aria-current': 'page' }, '1'),
+    h('button', { class: 'btn btn-secondary btn-sm', type: 'button' }, '2'),
+    h('button', { class: 'btn btn-secondary btn-sm', type: 'button' }, '3'),
+    h('button', { class: 'btn btn-secondary btn-sm', type: 'button', 'aria-label': 'Next page' }, icon('chevron-right', { size: 'sm' })));
+
+  // Overlays.
+  const moreButton = h('button', { class: 'btn btn-secondary', type: 'button' }, 'Menu', icon('chevron-down', { size: 'sm' }));
+  const menuHolder = h('div', { style: 'position: relative; display: inline-block' }, moreButton);
+  attachMenu(moreButton, [
+    { label: 'My account', icon: 'user-circle', onSelect: () => showToast('My account opened') },
+    { label: 'Working hours', icon: 'clock', onSelect: () => showToast('Working hours opened') },
+    'separator',
+    { label: 'Sign out', icon: 'logout', onSelect: () => showToast('Signed out') },
+  ]);
+
+  document.getElementById('overlay-buttons').append(
+    h('button', { class: 'btn btn-secondary', type: 'button', onclick: async () => {
+      const ok = await confirmDialog({ title: 'Approve this appointment?', message: "Sara Mohammad · Tue 2 Dec at 10:30 with Dr. Layla Hassan. She'll get a notification and SMS reminders.", confirmLabel: 'Approve', tone: 'approve' });
+      showToast(ok ? 'Appointment approved' : 'Nothing changed');
+    } }, 'Confirm'),
+    h('button', { class: 'btn btn-secondary', type: 'button', onclick: async () => {
+      const reason = await reasonDialog({ title: 'Reject this request?', reasonLabel: 'Reason (the patient will see it)', placeholder: 'The dentist is away that day…', confirmLabel: 'Reject', cancelLabel: 'Keep request', tone: 'danger' });
+      if (reason) showToast(`Rejected: ${reason}`);
+    } }, 'Confirm + reason'),
+    h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => formDialog({
+      title: 'Record payment', message: 'INV-20261202-0004 · 70.00 JD left to pay',
+      fields: [field({ name: 'amount', label: 'Amount (JD)', type: 'number', required: true, value: '70.00' }),
+               field({ name: 'paymentMethod', label: 'Method', options: [{ value: 'Cash', label: 'Cash' }, { value: 'Card', label: 'Card' }, { value: 'BankTransfer', label: 'Bank transfer' }] })],
+      confirmLabel: 'Record payment',
+      onSubmit: async (f) => {
+        await wait(700);
+        if (Number(f.amount.value) > 70) throw { fields: { amount: "The amount can't be more than 70.00 JD left to pay." } };
+        showToast('Payment recorded');
+        return true;
+      },
+    }) }, 'Amount form'),
+    h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => {
+      let changed = false;
+      const notes = field({ name: 'notes', label: 'Notes', rows: 4 });
+      notes.querySelector('textarea').addEventListener('input', () => { changed = true; });
+      const drawer = openDrawer({
+        title: 'Appointment · Sara Mohammad',
+        body: [h('dl', { class: 'details', style: 'margin-bottom: var(--space-5)' },
+          h('dt', {}, 'When'), h('dd', {}, 'Tue 2 Dec · 10:30'),
+          h('dt', {}, 'Dentist'), h('dd', {}, 'Dr. Layla Hassan'),
+          h('dt', {}, 'Status'), h('dd', {}, h('span', { class: 'badge badge-warning' }, 'Pending approval'))), notes],
+        actions: [h('button', { class: 'btn btn-reject', type: 'button', onclick: () => drawer.close() }, 'Reject'),
+                  h('button', { class: 'btn btn-approve', type: 'button', onclick: () => { drawer.close(); showToast('Appointment approved'); } }, 'Approve')],
+        isDirty: () => changed,
+      });
+    } }, 'Drawer'),
+    h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => showToast('Payment recorded') }, 'Toast'),
+    h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => showToast("Couldn't save. Try again.", { type: 'error', actionLabel: 'Retry', onAction: () => showToast('Saved') }) }, 'Error toast'),
+    menuHolder,
+  );
+
+  // Banners and empty state.
+  document.getElementById('banner-archived').append(icon('alert-triangle'), h('span', { class: 'banner-text' }, 'Archived on 3 Nov 2026. Restore to make changes.'), h('button', { class: 'btn-link', type: 'button' }, 'Restore'));
+  document.getElementById('banner-info').append(icon('info-circle'), h('span', { class: 'banner-text' }, 'Reception already entered 3 services for this visit.'), h('button', { class: 'btn-link', type: 'button' }, 'Review invoice'));
+  document.getElementById('empty-demo').append(
+    h('span', { class: 'empty-state-icon' }, icon('users')),
+    h('h3', { class: 'empty-state-title' }, 'No one is waiting'),
+    h('p', { class: 'empty-state-text' }, 'Patients appear here when they arrive.'),
+    h('button', { class: 'btn btn-secondary', type: 'button' }, icon('plus'), 'Check in a walk-in'));
+</script>
+</body>
+</html>

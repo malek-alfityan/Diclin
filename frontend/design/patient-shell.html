@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Patient shell demo</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/layout.css">
+</head>
+<body>
+<!-- Demo of the patient frame with a made-up user (no API). Open it at phone width:
+     the tab bar links stay on this page (?tab=…) so the valley slide can be seen. -->
+<main id="main" class="patient-page">
+  <div id="family"></div>
+  <h1 id="page-title">My appointments</h1>
+  <p class="text-secondary">Scroll down: the tab bar hides; scroll up a little: it comes back.</p>
+  <div id="cards" class="list-cards"></div>
+</main>
+<script type="module">
+  import { renderPatientShell, renderFamilySwitcher } from '../js/shell/patient-shell.js';
+  import { h } from '../js/ui/dom.js';
+  import { showToast } from '../js/ui/toast.js';
+
+  const tab = new URLSearchParams(location.search).get('tab') || 'appointments';
+  const titles = { appointments: 'My appointments', book: 'Book appointment', record: 'Medical record', bills: 'Bills & payments' };
+  document.getElementById('page-title').textContent = titles[tab];
+
+  renderPatientShell({
+    user: { fullName: 'Ahmad Ali', role: 'Patient' },
+    active: tab,
+    unreadCount: 2,
+    onBell: () => showToast('The notifications popover opens here'),
+    onMyDetails: () => showToast('My details would open here'),
+  });
+
+  // Demo only: keep the tabs on this page so the slide can be watched.
+  document.querySelectorAll('.tabbar-item, .patient-link, .patient-brand').forEach((link) => {
+    const key = ['appointments', 'book', 'record', 'bills'].find((k) => link.href.includes(`patient/${k}.html`));
+    if (key) link.href = `?tab=${key}`;
+  });
+
+  renderFamilySwitcher(document.getElementById('family'),
+    [{ patientId: 1, name: 'Ahmad', isSelf: true }, { patientId: 2, name: 'Omar' }, { patientId: 3, name: 'Sara' }],
+    (patientId) => showToast(patientId ? `Showing patient ${patientId}` : 'Showing everyone'));
+
+  document.getElementById('cards').append(...Array.from({ length: 14 }, (_, index) =>
+    h('a', { class: 'list-card', href: '#' },
+      h('span', { class: 'list-card-top' }, `Appointment ${index + 1}`, h('span', { class: index ? 'badge badge-neutral' : 'badge badge-success' }, index ? 'Completed' : 'Approved')),
+      h('span', { class: 'list-card-sub' }, `Dr. Layla Hassan · ${10 + (index % 8)}:30`))));
+</script>
+</body>
+</html>
