@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoices · Diclin</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/layout.css">
+</head>
+<body>
+<main id="main" class="page">
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Invoices</h1>
+      <p class="page-subtitle" id="page-subtitle">Bills for visits. Record payments here.</p>
+    </div>
+    <div class="page-actions" id="page-actions"></div>
+  </div>
+
+  <section class="section">
+    <div class="tabs" role="tablist" aria-label="Invoices" id="tabs"></div>
+    <div style="display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end">
+      <form class="input-group" role="search" id="search-form" style="flex: 1 1 260px; max-width: 360px">
+        <input class="input" type="search" id="search" placeholder="Patient or invoice number" aria-label="Search invoices">
+      </form>
+      <label class="text-small text-secondary" style="display: flex; align-items: center; gap: var(--space-2)">Dentist
+        <select class="select" id="dentist" style="width: 200px"></select></label>
+      <label class="text-small text-secondary" style="display: flex; align-items: center; gap: var(--space-2)">Date
+        <select class="select" id="period" style="width: 160px">
+          <option value="30">Last 30 days</option>
+          <option value="today">Today</option>
+          <option value="month">This month</option>
+          <option value="any">Any date</option>
+        </select></label>
+    </div>
+    <div id="review-note" hidden class="banner banner-info">
+      <svg class="icon" aria-hidden="true"><use href="icons/icons.svg#i-info-circle"></use></svg>
+      <span class="banner-text">Reception entered these services. The dentist checks the lines and prices, then marks them reviewed. The patient can pay before the review.</span>
+    </div>
+    <div id="list-area"></div>
+  </section>
+</main>
+<script type="module" src="js/pages/invoices.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today's cash · Diclin</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/layout.css">
+</head>
+<body>
+<main id="main" class="page">
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1 id="page-title">Today's cash</h1>
+      <p class="page-subtitle" id="page-subtitle"></p>
+    </div>
+    <div class="page-actions" id="page-actions"></div>
+  </div>
+
+  <section class="section">
+    <div id="period-bar" hidden style="display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end">
+      <div class="chip-row" role="group" aria-label="Period" id="period-chips"></div>
+      <label class="text-small text-secondary" style="display: flex; align-items: center; gap: var(--space-2)">From
+        <input class="input" type="date" id="from-date" style="width: 160px"></label>
+      <label class="text-small text-secondary" style="display: flex; align-items: center; gap: var(--space-2)">To
+        <input class="input" type="date" id="to-date" style="width: 160px"></label>
+    </div>
+    <div class="stat-grid" id="totals"></div>
+    <div class="card q-section">
+      <div class="card-header">
+        <h2 id="list-title">Today's payments</h2>
+        <div class="chip-row" role="group" aria-label="Method" id="method-chips"></div>
+      </div>
+      <div id="list-area"></div>
+    </div>
+    <p class="field-help" id="foot-note"></p>
+  </section>
+</main>
+<script type="module" src="js/pages/cash.js"></script>
+</body>
+</html>

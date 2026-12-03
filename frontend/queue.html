@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queue · Diclin</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/layout.css">
+</head>
+<body>
+<main id="main" class="page">
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Queue</h1>
+      <p class="page-subtitle">Everyone at the clinic today, in order. <span id="updated" aria-live="polite"></span>
+        <button class="btn-link" type="button" id="refresh">Refresh</button></p>
+    </div>
+    <div class="page-actions" id="page-actions"></div>
+  </div>
+
+  <section class="section">
+    <div class="chip-row" role="group" aria-label="Dentist" id="dentist-chips"></div>
+    <div class="room-grid" id="rooms" aria-label="Rooms"></div>
+    <div id="board"></div>
+  </section>
+</main>
+<script type="module" src="js/pages/queue.js"></script>
+</body>
+</html>
