@@ -5,7 +5,7 @@
 //      GET /dentists/{id}/available-slots?date=, GET /appointments/mine (last dentist), POST /appointments/requests.
 //
 // Rules shown in the UI (the backend checks them again):
-//   - the request is "Waiting for approval" until the clinic confirms it (the patient gets a message)
+//   - the request is "Pending" until the clinic confirms it (the patient gets a message)
 //   - only free times are offered: working hours minus bookings minus past times
 //   - days the dentist doesn't work are greyed out; a fully booked day offers the next free day
 //   - 409 "time was just booked" → message + the free times reload
@@ -233,7 +233,7 @@ function buildForm(lastDentistId) {
       const forText = !person || person.isSelf ? 'you' : firstName(person.fullName);
       replaceChildren(box, h('div', { class: 'card success-card', role: 'status' },
         h('strong', { style: 'font-weight: var(--weight-semibold)' }, 'Request sent'),
-        h('span', { class: 'text-small' }, `${saved.dentistName}, ${dayText(saved.date)} at ${formatTime(saved.startTime)}, for ${forText}. The clinic confirms it and you get a message. Until then it shows as "Waiting for approval".`),
+        h('span', { class: 'text-small' }, `${saved.dentistName}, ${dayText(saved.date)} at ${formatTime(saved.startTime)}, for ${forText}. The clinic confirms it and you get a message. Until then it shows as "Pending".`),
         h('a', { class: 'btn btn-secondary', href: 'appointments.html' }, 'See my appointments')));
       showToast('Request sent');
     } catch (error) {
