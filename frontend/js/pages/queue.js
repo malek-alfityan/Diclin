@@ -146,7 +146,7 @@ function waitingSection() {
       ticket.dentistName,
       ticket.appointmentId ? h('span', {}, `· Appointment ${formatTime(ticket.appointmentTime)}`) : h('span', { class: 'badge badge-neutral' }, 'Walk-in'),
       ticket.moveReason ? h('span', { class: 'badge badge-warning', title: ticket.moveReason }, `Moved: ${ticket.moveReason}`) : null]),
-    h('span', { class: 'q-meta' }, `Here since ${clock(ticket.checkedInAt)}`, ticket.estimatedWaitMinutes != null ? h('span', { style: 'display: block' }, `${waitText(ticket.estimatedWaitMinutes)} wait`) : null),
+    h('span', { class: 'q-meta' }, `Here since ${clock(ticket.checkedInAt)}`, ticket.estimatedWaitMinutes != null ? h('span', { style: 'display: block' }, waitText(ticket.estimatedWaitMinutes)) : null),
     h('div', { class: 'q-actions' },
       actionButton('Move', 'btn-ghost', () => openMove(ticket)),
       actionButton('Leave', 'btn-ghost', () => openLeave(ticket)),

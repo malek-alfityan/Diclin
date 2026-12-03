@@ -114,7 +114,7 @@ function waitingCard(inRoom) {
         h('div', {}, h('a', { class: 'q-name', href: `patient.html?id=${ticket.patientId}` }, ticket.patientName),
           h('div', { class: 'q-sub' }, ticket.appointmentId ? `Appointment ${formatTime(ticket.appointmentTime)}` : h('span', { class: 'badge badge-neutral' }, 'Walk-in'),
             ticket.moveReason ? h('span', { class: 'badge badge-warning' }, `Moved: ${ticket.moveReason}`) : null))),
-      h('span', { class: 'q-meta' }, `Here since ${clock(ticket.checkedInAt)}`, ticket.estimatedWaitMinutes != null ? h('span', { style: 'display: block' }, `${waitText(ticket.estimatedWaitMinutes)} wait`) : null),
+      h('span', { class: 'q-meta' }, `Here since ${clock(ticket.checkedInAt)}`, ticket.estimatedWaitMinutes != null ? h('span', { style: 'display: block' }, waitText(ticket.estimatedWaitMinutes)) : null),
       h('div', { class: 'q-actions' }, index === 0
         ? btn(callLabel, 'btn-primary btn-sm', async () => {
           const rooms = preferred ? [preferred] : board.rooms;
