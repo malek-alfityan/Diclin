@@ -68,7 +68,7 @@
 |---|---|---|---|---|---|
 | 7 | `queue.html` | **Queue** | السكرتيرة (الرئيسية)، المدير | قائمة واحدة لكل المرضى مع اسم الطبيب: في الغرف، المنتظرون، بانتظار التأكيد، لم يصلوا بعد، انتهوا اليوم مع فواتيرهم، والغرف. زر Refresh + "Updated 2 min ago". | `GET /queue/board` + إجراءات `/queue/tickets/*`, `/queue/check-in`, `/queue/delay-notice`, `POST /rooms/{id}/status` |
 | 8 | `my-day.html` | **My day** | الطبيب (الرئيسية)، المسؤول | مريض غرفتي (Start / Record visit / Done / Estimate)، من ينتظرني (Call)، مواعيد اليوم، الخطط المفتوحة، فواتير للمراجعة، Delay notice. المسؤول: مبدّل "All dentists". | `GET /dashboards/dentist`, `GET /queue/board?dentistId=` |
-| 9 | `dashboard.html` | **Dashboard** | المدير (الرئيسية، **مع المال**)، المسؤول (بدون مال) | الآن (منتظرون، غرف)، أشياء تنتظر قراراً (طلبات شراء للموافقة، فواتير للمراجعة، نواقص — كل بطاقة رابط)، المال، دخل كل طبيب، مبدّل الفترة. | `GET /dashboards/clinic`, `GET /dashboards/dentist?dentistId=` |
+| 9 | `dashboard.html` | **Dashboard** | المدير (الرئيسية) والمسؤول، **كلاهما مع المال** (قرار صاحب العيادة 4 ديسمبر 2026) | الآن (منتظرون، غرف)، أشياء تنتظر قراراً (طلبات شراء للموافقة، فواتير للمراجعة، نواقص — كل بطاقة رابط)، المال، دخل كل طبيب، مبدّل الفترة. | `GET /dashboards/clinic`, `GET /dashboards/dentist?dentistId=` |
 | 10 | `appointments.html` | **Appointments** | السكرتيرة، الطبيب (مواعيده فقط)، المسؤول، المدير | **اختيار الطبيب فوق الجدول**؛ أسبوع/يوم: "+ Free" ← لوحة الحجز معبّأة (ضغطتان)، المحجوز = اسم + شارة ← تفاصيل الموعد، أيام العطلة "Off". تبويب الطلبات المعلّقة. الطبيب العادي بدون اختيار. | `GET /schedule` (≤31 يوماً) + `GET /appointments`, `POST /appointments`, `PUT /appointments/{id}`, `POST /appointments/{id}/status` |
 | 11 | `patients.html` | **Patients** | كل الطاقم | بحث (اسم/هاتف)، ترتيب، تبويب الأرشيف. بلا نتائج ← "Register new patient" بالرقم المكتوب. | `GET /patients`, `GET /patients/archive` |
 | 12 | `patient.html?id=` | **ملف المريض** | كل الطاقم | تبويبات: Details، **Dental chart**، Appointments، Visits، Plans، Invoices & balance، Family، Notifications (سكرتيرة/مدير). التاريخ الطبي في الأعلى للطبيب. مؤرشف ← شريط "Archived · Restore" وكل التعديل مخفي. | `GET /patients/{id}` + قوائم كل تبويب بـ `patientId` |
@@ -143,7 +143,7 @@
 |---|---|---|---|---|
 | Queue | ✏️ الرئيسية | — (طابوره في My day) | — | ✏️ |
 | My day | — | ✏️ الرئيسية | ✏️ + كل الأطباء | — |
-| Dashboard | — (صندوقها في Today's cash) | — | 👁 بلا مال | 👁 مع المال |
+| Dashboard | — (صندوقها في Today's cash) | — | 👁 مع المال | 👁 مع المال |
 | Appointments | ✏️ كل الأطباء | ✏️ مواعيده | ✏️ الكل | ✏️ الكل |
 | Patients | ✏️ | 👁 | 👁 | ✏️ |
 | ملف المريض | ✏️ | 👁 + مخطط وزيارات وخطط | نفس الطبيب لكل المرضى | ✏️ |
@@ -227,7 +227,7 @@
 | Invoices | Invoices (للمراجعة) | **Stock:** Inventory · Purchase orders (للموافقة) |
 | Today's cash | Inventory | **Admin:** Notifications · Staff · Settings |
 | Inventory | Purchase orders | |
-| Purchase orders | المسؤول: + Dashboard (بلا مال) | |
+| Purchase orders | المسؤول: + Dashboard (مع المال) | |
 | Notifications | | |
 
 ## 10. مسارات العمل الأساسية
