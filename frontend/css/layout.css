@@ -513,28 +513,44 @@
    - the tooth is drawn as a line that starts from a dot when the page opens;
      clicking the logo replays it
    - "Diclin" huge and faded, centred at the TOP of the page (phones: smaller,
-     so the whole word shows above the card) */
+     so the whole word shows above the card)
+   The card is NOT centred vertically: it always starts 217px from the top,
+   exactly where it sat in the approved 1440 × 900 design. Centring made it climb
+   over the word on short screens (a 770 × 622 window put it at 78px). */
 .auth-page {
+  /* Whole page on one screen, no scrolling (user, 2026-12-03): the card starts
+     217px down when the window is tall enough (approved 1440 × 900 position)
+     and rises on shorter windows so its bottom stays ~24px above the edge.
+     The wordmark shrinks with that space so its letters never get cut. */
+  --auth-card-room: 520px; /* card height (~490) + ~30px gap below it */
+  --auth-top: clamp(72px, calc(100dvh - var(--auth-card-room)), 217px);
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: 72px var(--space-6) var(--space-12);
+  padding: var(--auth-top) var(--space-6) var(--space-6);
   overflow: hidden;
   background: var(--color-bg-page);
 }
 
-/* The faded wordmark (decoration only, aria-hidden). */
+/* The faded wordmark (decoration only, aria-hidden). It lives inside the card's
+   wrapper, so it moves WITH the card on every screen size (user's rule,
+   2026-12-03): the bottom of the letters sits on the card's top edge, and the
+   "c" is centred behind the logo. With line-height 1, Inter's baseline is
+   0.136em above the bottom of the line box, hence the calc. Only the "c" is in
+   the flow (Di and lin hang off its sides), so centring the box centres the "c"
+   at any font size, with no JavaScript. */
 .auth-wordmark {
   position: absolute;
   left: 50%;
-  top: 0;
-  transform: translateX(-50%);
+  bottom: calc(100% - 0.136em); /* desktop: letter bottoms on the card edge (user's Login board) */
+  transform: translateX(-50%); /* only the "c" is in the flow, so the "c" is what gets centred */
   margin: 0;
   color: var(--blue-900);
   opacity: 0.05;
-  font-size: 260px;
+  font-size: min(260px, (var(--auth-top) - 16px) / 0.77); /* letters reach ~0.77em above the card edge; 217px top gives the approved 260px */
   font-weight: var(--weight-semibold);
   letter-spacing: -0.04em;
   line-height: 1;
@@ -542,6 +558,10 @@
   pointer-events: none;
   user-select: none;
 }
+.auth-wordmark-before,
+.auth-wordmark-after { position: absolute; top: 0; } /* "Di" hangs left of the "c", "lin" right of it */
+.auth-wordmark-before { right: 100%; }
+.auth-wordmark-after  { left: 100%; }
 
 .auth-card-wrap {
   position: relative;
@@ -684,8 +704,12 @@
 /* Phones: same design; the wordmark is smaller so the whole word shows,
    and the card starts lower so nothing covers it. */
 @media (max-width: 639px) {
-  .auth-page { padding: 160px var(--space-4) var(--space-8); align-items: flex-start; }
-  .auth-wordmark { top: 25px; font-size: 112px; }
+  .auth-page {
+    --auth-card-room: 520px;
+    --auth-top: clamp(72px, calc(100dvh - var(--auth-card-room)), 160px);
+    padding: var(--auth-top) var(--space-4) var(--space-4);
+  }
+  .auth-wordmark { font-size: min(112px, (var(--auth-top) - 39px) / 0.78); bottom: calc(100% + 23px); } /* the user's Login-Mobile board: line box ends 23px above the card, "c" behind the logo */
   .auth-card-wrap::before { inset: -48px -16px -24px; border-radius: 40px; filter: blur(40px); opacity: 0.28; }
   .auth-card { padding: 44px 20px 24px; }
 }
