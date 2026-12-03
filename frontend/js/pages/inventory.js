@@ -103,6 +103,12 @@ function renderFilters() {
       filters.tab === 'items' ? h('label', { class: 'check' }, archived, h('span', {}, 'Show archived items')) : null);
     return;
   }
+  drawHistoryFilters();
+  // items may have been added since the page opened: refresh the Item list
+  loadAllItems().then(() => { if (filters.tab === 'history') drawHistoryFilters(); });
+}
+
+function drawHistoryFilters() {
   const itemSelect = h('select', { class: 'select', style: 'width: 240px', 'aria-label': 'Item' },
     h('option', { value: '' }, 'All items'),
     allItems.map((item) => h('option', { value: item.id, selected: String(item.id) === filters.itemId }, item.isActive ? item.name : `${item.name} (archived)`)));
@@ -400,6 +406,5 @@ if (user.role === 'Admin') {
 renderTabs();
 renderFilters();
 load();
-loadAllItems().then(() => { if (filters.tab === 'history') renderFilters(); });
 const openId = Number(new URLSearchParams(location.search).get('open'));
 if (openId) openItem(openId);

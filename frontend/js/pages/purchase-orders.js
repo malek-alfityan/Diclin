@@ -57,6 +57,7 @@ const TABS = {
 const filters = { tab: 'all', searchTerm: '', pageNumber: 1 };
 const counts = {};
 let items = [];          // active inventory items, for the order lines
+let allItems = [];       // every item, archived too: names for the list (its lines come without names)
 const listArea = document.getElementById('list-area');
 const actionsBox = document.getElementById('page-actions');
 
@@ -64,6 +65,8 @@ const statusBadge = (status) => { const [label, cls] = STATUS[status] || [status
 const lowItems = () => items.filter((item) => item.quantity <= item.minimumQuantity);
 const lowQty = (item) => Math.max(item.minimumQuantity * 2 - item.quantity, 1);
 const itemById = (id) => items.find((item) => item.id === Number(id));
+const unitOf = (line) => allItems.find((item) => item.id === line.inventoryItemId)?.unit;
+const lineName = (line) => line.inventoryItemName || allItems.find((item) => item.id === line.inventoryItemId)?.name || 'Item';
 const unitText = (count, unit) => `${formatNumber(count)}${unit ? ` ${unit}` : ''}`;
 
 // ---------- Header, tabs, banner ----------
@@ -103,7 +106,7 @@ document.getElementById('search-form').addEventListener('submit', (event) => eve
 
 // ---------- List ----------
 function itemsText(order) {
-  const names = order.items.map((line) => line.inventoryItemName);
+  const names = order.items.map(lineName);
   return `${names.length} item${names.length === 1 ? '' : 's'} · ${names.slice(0, 2).join(', ')}${names.length > 2 ? '…' : ''}`;
 }
 const arrivedLines = (order) => order.items.filter((line) => line.remainingQuantity <= 0).length;
@@ -216,17 +219,17 @@ function showOrder(drawer, order) {
         ['Qty', 'Unit price', 'Total'].map((label) => h('th', { scope: 'col', class: 'num' }, label)),
         showArrived ? h('th', { scope: 'col', class: 'num' }, 'Arrived') : null)),
       h('tbody', {}, order.items.map((line) => {
-        const unit = itemById(line.inventoryItemId)?.unit;
+        const unit = unitOf(line);
         const tone = line.receivedQuantity >= line.quantity ? 'success' : line.receivedQuantity > 0 ? 'warning' : 'neutral';
         return h('tr', {},
-          h('td', {}, line.inventoryItemName),
+          h('td', {}, lineName(line)),
           h('td', { class: 'num' }, unitText(line.quantity, unit)),
           h('td', { class: 'num money' }, formatMoney(line.unitPrice)),
           h('td', { class: 'num money' }, formatMoney(line.lineTotal)),
           showArrived ? h('td', { class: 'num', style: `color: var(--status-${tone}-text)` }, `${formatNumber(line.receivedQuantity)} of ${formatNumber(line.quantity)}`) : null);
       })),
       h('tfoot', {}, h('tr', {},
-        h('th', { scope: 'row', colspan: 3 }, 'Total'),
+        h('td', { colspan: 3, style: 'font-weight: var(--weight-semibold)' }, 'Total'),
         h('td', { class: 'num money', style: 'font-weight: var(--weight-semibold)' }, formatMoney(order.totalCost)),
         showArrived ? h('td', {}) : null))))));
 
@@ -249,6 +252,7 @@ async function changeStatus(drawer, order, newStatus, done) {
     const saved = await api.post(`/purchase-orders/${order.id}/status`, { newStatus });
     showToast(`${order.orderNumber} ${done}`);
     showOrder(drawer, saved);
+    load();
   } catch (error) { showToast(error.message, { type: 'error' }); }
 }
 
@@ -279,7 +283,7 @@ function showReceive(drawer, order) {
     linesBox, closeLabel, errorBox, note, summary);
 
   open.forEach((line) => {
-    const input = h('input', { class: 'input', inputmode: 'numeric', value: String(line.remainingQuantity), style: 'width: 96px', 'aria-label': `${line.inventoryItemName} arrived` });
+    const input = h('input', { class: 'input', inputmode: 'numeric', value: String(line.remainingQuantity), style: 'width: 96px', 'aria-label': `${lineName(line)} arrived` });
     input.addEventListener('input', () => { clearFieldErrors(form); render(); });
     inputs.set(line.id, input);
   });
@@ -294,7 +298,7 @@ function showReceive(drawer, order) {
     closeLabel.hidden = !partial;
     if (partial && !linesBox.childElementCount) {
       linesBox.append(...open.map((line) => h('div', { class: 'pay-line' },
-        h('span', {}, line.inventoryItemName, h('span', { class: 'text-caption text-secondary', style: 'display: block' }, `${unitText(line.remainingQuantity, itemById(line.inventoryItemId)?.unit)} expected`)),
+        h('span', {}, lineName(line), h('span', { class: 'text-caption text-secondary', style: 'display: block' }, `${unitText(line.remainingQuantity, unitOf(line))} expected`)),
         inputs.get(line.id))));
     }
     const pieces = open.map((line) => (partial ? Math.max(Number(inputs.get(line.id).value) || 0, 0) : line.remainingQuantity));
@@ -317,7 +321,7 @@ function showReceive(drawer, order) {
         const text = inputs.get(line.id).value.trim();
         const value = Number(text);
         if (text === '' || !Number.isInteger(value) || value < 0 || value > line.remainingQuantity) {
-          showFieldErrors(form, { lines: `${line.inventoryItemName}: enter 0 to ${line.remainingQuantity}.` });
+          showFieldErrors(form, { lines: `${lineName(line)}: enter 0 to ${line.remainingQuantity}.` });
           inputs.get(line.id).focus();
           return;
         }
@@ -334,6 +338,7 @@ function showReceive(drawer, order) {
       showToast(saved.status === 'Received' ? `${order.orderNumber} received · stock updated` : `${order.orderNumber} partly received · stock updated`);
       loadItems();
       showOrder(drawer, saved);
+      load();
     } catch (error) {
       if (!showFieldErrors(form, error.fields || {})) showFieldErrors(form, { lines: error.message });
     }
@@ -439,6 +444,7 @@ function openOrderForm(order, startLines) {
       dirty = false;
       drawer.close();
       showToast(isNew ? `${saved.orderNumber} saved as a draft` : `${saved.orderNumber} saved`);
+      load();
       openOrder(saved.id);
     } catch (error) {
       if (!showFieldErrors(form, error.fields || {})) showFieldErrors(form, { items: error.message });
@@ -448,14 +454,15 @@ function openOrderForm(order, startLines) {
 
 // ---------- Start ----------
 async function loadItems() {
-  try { items = await fetchAllPages('/inventory', { sortBy: 'name' }); } catch { items = []; }
+  try { allItems = await fetchAllPages('/inventory', { includeInactive: true, sortBy: 'name' }); } catch { allItems = []; }
+  items = allItems.filter((item) => item.isActive);
   renderActions();
 }
 renderTabs();
 renderActions();
-load();
 const params = new URLSearchParams(location.search);
 loadItems().then(() => {
+  load();
   if (params.get('new') === 'low') {
     history.replaceState(null, '', location.pathname);
     const low = lowItems();
