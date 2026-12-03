@@ -39,12 +39,12 @@ public class InvoiceRepository(ClinicDbContext dbContext) : GenericRepository<Pa
             .Where(i => patientIds.Contains(i.PatientId) && i.IssueDate >= fromUtc)
             .ToListAsync(cancellationToken);
 
-    public async Task<PatientBalanceDto> GetPatientBalanceAsync(int patientId, CancellationToken cancellationToken = default)
+    public async Task<PatientBalanceDto> GetPatientBalanceAsync(int patientId, int? dentistId, CancellationToken cancellationToken = default)
     {
         // balanceRow = one row of sums over all invoices of the patient (null when the patient has no invoices)
         var balanceRow = await EntitySet
             .AsNoTracking()
-            .Where(i => i.PatientId == patientId)
+            .Where(i => i.PatientId == patientId && (dentistId == null || i.DentistId == dentistId))
             .GroupBy(i => i.PatientId)
             .Select(g => new
             {

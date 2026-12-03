@@ -14,8 +14,9 @@ namespace Diclin.Api.Controllers;
 /// Base URL: /api/v1/payments
 ///
 /// Endpoints:
-///   GET /       (Secretary, Admin)  paged payments; ?patientId=&amp;paymentMethod=Cash|Card|BankTransfer&amp;recordedByUserId=
+///   GET /       (Staff)             paged payments; ?patientId=&amp;paymentMethod=Cash|Card|BankTransfer&amp;recordedByUserId=
 ///                                   &amp;fromDate=&amp;toDate=&amp;pageNumber=&amp;pageSize=&amp;sortBy=&amp;sortDescending=  (newest first)
+///                                   Secretary, Admin, head dentist: all payments. A regular dentist: payments on own invoices only.
 ///   GET /mine   (Patient)           own and dependents' payments, paged
 ///
 /// Each row shows amount, method, time, invoice number and who recorded it. Refunds appear as negative amounts.
@@ -34,7 +35,7 @@ public class PaymentsController(IBillingService billingService) : ControllerBase
 {
     /// <summary>Paged payment history.</summary>
     [HttpGet]
-    [Authorize(Policy = AuthorizationPolicies.SecretaryOrAdmin)]
+    [Authorize(Policy = AuthorizationPolicies.StaffOnly)]
     [ProducesResponseType<PagedResult<PatientPaymentDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<PagedResult<PatientPaymentDto>>> Search([FromQuery] PaymentSearchDto paymentSearch, CancellationToken cancellationToken)
     {

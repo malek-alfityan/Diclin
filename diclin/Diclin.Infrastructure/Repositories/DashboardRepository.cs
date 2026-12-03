@@ -93,10 +93,16 @@ public class DashboardRepository(ClinicDbContext dbContext) : IDashboardReposito
             .Where(i => i.IssueDate >= fromUtc && i.IssueDate < beforeUtc && (dentistId == null || i.DentistId == dentistId))
             .SumAsync(i => (decimal?)i.TotalAmount, cancellationToken) ?? 0;
 
-    public async Task<decimal> GetOutstandingAsync(CancellationToken cancellationToken = default)
+    public async Task<decimal> GetCollectedAsync(DateTime fromUtc, DateTime beforeUtc, int dentistId, CancellationToken cancellationToken = default)
+        => await dbContext.Set<PatientPayment>()
+            .AsNoTracking()
+            .Where(p => p.PaidAt >= fromUtc && p.PaidAt < beforeUtc && p.PatientInvoice.DentistId == dentistId)
+            .SumAsync(p => (decimal?)p.Amount, cancellationToken) ?? 0;
+
+    public async Task<decimal> GetOutstandingAsync(int? dentistId, CancellationToken cancellationToken = default)
         => await dbContext.Set<PatientInvoice>()
             .AsNoTracking()
-            .Where(i => i.PaidAmount < i.TotalAmount)
+            .Where(i => i.PaidAmount < i.TotalAmount && (dentistId == null || i.DentistId == dentistId))
             .SumAsync(i => (decimal?)(i.TotalAmount - i.PaidAmount), cancellationToken) ?? 0;
 
     public async Task<IReadOnlyList<DentistPerformanceDto>> GetDentistPerformanceAsync(DateOnly fromDate, DateOnly toDate, DateTime fromUtc, DateTime beforeUtc,

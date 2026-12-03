@@ -20,6 +20,8 @@ namespace Diclin.Application.Services.Treatments;
 ///   - Only a dentist records a visit; the visit is always written under the signed-in dentist.
 ///   - Reading: every dentist and secretary can read all visits (the medical history must be available to whoever treats
 ///     the patient); a patient reads own visits and the visits of dependents.
+///     Money: a regular dentist does not see the invoice of ANOTHER dentist's visit (InvoiceId, InvoiceTotal and the line
+///     prices are empty; the services and teeth stay visible). Head dentist, secretary, admin and patients see it all.
 ///   - Archived patients: their history can be read, but no new visit can be recorded.
 ///   - Appointment link (optional; empty = walk-in/emergency): the appointment must be this patient's, this dentist's,
 ///     Approved or Completed, on or before today, and without a visit yet (one visit per appointment).
@@ -101,7 +103,7 @@ public class TreatmentService(
             && savedTreatment.Patient.GuardianId != currentUser.PatientId)
             throw new ForbiddenException("You can only view your own visits or the visits of a dependent.");
 
-        return mapper.Map<TreatmentDto>(savedTreatment);
+        return HideOtherDentistsMoney(mapper.Map<TreatmentDto>(savedTreatment));
     }
 
     // ---------- Record a visit ----------
@@ -215,7 +217,20 @@ public class TreatmentService(
         treatmentsQuery.Includes.Add(t => t.Invoice!);
 
         var pagedTreatments = await treatmentRepository.GetPagedAsync(treatmentsQuery, cancellationToken);
-        return pagedTreatments.Map(mapper.Map<TreatmentDto>);
+        return pagedTreatments.Map(treatment => HideOtherDentistsMoney(mapper.Map<TreatmentDto>(treatment)));
+    }
+
+    /// <summary>A regular dentist sees the services of another dentist's visit, but not its money.</summary>
+    private TreatmentDto HideOtherDentistsMoney(TreatmentDto treatmentDto)
+    {
+        if (currentUser.Role != UserRole.Dentist || currentUser.IsHeadDentist || treatmentDto.DentistId == currentUser.DentistId)
+            return treatmentDto;
+
+        treatmentDto.InvoiceId = null;
+        treatmentDto.InvoiceTotal = null;
+        foreach (var serviceLine in treatmentDto.Services)
+            serviceLine.Price = null;
+        return treatmentDto;
     }
 
     /// <summary>Local clinic days → UTC range on VisitDate (stored in UTC). Max one year.</summary>

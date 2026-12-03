@@ -74,11 +74,13 @@ check("admin sees full money", (c["money"]["billed"], c["money"]["outstanding"],
 perf = {d["dentistName"]: (d["completedAppointments"], d["visits"], d["billedAmount"]) for d in c["dentists"]}
 check("work + income per dentist (admin)", perf, {"Adam Dash": (1, 2, 50.0), "Basma Dash": (1, 1, 40.0)})
 
-# ---------- Secretary and head dentist: no full money ----------
+# ---------- Secretary: today's cash box only. Head dentist: everything ----------
 s, c = call("GET", "/dashboards/clinic", token=tokS)
 check("secretary: today's cash box only", (s, c["money"], c["todayCashBox"]["net"], [d["billedAmount"] for d in c["dentists"]]), (200, None, 45.0, [None, None]))
 s, c = call("GET", "/dashboards/clinic?period=Weekly", token=tokB)
-check("head dentist sees the clinic (no money)", (s, c["money"], c["appointments"]["total"]), (200, None, 3))
+check("head dentist sees the clinic", (s, c["appointments"]["total"], c["todayCashBox"]["net"]), (200, 3, 45.0))
+check("head dentist sees full money", (c["money"]["billed"], c["money"]["outstanding"], c["money"]["payments"]["net"]), (90.0, 45.0, 45.0))
+check("head dentist sees income per dentist", {d["dentistName"]: d["billedAmount"] for d in c["dentists"]}, {"Adam Dash": 50.0, "Basma Dash": 40.0})
 saturday = datetime.date.today() - datetime.timedelta(days=(datetime.date.today().weekday() - 5) % 7)
 check("week starts on Saturday", c["fromDate"], saturday.isoformat())
 s, b = call("GET", "/dashboards/clinic", token=tokA)
@@ -88,6 +90,7 @@ check("normal dentist cannot open the clinic dashboard", s, 403)
 s, d = call("GET", "/dashboards/dentist?period=Monthly", token=tokA)
 check("dentist: own numbers", (s, d["dentistName"], d["visits"], d["distinctPatients"], d["billedAmount"], d["openTreatmentPlans"], d["invoicesToReview"]),
       (200, "Adam Dash", 2, 2, 50.0, 1, 0))
+check("dentist: own money (billed / collected net / still owed)", (d["billedAmount"], d["collectedAmount"], d["outstandingAmount"]), (50.0, 45.0, 5.0))
 check("month range", (d["fromDate"][-2:], d["appointments"]["completed"], d["appointments"]["cancelled"]), ("01", 1, 1))
 check("today's appointments (not cancelled)", [a["id"] for a in d["todayAppointments"]], [a1["id"]])
 s, b = call("GET", f"/dashboards/dentist?dentistId={dB['dentistId']}", token=tokA)
@@ -96,6 +99,19 @@ s, d = call("GET", f"/dashboards/dentist?dentistId={dA['dentistId']}", token=tok
 check("head dentist opens another dentist's dashboard", (s, d["dentistName"]), (200, "Adam Dash"))
 s, d = call("GET", "/dashboards/dentist", token=tokB)
 check("head dentist's own: income + invoice to review", (d["billedAmount"], d["invoicesToReview"]), (40.0, 1))
+check("head dentist's own money", (d["collectedAmount"], d["outstandingAmount"]), (0.0, 40.0))
+
+# ---------- Invoices and payments lists ----------
+s, b = call("GET", "/invoices", token=tokA)
+check("regular dentist lists only own invoices", sorted(i["id"] for i in b["items"]), sorted([v1["invoiceId"], v2["invoiceId"]]))
+s, b = call("GET", f"/invoices/{v3['invoiceId']}", token=tokA)
+check("regular dentist cannot open another dentist's invoice", s, 403)
+s, b = call("GET", "/invoices", token=tokB)
+check("head dentist lists every invoice", b["totalCount"], 4)
+s, b = call("GET", f"/invoices/{v1['invoiceId']}", token=tokB)
+check("head dentist opens another dentist's invoice", (s, b["paidAmount"]), (200, 35.0))
+s, b = call("GET", "/payments", token=tokB)
+check("head dentist sees the payments list", (s, b["totalCount"]), (200, 3))
 s, b = call("GET", "/dashboards/dentist", token=admin)
 check("admin must choose a dentist", s, 400)
 s, b = call("GET", "/dashboards/dentist", token=tokS)

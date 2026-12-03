@@ -16,15 +16,16 @@ namespace Diclin.Application.Services.Dashboards;
 /// Used by: DashboardsController through IDashboardService.
 /// Rules (decided with the clinic owner):
 ///   - Clinic dashboard: admin, secretary and head dentist. Everyone there sees the operational numbers and TODAY's cash box.
-///     The full money of the period (payments, refunds, billed, debts, income per dentist) is for the ADMIN only.
-///   - Dentist dashboard: a dentist sees own numbers, including own billed amount. A head dentist or the admin may open
-///     any dentist's dashboard with ?dentistId=.
+///     The full money of the period (payments, refunds, billed, debts, income per dentist) is for the ADMIN and the
+///     HEAD DENTIST (decided by the clinic owner on 4 Dec 2026: the head dentist sees everything).
+///   - Dentist dashboard: a dentist sees own numbers and the money of own invoices only: billed in the period, collected in
+///     the period (net of refunds) and still owed. A head dentist or the admin may open any dentist's dashboard with ?dentistId=.
 ///   - Period: empty = today; Weekly starts on Saturday; a custom range is at most one year. All numbers are counted in SQL.
 /// </summary>
 // ───── Value reference ─────
 // fromDate / toDate   = first and last clinic day of the dashboard
 // fromUtc / beforeUtc = the same days as UTC moments, for visits, invoices and payments
-// isAdmin             = the caller may see the full money
+// seesAllMoney        = the caller may see the full money (admin or head dentist)
 // shownDentistId      = dentist whose dashboard is built
 public class DashboardService(
     IDashboardRepository dashboardRepository,
@@ -47,7 +48,7 @@ public class DashboardService(
 
         var (fromDate, toDate) = ResolveDays(dashboardFilter);
         var (fromUtc, beforeUtc) = ToUtcRange(fromDate, toDate);
-        var isAdmin = currentUser.Role == UserRole.Admin;
+        var seesAllMoney = currentUser.Role == UserRole.Admin || currentUser.IsHeadDentist;
         var today = BookingRules.Today;
         var (todayFromUtc, todayBeforeUtc) = ToUtcRange(today, today);
 
@@ -68,15 +69,15 @@ public class DashboardService(
             PurchaseOrdersWaitingDelivery = await purchaseOrderRepository.CountAsync(
                 o => o.Status == PurchaseOrderStatus.Ordered || o.Status == PurchaseOrderStatus.PartiallyReceived, cancellationToken),
             TodayCashBox = await dashboardRepository.GetCashBoxAsync(todayFromUtc, todayBeforeUtc, cancellationToken),
-            Dentists = (await dashboardRepository.GetDentistPerformanceAsync(fromDate, toDate, fromUtc, beforeUtc, includeMoney: isAdmin, cancellationToken)).ToList()
+            Dentists = (await dashboardRepository.GetDentistPerformanceAsync(fromDate, toDate, fromUtc, beforeUtc, includeMoney: seesAllMoney, cancellationToken)).ToList()
         };
 
-        if (isAdmin)
+        if (seesAllMoney)
             clinicDashboard.Money = new ClinicMoneyDto
             {
                 Payments = await dashboardRepository.GetCashBoxAsync(fromUtc, beforeUtc, cancellationToken),
                 Billed = await dashboardRepository.GetBilledAsync(fromUtc, beforeUtc, dentistId: null, cancellationToken),
-                Outstanding = await dashboardRepository.GetOutstandingAsync(cancellationToken)
+                Outstanding = await dashboardRepository.GetOutstandingAsync(dentistId: null, cancellationToken)
             };
         return clinicDashboard;
     }
@@ -112,7 +113,9 @@ public class DashboardService(
             OpenTreatmentPlans = await treatmentPlanRepository.CountAsync(p => p.DentistId == dentist.Id
                 && (p.Status == TreatmentPlanStatus.Planned || p.Status == TreatmentPlanStatus.InProgress), cancellationToken),
             InvoicesToReview = await invoiceRepository.CountAsync(i => i.DentistId == dentist.Id && i.ReviewStatus == InvoiceReviewStatus.PendingReview, cancellationToken),
-            BilledAmount = await dashboardRepository.GetBilledAsync(fromUtc, beforeUtc, dentist.Id, cancellationToken)
+            BilledAmount = await dashboardRepository.GetBilledAsync(fromUtc, beforeUtc, dentist.Id, cancellationToken),
+            CollectedAmount = await dashboardRepository.GetCollectedAsync(fromUtc, beforeUtc, dentist.Id, cancellationToken),
+            OutstandingAmount = await dashboardRepository.GetOutstandingAsync(dentist.Id, cancellationToken)
         };
     }
 
@@ -163,9 +166,9 @@ public class DashboardService(
 /// </summary>
 public interface IDashboardService
 {
-    /// <summary>Clinic numbers (admin, secretary, head dentist); full money for the admin only.</summary>
+    /// <summary>Clinic numbers (admin, secretary, head dentist); full money for the admin and the head dentist.</summary>
     Task<ClinicDashboardDto> GetClinicAsync(DashboardFilterDto dashboardFilter, CancellationToken cancellationToken = default);
 
-    /// <summary>A dentist's numbers (own; head dentist / admin: any with dentistId).</summary>
+    /// <summary>A dentist's numbers and the money of own invoices (own; head dentist / admin: any with dentistId).</summary>
     Task<DentistDashboardDto> GetDentistAsync(DashboardFilterDto dashboardFilter, CancellationToken cancellationToken = default);
 }

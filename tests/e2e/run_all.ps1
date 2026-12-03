@@ -15,10 +15,15 @@
     powershell -ExecutionPolicy Bypass -File tests\e2e\run_all.ps1
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File tests\e2e\run_all.ps1 -Only queue,billing -SkipBuild
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File tests\e2e\run_all.ps1 -Database DiclinDb_E2E   (separate test database)
 #>
 param(
     [string[]]$Only = @(),
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    # LocalDB database the suites use. Another name (e.g. DiclinDb_E2E) keeps the dev database untouched:
+    # the API creates and migrates it on first start, and cleanup.sql runs there too.
+    [string]$Database = 'DiclinDb'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -42,6 +47,10 @@ function Test-PortListening([int]$Port) {
 
 function Start-Api([string]$Name, [int]$Port = 5009, [hashtable]$Environment = @{}) {
     # Child processes inherit the current environment: set the variables only while starting this copy
+    if ($Database -ne 'DiclinDb' -and -not $Environment.ContainsKey('ConnectionStrings__ClinicDb')) {
+        $Environment = $Environment.Clone()
+        $Environment['ConnectionStrings__ClinicDb'] = "Server=(localdb)\MSSQLLocalDB;Database=$Database;Trusted_Connection=True;MultipleActiveResultSets=true"
+    }
     $saved = @{}
     foreach ($key in $Environment.Keys) { $saved[$key] = [Environment]::GetEnvironmentVariable($key); [Environment]::SetEnvironmentVariable($key, $Environment[$key]) }
     if ($Port -eq 5009) { $arguments = @('run', '--project', "`"$ApiProject`"", '--launch-profile', 'http', '--no-build') }
@@ -65,7 +74,7 @@ function Stop-Api($Process, [int]$Port = 5009) {
 }
 
 function Invoke-Sql([string[]]$SqlArguments) {
-    $output = & sqlcmd -S '(localdb)\MSSQLLocalDB' -d DiclinDb -I -W -h -1 @SqlArguments
+    $output = & sqlcmd -S '(localdb)\MSSQLLocalDB' -d $Database -I -W -h -1 @SqlArguments
     if ($LASTEXITCODE -ne 0) { throw "sqlcmd failed: $output" }
     return $output
 }
@@ -118,6 +127,10 @@ if (-not $SkipBuild) {
     Write-Host 'Building the solution...'
     & dotnet build (Join-Path $SolutionDir 'Diclin.sln') -nologo -v q | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+}
+if ((& sqlcmd -S '(localdb)\MSSQLLocalDB' -d master -I -W -h -1 -Q "SET NOCOUNT ON; SELECT DB_ID('$Database')" | Select-Object -First 1).Trim() -eq 'NULL') {
+    Write-Host "Creating the test database $Database..."
+    Stop-Api (Start-Api 'create_database')   # the API migrates the new database and seeds the admin on start
 }
 Invoke-Cleanup | Out-Null
 

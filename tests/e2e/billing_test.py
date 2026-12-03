@@ -50,6 +50,15 @@ INV = visit["invoiceId"]
 s, visit2 = call("POST", "/treatments", {"patientId": other["id"], "services": [{"serviceId": svc["Examination"]["id"]}]}, tokB)
 INV2 = visit2["invoiceId"]
 
+# ---------- A regular dentist does not see the money of another dentist's visit ----------
+s, b = call("GET", f"/treatments/{visit['id']}", token=tokB)
+check("other dentist: services shown, money hidden", (s, b["invoiceId"], b["invoiceTotal"], [(x["serviceName"], x["price"]) for x in b["services"]]),
+      (200, None, None, [("Filling", None), ("Root Canal", None)]))
+s, b = call("GET", f"/treatments?patientId={child['id']}", token=tokB)
+check("other dentist: visit list without invoice total", [(t["invoiceId"], t["invoiceTotal"]) for t in b["items"]], [(None, None)])
+s, b = call("GET", f"/treatments/{visit['id']}", token=tokA)
+check("visit dentist sees the money", (b["invoiceId"], b["invoiceTotal"], sorted(x["price"] for x in b["services"])), (INV, 190.0, [40.0, 150.0]))
+
 # ---------- Read ----------
 s, b = call("GET", f"/invoices/{INV}", token=tokS)
 check("invoice page", (s, b["totalAmount"], b["remainingAmount"], b["paymentStatus"], len(b["items"]), b["dentistName"]),
@@ -57,8 +66,14 @@ check("invoice page", (s, b["totalAmount"], b["remainingAmount"], b["paymentStat
 check("invoice number format", b["invoiceNumber"].startswith("INV-" + datetime.date.today().strftime("%Y%m%d") + "-"), True, b["invoiceNumber"])
 s, b = call("GET", "/invoices?hasBalance=true&searchTerm=yara", token=tokS)
 check("search open invoices by patient name", [i["id"] for i in b["items"]], [INV])
-s, b = call("GET", "/invoices?paymentStatus=Unpaid&sortBy=totalAmount&sortDescending=true", token=tokA)
-check("dentist reads invoices, sorted by total", [i["id"] for i in b["items"]][:2], [INV, INV2])
+s, b = call("GET", "/invoices?paymentStatus=Unpaid&sortBy=totalAmount&sortDescending=true", token=tokS)
+check("secretary reads invoices, sorted by total", [i["id"] for i in b["items"]][:2], [INV, INV2])
+s, b = call("GET", "/invoices?paymentStatus=Unpaid", token=tokA)
+check("regular dentist reads only own invoices", [i["id"] for i in b["items"]], [INV])
+s, b = call("GET", f"/invoices/{INV2}", token=tokA)
+check("regular dentist cannot open another dentist's invoice", s, 403)
+s, b = call("GET", f"/invoices/{INV2}", token=tokB)
+check("dentist opens own invoice", (s, b["totalAmount"]), (200, svc["Examination"]["price"]))
 s, b = call("GET", "/invoices", token=tokP)
 check("patient cannot list all invoices", s, 403)
 s, b = call("GET", "/invoices/mine", token=tokP)
@@ -123,7 +138,9 @@ today = datetime.date.today().isoformat()
 s, b = call("GET", f"/payments?fromDate={today}&toDate={today}&pageSize=2", token=tokS)
 check("today's payments paged", (b["totalCount"], b["totalPages"], len(b["items"])), (3, 2, 2))
 s, b = call("GET", "/payments", token=tokA)
-check("dentist cannot see cash book", s, 403)
+check("regular dentist sees payments on own invoices", (s, sorted(p["amount"] for p in b["items"])), (200, [-40.0, 90.0, 100.0]))
+s, b = call("GET", "/payments", token=tokB)
+check("other regular dentist sees none of them", (s, b["totalCount"]), (200, 0))
 s, b = call("GET", "/payments/mine", token=tokP)
 check("guardian sees dependent's payments", len(b["items"]), 3)
 s, b = call("GET", "/invoices/balance", token=tokP)
@@ -134,6 +151,10 @@ s, b = call("GET", f"/invoices/balance?patientId={other['id']}", token=tokP)
 check("patient cannot see another balance", s, 403)
 s, b = call("GET", "/invoices/balance", token=tokS)
 check("staff must choose a patient", s, 400)
+s, b = call("GET", f"/invoices/balance?patientId={child['id']}", token=tokA)
+check("visit dentist: balance on own invoices", (b["totalBilled"], b["remaining"]), (190.0, 40.0))
+s, b = call("GET", f"/invoices/balance?patientId={child['id']}", token=tokB)
+check("other dentist: balance counts own invoices only", (s, b["totalBilled"], b["remaining"]), (200, 0.0, 0.0))
 
 # ---------- Archived patients still pay ----------
 call("POST", f"/patients/{other['id']}/archive", {"reason": "Moved"}, tokS)
