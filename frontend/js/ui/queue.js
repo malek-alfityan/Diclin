@@ -16,7 +16,7 @@
 import { api } from '../core/api.js';
 import { h } from './dom.js';
 import { formDialog } from './dialog.js';
-import { field, showFieldErrors } from './forms.js';
+import { field } from './forms.js';
 import { showToast } from './toast.js';
 
 export const DELAYS = [10, 15, 30, 45, 60];

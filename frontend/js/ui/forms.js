@@ -105,11 +105,6 @@ export function clearFieldErrors(form) {
   form.querySelectorAll('.field-error').forEach((message) => message.remove());
 }
 
-/** Reads every named control into a plain object (numbers stay strings; convert in the page). */
-export function readForm(form) {
-  return Object.fromEntries(new FormData(form).entries());
-}
-
 /** Marks a button as busy while an async action runs (no double clicks, e.g. payments). */
 export async function withLoading(button, action) {
   button.classList.add('is-loading');

@@ -27,7 +27,6 @@ import { renderStaffShell } from '../shell/staff-shell.js';
 import { h, replaceChildren } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { field, passwordField, showFieldErrors, clearFieldErrors, withLoading } from '../ui/forms.js';
-import { showToast } from '../ui/toast.js';
 import { showLoadError } from '../ui/states.js';
 
 const user = await requireRole(['Secretary', 'Admin']);

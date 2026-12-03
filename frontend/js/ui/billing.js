@@ -29,7 +29,7 @@ import { formatDate, formatDateTime, formatMoney, initials } from '../core/forma
 import { h, replaceChildren } from './dom.js';
 import { icon } from './icons.js';
 import { openDrawer } from './drawer.js';
-import { confirmDialog, formDialog } from './dialog.js';
+import { formDialog } from './dialog.js';
 import { field, showFieldErrors, clearFieldErrors, withLoading } from './forms.js';
 import { showToast } from './toast.js';
 import { loadDentists } from './appointments.js';
@@ -177,7 +177,7 @@ function printInvoice(invoice) {
   const doc = win.document;
   doc.title = `Invoice ${invoice.invoiceNumber}`;
   const add = (parent, tag, text, style) => { const el = doc.createElement(tag); if (text != null) el.textContent = text; if (style) el.style.cssText = style; parent.append(el); return el; };
-  doc.body.style.cssText = 'font-family: system-ui, sans-serif; max-width: 640px; margin: 32px auto; color: #0E1A26';
+  doc.body.style.cssText = 'font-family: system-ui, sans-serif; max-width: 640px; margin: 32px auto; color: #25323E';
   add(doc.body, 'h1', `Diclin · Invoice ${invoice.invoiceNumber}`, 'font-size: 20px');
   add(doc.body, 'p', `${invoice.patientName} · ${invoice.dentistName || ''} · ${formatDate(invoice.issueDate.slice(0, 10))}`);
   const table = add(doc.body, 'table', null, 'width: 100%; border-collapse: collapse');
