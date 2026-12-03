@@ -38,7 +38,7 @@ renderStaffShell({ user, active: 'notifications' });
 
 const PAGE_SIZE = 20;
 const TYPES = {
-  Reminder24Hours: 'Reminder · 1 day', Reminder1Hour: 'Reminder · 1 hour', AppointmentApproved: 'Approved', AppointmentRejected: 'Not approved',
+  Reminder24Hours: 'Reminder · 1 day', Reminder1Hour: 'Reminder · 1 hour', AppointmentApproved: 'Approved', AppointmentRejected: 'Rejected',
   QueueDelay: 'Running late', CheckupRecall: 'Check-up recall', General: 'Message',
 };
 const STATUS = { Scheduled: ['Scheduled', 'badge-info'], Sent: ['Sent', 'badge-success'], Failed: ['Failed', 'badge-danger'], Cancelled: ['Stopped', 'badge-neutral'] };

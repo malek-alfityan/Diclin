@@ -11,7 +11,7 @@
 //   loadBalances(family)                 → Map patientId → PatientBalanceDto (what each person owes)
 //
 // ─ Value reference ─
-// APPT_STATUS  = appointment status → [patient wording, badge class] ("Pending" reads "Waiting for approval")
+// APPT_STATUS  = appointment status → [patient wording, badge class] (same words and colors as the staff screens)
 // PLAN_STATUS  = treatment plan status → [label, badge class]
 // NOTE_ICON    = notification type → icon name
 
@@ -25,17 +25,17 @@ import { emptyState } from './states.js';
 import { showToast } from './toast.js';
 
 export const APPT_STATUS = {
-  Pending: ['Waiting for approval', 'badge-warning'],
-  Approved: ['Confirmed', 'badge-info'],
+  Pending: ['Pending', 'badge-warning'],
+  Approved: ['Approved', 'badge-info'],
   Completed: ['Completed', 'badge-neutral'],
-  Cancelled: ['Cancelled', 'badge-danger'],
-  Rejected: ['Not approved', 'badge-danger'],
+  Cancelled: ['Cancelled', 'badge-neutral'],
+  Rejected: ['Rejected', 'badge-neutral'],
 };
 export const PLAN_STATUS = {
   Planned: ['Planned', 'badge-neutral'],
   InProgress: ['In progress', 'badge-info'],
   Completed: ['Completed', 'badge-success'],
-  Cancelled: ['Cancelled', 'badge-danger'],
+  Cancelled: ['Cancelled', 'badge-neutral'],
 };
 const NOTE_ICON = {
   Reminder24Hours: 'clock', Reminder1Hour: 'clock', AppointmentApproved: 'circle-check',

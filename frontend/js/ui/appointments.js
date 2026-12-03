@@ -38,8 +38,8 @@ export const STATUS = {
   Pending: ['Pending', 'badge-warning'],
   Approved: ['Approved', 'badge-info'],
   Completed: ['Completed', 'badge-neutral'],
-  Cancelled: ['Cancelled', 'badge-danger'],
-  Rejected: ['Rejected', 'badge-danger'],
+  Cancelled: ['Cancelled', 'badge-neutral'],
+  Rejected: ['Rejected', 'badge-neutral'],
 };
 const DAYS_OFFERED = 28;
 const NEXT_FREE_LOOKAHEAD = 21;

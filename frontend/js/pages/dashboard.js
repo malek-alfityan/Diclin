@@ -75,7 +75,7 @@ function decisionsSection(data) {
 }
 
 function appointmentsCard(data) {
-  const counts = [['Booked', data.appointments.total], ['Completed', data.appointments.completed], ['Cancelled', data.appointments.cancelled], ['Not approved', data.appointments.rejected], ['New patients', data.newPatients]];
+  const counts = [['Booked', data.appointments.total], ['Completed', data.appointments.completed], ['Cancelled', data.appointments.cancelled], ['Rejected', data.appointments.rejected], ['New patients', data.newPatients]];
   return h('section', { class: 'card', style: 'display: flex; flex-direction: column; gap: var(--space-4)' },
     h('div', { class: 'card-header', style: 'margin: 0' }, h('h3', {}, `Appointments · ${picker.label()}`), h('a', { href: 'appointments.html', class: 'text-small' }, 'Open')),
     h('div', { class: 'dash-numbers' }, counts.map(([label, value]) => h('div', {},

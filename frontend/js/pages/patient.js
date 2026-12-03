@@ -48,9 +48,9 @@ let patient = null;
 let activeTab = (location.hash || '#details').slice(1);
 
 const APPOINTMENT_STATUS = {
-  Pending: ['Waiting for approval', 'badge-warning'],
-  Approved: ['Confirmed', 'badge-success'],
-  Rejected: ['Rejected', 'badge-danger'],
+  Pending: ['Pending', 'badge-warning'],
+  Approved: ['Approved', 'badge-info'],
+  Rejected: ['Rejected', 'badge-neutral'],
   Cancelled: ['Cancelled', 'badge-neutral'],
   Completed: ['Completed', 'badge-neutral'],
 };
@@ -69,7 +69,7 @@ const NOTIFICATION_STATUS = {
   Scheduled: ['Scheduled', 'badge-info'],
   Sent: ['Sent', 'badge-success'],
   Failed: ['Failed', 'badge-danger'],
-  Cancelled: ['Cancelled', 'badge-neutral'],
+  Cancelled: ['Stopped', 'badge-neutral'],
 };
 const badge = ([label, cls]) => h('span', { class: `badge ${cls}` }, label);
 const canEdit = () => isOffice && !patient.isArchived;

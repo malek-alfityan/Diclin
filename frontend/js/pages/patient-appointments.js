@@ -215,7 +215,7 @@ function pastCard(appointment) {
 async function cancel(appointment) {
   const pending = appointment.status === 'Pending';
   if (!pending && startsAt(appointment) - new Date() < CANCEL_NOTICE_HOURS * 3600 * 1000) {
-    showToast(`Confirmed appointments can be cancelled online only ${CANCEL_NOTICE_HOURS} hours before they start. Please call the clinic.`, { type: 'error' });
+    showToast(`Approved appointments can be cancelled online only ${CANCEL_NOTICE_HOURS} hours before they start. Please call the clinic.`, { type: 'error' });
     return;
   }
   const reason = await reasonDialog({
