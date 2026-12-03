@@ -7,7 +7,7 @@
 // The top card shows the most useful thing right now, in this order:
 //   called to a room → with the dentist → in the queue (people ahead, wait) → arrival sent
 //   → "I've arrived" (today's confirmed appointment, arrival window open) → next confirmed appointment
-//   → nothing booked.
+//   → nothing (only requests waiting for approval: they show in "Coming up") → nothing booked.
 // Rules shown in the UI (the backend checks them again):
 //   - cancelling needs a reason; a confirmed appointment can be cancelled online only 24 h or more before it
 //   - a request waiting for approval can be withdrawn at any time
@@ -83,7 +83,7 @@ function render() {
     ? upcoming.map(upcomingCard)
     : h('p', { class: 'text-small text-secondary' }, hero ? 'Nothing else booked.' : 'Nothing booked yet.'));
   // the empty top card already has its own Book button
-  box.upcoming.nextElementSibling.hidden = !hero && !upcoming.length;
+  box.upcoming.nextElementSibling.hidden = !box.next.childElementCount ? false : !hero && !upcoming.length;
 
   const past = appointments
     .filter((item) => mine(item.patientId) && !(['Approved', 'Pending'].includes(item.status) && isAhead(item)))
@@ -115,6 +115,9 @@ function renderNext() {
     .filter((item) => mine(item.patientId) && item.status === 'Approved' && isAhead(item))
     .sort((a, b) => startsAt(a) - startsAt(b))[0];
   if (next) { replaceChildren(box.next, nextCard(next)); return next.id; }
+
+  // only requests waiting for approval: they show in "Coming up", no empty card above them
+  if (appointments.some((item) => mine(item.patientId) && item.status === 'Pending' && isAhead(item))) { replaceChildren(box.next); return null; }
 
   replaceChildren(box.next, h('section', { class: 'card' }, emptyState({
     icon: 'calendar', title: 'No appointment booked',
