@@ -26,6 +26,8 @@ namespace Diclin.Application.Services.Patients;
 ///     and cannot be edited until restored. The file and its history stay complete.
 ///     A patient cannot be archived while they have upcoming (pending/approved) appointments
 ///     or active dependents.
+///   - Patients cannot change their own password: they ask the clinic, and a secretary or admin sets a new one
+///     (ResetPasswordAsync), which also ends every open session of the patient.
 /// </summary>
 // ───── Value reference ─────
 // patientSearch       = filters + paging sent by the client (name, phone, free text, page, sort)
@@ -234,6 +236,23 @@ public class PatientService(
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Login enabled for patient {PatientId} by user {UserId}", patientId, currentUser.UserId);
+    }
+
+    public async Task ResetPasswordAsync(int patientId, ResetPatientPasswordDto resetPasswordDto, CancellationToken cancellationToken = default)
+    {
+        var savedPatient = await LoadActivePatientAsync(patientId, cancellationToken);
+        if (savedPatient.User.PasswordHash is null)
+            throw new BusinessRuleException("This patient cannot sign in yet. Use \"Enable login\" to give them a phone and a password.");
+
+        savedPatient.User.PasswordHash = passwordHasher.HashPassword(savedPatient.User, resetPasswordDto.NewPassword);
+
+        // The old password may be known by someone else (lost phone, shared password): end every open session
+        var revokedAt = DateTime.UtcNow;
+        foreach (var activeToken in await refreshTokenRepository.GetActiveByUserAsync(savedPatient.UserId, cancellationToken))
+            activeToken.RevokedAt = revokedAt;
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        logger.LogInformation("Password of patient {PatientId} set by user {UserId}; all patient sessions ended", patientId, currentUser.UserId);
     }
 
     public async Task<PatientDetailsDto> LinkGuardianAsync(int patientId, LinkGuardianDto linkGuardianDto, CancellationToken cancellationToken = default)

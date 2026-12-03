@@ -1,5 +1,6 @@
 using AutoMapper;
 using Diclin.Application.Common.Exceptions;
+using Diclin.Domain.Enums;
 using Diclin.Application.Common.Security;
 using Diclin.Application.DTOs;
 using Diclin.Application.Interfaces.Persistence;
@@ -109,6 +110,10 @@ public class AuthService(
     {
         var signedInUser = await userRepository.GetByIdAsync(userId, cancellationToken)
             ?? throw new NotFoundException(nameof(User), userId);
+
+        // Clinic rule: a patient's password is set only by the reception (PUT /patients/{id}/password)
+        if (signedInUser.Role == UserRole.Patient)
+            throw new ForbiddenException("Patients cannot change their password. Please ask the clinic reception to set a new one.");
 
         if (signedInUser.PasswordHash is null
             || !passwordHasher.VerifyPassword(signedInUser, signedInUser.PasswordHash, changePasswordDto.CurrentPassword))

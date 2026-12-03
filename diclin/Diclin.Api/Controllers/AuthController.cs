@@ -19,7 +19,8 @@ namespace Diclin.Api.Controllers;
 ///   POST login            (anonymous) phone + password → access token (15 min) + refresh token (1 hour)
 ///   POST refresh          (anonymous) refresh token → new pair; the old refresh token stops working
 ///   POST logout           (anonymous) refresh token → that session ends (works even if the access token expired)
-///   POST change-password  (signed in) → password changed, every session of the user ends
+///   POST change-password  (staff only) → password changed, every session of the user ends.
+///                          Patients cannot change their password (403): the reception sets it (PUT /api/v1/patients/{id}/password).
 ///   GET  me               (signed in) → who am I (id, name, role, profile ids)
 ///
 /// login is limited to 5 attempts per minute per IP address (→ 429) to slow down password guessing.
@@ -74,8 +75,10 @@ public class AuthController(IAuthService authService, ICurrentUser currentUser) 
 
     /// <summary>Changes the signed-in user's password; all sessions are signed out.</summary>
     [HttpPost("change-password")]
+    [Authorize(Policy = AuthorizationPolicies.StaffOnly)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> ChangePassword(ChangePasswordDto changePasswordDto, CancellationToken cancellationToken)
     {
         var currentUserId = RequireCurrentUserId();

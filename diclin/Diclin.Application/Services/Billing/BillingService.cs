@@ -17,7 +17,11 @@ namespace Diclin.Application.Services.Billing;
 /// Used by: InvoicesController and PaymentsController through IBillingService.
 /// Rules:
 ///   - Invoices are created only by recording a visit (TreatmentService). They are never deleted.
-///   - Reading: staff read every invoice; a patient reads own invoices and the invoices of dependents.
+///   - Reading money (decided by the clinic owner on 4 Dec 2026):
+///       secretary, admin and head dentist read every invoice, balance and payment;
+///       a regular dentist reads only the money of own work: invoices whose DentistId is theirs (list, page, a patient's
+///       balance counted on those invoices only, and the payments made on them). Another dentist's invoice → 403;
+///       a patient reads own invoices and the invoices of dependents.
 ///   - Payments (Secretary/Admin): amount &gt; 0 and at most the remaining amount (no overpaying). Each payment is one
 ///     PatientPayment row with method, time and who recorded it; it is linked to the invoice AND the patient file.
 ///   - Payments are never edited or deleted. A refund or a payment typed by mistake is fixed by the admin with a refund:
@@ -42,6 +46,7 @@ namespace Diclin.Application.Services.Billing;
 // savedInvoice     = the invoice row after saving (returned to the client as PatientInvoiceDto)
 // newPayment       = the payment (or negative refund) row being added
 // remainingAmount  = money still owed on the invoice before this payment
+// ownDentistId     = Dentist id of a REGULAR dentist (reads only own invoices); null for everyone else
 public class BillingService(
     IInvoiceRepository invoiceRepository,
     IGenericRepository<PatientPayment> paymentRepository,
@@ -78,6 +83,8 @@ public class BillingService(
     {
         Expression<Func<PatientInvoice, bool>> invoiceFilter = i => true;
 
+        if (OwnInvoicesOnly() is { } ownDentistId)
+            invoiceFilter = invoiceFilter.And(i => i.DentistId == ownDentistId);
         if (invoiceSearch.PatientId is not null)
             invoiceFilter = invoiceFilter.And(i => i.PatientId == invoiceSearch.PatientId);
         if (invoiceSearch.DentistId is not null)
@@ -120,6 +127,8 @@ public class BillingService(
         var savedInvoice = await invoiceRepository.GetDetailsAsync(invoiceId, forUpdate: false, cancellationToken)
             ?? throw new NotFoundException("Invoice", invoiceId);
         EnsurePatientMaySee(savedInvoice.Patient, "You can only view your own invoices or the invoices of a dependent.");
+        if (OwnInvoicesOnly() is { } ownDentistId && savedInvoice.DentistId != ownDentistId)
+            throw new ForbiddenException("You can only view the invoices of your own visits.");
         return mapper.Map<PatientInvoiceDto>(savedInvoice);
     }
 
@@ -134,7 +143,7 @@ public class BillingService(
             ?? throw new NotFoundException(nameof(Patient), patientId.Value);
         EnsurePatientMaySee(patient, "You can only view your own balance or the balance of a dependent.");
 
-        return await invoiceRepository.GetPatientBalanceAsync(patient.Id, cancellationToken);
+        return await invoiceRepository.GetPatientBalanceAsync(patient.Id, OwnInvoicesOnly(), cancellationToken);
     }
 
     // ---------- Payments ----------
@@ -184,6 +193,8 @@ public class BillingService(
     {
         Expression<Func<PatientPayment, bool>> paymentFilter = p => true;
 
+        if (OwnInvoicesOnly() is { } ownDentistId)
+            paymentFilter = paymentFilter.And(p => p.PatientInvoice.DentistId == ownDentistId);
         if (paymentSearch.PatientId is not null)
             paymentFilter = paymentFilter.And(p => p.PatientId == paymentSearch.PatientId);
         if (paymentSearch.PaymentMethod is not null)
@@ -431,6 +442,15 @@ public class BillingService(
             return newLine;
         }).ToList();
     }
+
+    /// <summary>
+    /// A regular dentist reads only the money of own invoices: returns that dentist's id.
+    /// Null (= no limit) for the secretary, the admin and a head dentist; patients are limited elsewhere.
+    /// </summary>
+    private int? OwnInvoicesOnly()
+        => currentUser.Role == UserRole.Dentist && !currentUser.IsHeadDentist
+            ? currentUser.DentistId ?? throw new ForbiddenException("Dentist profile not found.")
+            : null;
 
     /// <summary>Staff see every patient; a patient sees self and dependents only.</summary>
     private void EnsurePatientMaySee(Patient patient, string forbiddenMessage)

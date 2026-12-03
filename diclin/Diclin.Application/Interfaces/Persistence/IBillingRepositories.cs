@@ -26,5 +26,5 @@ public interface IInvoiceRepository : IGenericRepository<PatientInvoice>
     Task<IReadOnlyList<PatientInvoice>> ListIssuedSinceAsync(IReadOnlyCollection<int> patientIds, DateTime fromUtc, CancellationToken cancellationToken = default);
 
     /// <summary>Sums of all invoices of one patient (billed, paid, open invoices), calculated in SQL.</summary>
-    Task<PatientBalanceDto> GetPatientBalanceAsync(int patientId, CancellationToken cancellationToken = default);
+    Task<PatientBalanceDto> GetPatientBalanceAsync(int patientId, int? dentistId, CancellationToken cancellationToken = default);
 }

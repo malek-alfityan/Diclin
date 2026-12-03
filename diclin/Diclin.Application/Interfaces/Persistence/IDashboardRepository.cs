@@ -22,8 +22,11 @@ public interface IDashboardRepository
     /// <summary>Total of invoices issued in the range (optionally of one dentist).</summary>
     Task<decimal> GetBilledAsync(DateTime fromUtc, DateTime beforeUtc, int? dentistId, CancellationToken cancellationToken = default);
 
-    /// <summary>Everything still owed on all invoices.</summary>
-    Task<decimal> GetOutstandingAsync(CancellationToken cancellationToken = default);
+    /// <summary>Net money received in the range (payments − refunds) on the invoices of one dentist.</summary>
+    Task<decimal> GetCollectedAsync(DateTime fromUtc, DateTime beforeUtc, int dentistId, CancellationToken cancellationToken = default);
+
+    /// <summary>Everything still owed on all invoices (optionally the invoices of one dentist), any date.</summary>
+    Task<decimal> GetOutstandingAsync(int? dentistId, CancellationToken cancellationToken = default);
 
     /// <summary>Completed appointments, visits and (when <paramref name="includeMoney"/>) billed amount of every active dentist.</summary>
     Task<IReadOnlyList<DentistPerformanceDto>> GetDentistPerformanceAsync(DateOnly fromDate, DateOnly toDate, DateTime fromUtc, DateTime beforeUtc,

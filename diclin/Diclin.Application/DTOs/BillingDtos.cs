@@ -100,7 +100,9 @@ public class PatientInvoiceItemDto
     public int Id { get; set; }
     public int ServiceId { get; set; }
     public string ServiceName { get; set; } = string.Empty;
-    public decimal Price { get; set; }
+
+    /// <summary>Null only inside another dentist's visit read by a regular dentist (money of other dentists is hidden).</summary>
+    public decimal? Price { get; set; }
     public string? ToothNumber { get; set; }
 }
 

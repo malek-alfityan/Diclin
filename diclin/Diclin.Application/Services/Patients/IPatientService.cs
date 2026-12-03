@@ -43,6 +43,9 @@ public interface IPatientService
     /// <summary>Gives an existing patient a login (phone + password).</summary>
     Task EnableLoginAsync(int patientId, CreatePatientLoginDto createPatientLoginDto, CancellationToken cancellationToken = default);
 
+    /// <summary>Secretary/admin sets a new password for a patient who has a login; every open session of the patient ends.</summary>
+    Task ResetPasswordAsync(int patientId, ResetPatientPasswordDto resetPasswordDto, CancellationToken cancellationToken = default);
+
     /// <summary>Links a patient (usually a minor) to a guardian patient.</summary>
     Task<PatientDetailsDto> LinkGuardianAsync(int patientId, LinkGuardianDto linkGuardianDto, CancellationToken cancellationToken = default);
 

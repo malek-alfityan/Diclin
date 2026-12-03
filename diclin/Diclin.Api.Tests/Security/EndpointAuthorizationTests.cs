@@ -40,7 +40,6 @@ public class EndpointAuthorizationTests
         "GET api/v1/treatment-plans/{treatmentPlanId:int}",
         "GET api/v1/treatments/{treatmentId:int}",
         "POST api/v1/appointments/{appointmentId:int}/status",   // patients: cancel only (checked in AppointmentService)
-        "POST api/v1/auth/change-password",
     ];
 
     [Fact]

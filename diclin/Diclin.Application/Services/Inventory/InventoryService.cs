@@ -22,7 +22,8 @@ namespace Diclin.Application.Services.Inventory;
 ///     PurchaseReceived is written only by receiving a purchase order.
 ///   - Adjustment and Damaged need a reason. Stock can never go below 0 (422).
 ///   - Dentists use the materials, so they record every stock change too (Usage, Damaged, Adjustment).
-///     Adding, editing and archiving items stays with the secretary and the admin.
+///     Adding, editing, archiving and restoring items, and seeing the archive (includeInactive): every staff member,
+///     dentists included (they know which materials they need).
 ///     To ask for new stock a dentist writes a draft purchase order with a note (PurchaseOrderService).
 ///   - Item names are unique (409). Items are archived (IsActive = false), never deleted.
 ///   - Low stock = quantity at or below the item's minimum quantity.

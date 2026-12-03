@@ -24,6 +24,8 @@ namespace Diclin.Api.Controllers;
 ///   POST /                         (Secretary/Admin)  register a patient → 201 with the new file
 ///   PUT  /{patientId}              (Secretary/Admin)  edit personal and medical data
 ///   POST /{patientId}/login        (Secretary/Admin)  give the patient a login (phone + password)
+///   PUT  /{patientId}/password     (Secretary/Admin)  set a new password the patient asked for (patients cannot change it
+///                                                     themselves); ends every open session of the patient
 ///   PUT  /{patientId}/guardian     (Secretary/Admin)  link the patient to a guardian
 ///   PUT  /{patientId}/notification-phone (Secretary/Admin) set a custom notification phone or reset it
 ///
@@ -157,6 +159,18 @@ public class PatientsController(IPatientService patientService) : ControllerBase
     public async Task<IActionResult> EnableLogin(int patientId, CreatePatientLoginDto createPatientLoginDto, CancellationToken cancellationToken)
     {
         await patientService.EnableLoginAsync(patientId, createPatientLoginDto, cancellationToken);
+        return NoContent();
+    }
+
+    /// <summary>Sets a new password for the patient (the patient asked the reception).</summary>
+    [HttpPut("{patientId:int}/password")]
+    [Authorize(Policy = AuthorizationPolicies.SecretaryOrAdmin)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> ResetPassword(int patientId, ResetPatientPasswordDto resetPasswordDto, CancellationToken cancellationToken)
+    {
+        await patientService.ResetPasswordAsync(patientId, resetPasswordDto, cancellationToken);
         return NoContent();
     }
 

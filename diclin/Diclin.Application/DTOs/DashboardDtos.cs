@@ -63,10 +63,10 @@ public class ClinicDashboardDto
     /// <summary>Money taken TODAY at the clinic (every role of this dashboard sees it).</summary>
     public CashBoxDto TodayCashBox { get; set; } = new();
 
-    /// <summary>Full money of the period. Null unless the caller is the admin.</summary>
+    /// <summary>Full money of the period. Null unless the caller is the admin or the head dentist.</summary>
     public ClinicMoneyDto? Money { get; set; }
 
-    /// <summary>Work of each dentist in the period (BilledAmount only for the admin).</summary>
+    /// <summary>Work of each dentist in the period (BilledAmount only for the admin and the head dentist).</summary>
     public List<DentistPerformanceDto> Dentists { get; set; } = new();
 }
 
@@ -110,7 +110,7 @@ public class CashByMethodDto
     public decimal Amount { get; set; }
 }
 
-/// <summary>Admin-only money of the period. Used inside ClinicDashboardDto.</summary>
+/// <summary>Full money of the period (admin and head dentist). Used inside ClinicDashboardDto.</summary>
 public class ClinicMoneyDto
 {
     /// <summary>Payments of the period (the cash box of the whole period).</summary>
@@ -131,14 +131,14 @@ public class DentistPerformanceDto
     public int CompletedAppointments { get; set; }
     public int Visits { get; set; }
 
-    /// <summary>Total of this dentist's invoices in the period. Null unless the caller is the admin.</summary>
+    /// <summary>Total of this dentist's invoices in the period. Null unless the caller is the admin or the head dentist.</summary>
     public decimal? BilledAmount { get; set; }
 }
 
 // ---------- Dentist dashboard ----------
 
 /// <summary>
-/// A dentist's own dashboard: today's work, the period's numbers, open work and own billed amount.
+/// A dentist's own dashboard: today's work, the period's numbers, open work and the money of own invoices.
 /// Used by: Dentist (own), head dentist and admin (any dentist with ?dentistId=).
 /// Used for: GET /api/v1/dashboards/dentist (Dentist area → Home).
 /// </summary>
@@ -167,4 +167,10 @@ public class DentistDashboardDto
 
     /// <summary>Total of the dentist's invoices in the period (the dentist's own income).</summary>
     public decimal BilledAmount { get; set; }
+
+    /// <summary>Money received in the period on the dentist's invoices (payments − refunds), whatever the invoice date.</summary>
+    public decimal CollectedAmount { get; set; }
+
+    /// <summary>Still owed today on the dentist's invoices (any date).</summary>
+    public decimal OutstandingAmount { get; set; }
 }

@@ -16,13 +16,16 @@ namespace Diclin.Api.Controllers;
 /// Endpoints:
 ///   GET    /                              (Staff)        paged invoices; ?patientId=&amp;paymentStatus=Unpaid|PartiallyPaid|Paid&amp;hasBalance=
 ///                                                        &amp;fromDate=&amp;toDate=&amp;searchTerm=&amp;pageNumber=&amp;pageSize=&amp;sortBy=&amp;sortDescending=
+///                                                        (a regular dentist: own invoices only)
 ///   GET    /mine                          (Patient)      own and dependents' invoices, paged
-///   GET    /balance?patientId=            (signed in)    billed / paid / remaining of a patient file (patients: empty = self)
+///   GET    /balance?patientId=            (signed in)    billed / paid / remaining of a patient file (patients: empty = self;
+///                                                        a regular dentist: counted on own invoices only)
 ///   GET    /to-review                     (Staff)        reception invoices waiting for the dentist's review (dentist: own)
 ///   POST   /                              (Secretary, Admin)  reception types today's services (after queue "Done") → 201,
 ///                                                        PendingReview; the patient may pay at once
 ///   POST   /{invoiceId}/review            (dentist of the invoice, head dentist, Admin)  confirms a reception invoice
-///   GET    /{invoiceId}                   (signed in)    invoice with lines and payment history (patients: own/dependents)
+///   GET    /{invoiceId}                   (signed in)    invoice with lines and payment history (patients: own/dependents;
+///                                                        a regular dentist: own invoices only, else 403)
 ///   POST   /{invoiceId}/payments          (Secretary, Admin)  record a payment (full or partial, never more than remaining)
 ///   POST   /{invoiceId}/refunds           (Admin)        refund / fix a wrong payment (negative payment row, reason required)
 ///   POST   /{invoiceId}/items             (visit dentist, Admin)  add a forgotten line
