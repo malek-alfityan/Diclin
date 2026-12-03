@@ -1,11 +1,16 @@
-// patient-shell.js — the patient frame (phase 3.3 / 3.5): white top bar with the
-// bell and account menu, links in the top bar on wider screens, and on phones the
-// bottom tab bar with the "valley" and the floating circle (the user's design).
+// patient-shell.js — the patient frame (phase 3.3 / 3.5, wave 5): the same gradient
+// top bar as the staff pages with the bell and account menu, links in the top bar on
+// wider screens, and on phones a menu button (side menu, like the staff phone menu)
+// plus the bottom tab bar with the "valley" and the floating circle (the user's design).
+// Design: "Wave 5 · …(patient, phone)" boards in the Diclin prototype canvas.
 // Used by: patient/appointments.html, book.html, record.html, bills.html.
 //
 //   <body class="app-patient"> <main id="main" class="patient-page"> … </main>
 //   const user = await requireRole(['Patient']);
 //   renderPatientShell({ user, active: 'appointments' });
+//
+// The bell shows the unread count (GET /notifications/mine/unread-count) and opens the
+// inbox panel (ui/patient.js openNotifications) unless the page passes its own onBell.
 //
 // Tab bar behaviour (approved 2026-12-02):
 //   - the valley and circle slide to the current tab (280 ms); each tab is its own
@@ -27,12 +32,14 @@ import { h } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { attachMenu } from '../ui/menu.js';
 import { openMyDetails } from '../ui/account.js';
+import { api } from '../core/api.js';
+import { openNotifications } from '../ui/patient.js';
 
 const TABS = [
-  { key: 'appointments', label: 'Appointments', icon: 'calendar',      page: 'patient/appointments.html' },
-  { key: 'book',         label: 'Book',         icon: 'calendar-plus', page: 'patient/book.html' },
-  { key: 'record',       label: 'Record',       icon: 'dental',        page: 'patient/record.html' },
-  { key: 'bills',        label: 'Bills',        icon: 'receipt',       page: 'patient/bills.html' },
+  { key: 'appointments', label: 'Appointments', menuLabel: 'My appointments',  icon: 'calendar',      page: 'patient/appointments.html' },
+  { key: 'book',         label: 'Book',         menuLabel: 'Book appointment', icon: 'calendar-plus', page: 'patient/book.html' },
+  { key: 'record',       label: 'Record',       menuLabel: 'Medical record',   icon: 'dental',        page: 'patient/record.html' },
+  { key: 'bills',        label: 'Bills',        menuLabel: 'Bills & payments', icon: 'receipt',       page: 'patient/bills.html' },
 ];
 const LAST_TAB_KEY = 'diclin.lastPatientTab';
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -107,8 +114,52 @@ function wireHideOnScroll(bar) {
   }, { passive: true });
 }
 
+/** Phone side menu: the four pages, then My details and Sign out (same look as the staff phone menu). */
+function buildSideMenu(user, activeIndex, showDetails) {
+  const closeButton = h('button', { class: 'btn btn-icon patient-drawer-close', type: 'button', 'aria-label': 'Close menu' }, icon('x'));
+  const drawer = h('aside', { class: 'patient-drawer', id: 'patient-menu', 'aria-label': 'Menu', hidden: true },
+    h('div', { class: 'patient-drawer-head' },
+      h('a', { class: 'sidebar-brand', href: appUrl(TABS[0].page), 'aria-label': 'Diclin, go to the home page' },
+        h('span', { class: 'sidebar-brand-mark' }, icon('dental')),
+        h('span', { class: 'sidebar-brand-text' },
+          h('span', { class: 'sidebar-brand-name' }, 'Diclin'),
+          h('span', { class: 'sidebar-brand-sub' }, 'Dental clinic'))),
+      closeButton),
+    h('nav', { 'aria-label': 'Pages' }, TABS.map((tab, index) => h('a', {
+      class: 'nav-item', href: appUrl(tab.page), 'aria-current': index === activeIndex ? 'page' : null,
+    }, icon(tab.icon), h('span', { class: 'nav-label' }, tab.menuLabel)))),
+    h('div', { class: 'patient-drawer-foot' },
+      h('div', { class: 'patient-drawer-user' }, h('span', { class: 'avatar' }, initials(user.fullName)),
+        h('span', {}, h('span', { class: 'patient-drawer-name' }, user.fullName), h('span', { class: 'sidebar-brand-sub' }, 'Patient'))),
+      h('button', { class: 'nav-item', type: 'button', onclick: () => { close(); showDetails(); } }, icon('user-circle'), h('span', { class: 'nav-label' }, 'My details')),
+      h('button', { class: 'nav-item', type: 'button', onclick: signOut }, icon('logout'), h('span', { class: 'nav-label' }, 'Sign out'))));
+
+  let scrim = null;
+  let opener = null;
+  function close() {
+    if (drawer.hidden) return;
+    drawer.classList.remove('is-open');
+    if (scrim) { scrim.remove(); scrim = null; }
+    if (opener) opener.setAttribute('aria-expanded', 'false');
+    setTimeout(() => { if (!drawer.classList.contains('is-open')) drawer.hidden = true; }, 250);
+    if (opener) opener.focus();
+  }
+  function open(button) {
+    opener = button;
+    drawer.hidden = false;
+    scrim = h('div', { class: 'sidebar-scrim', onclick: close });
+    drawer.before(scrim);
+    requestAnimationFrame(() => drawer.classList.add('is-open'));
+    button.setAttribute('aria-expanded', 'true');
+    (drawer.querySelector('[aria-current="page"]') || closeButton).focus();
+  }
+  closeButton.addEventListener('click', close);
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !drawer.hidden) close(); });
+  return { drawer, open, close };
+}
+
 /** Wraps the page's <main id="main"> in the patient frame. */
-export function renderPatientShell({ user, active, unreadCount = 0, onBell, onMyDetails }) {
+export function renderPatientShell({ user, active, unreadCount = null, onBell, onMyDetails }) {
   document.body.classList.add('app-patient');
   const main = document.getElementById('main');
   const activeIndex = Math.max(0, TABS.findIndex((tab) => tab.key === active));
@@ -120,19 +171,34 @@ export function renderPatientShell({ user, active, unreadCount = 0, onBell, onMy
       'aria-current': index === activeIndex ? 'page' : null,
     }, tab.label)));
 
-  const bellButton = h('button', { class: 'btn btn-icon bell-button', type: 'button', 'aria-label': unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications' },
-    icon('bell'), unreadCount ? h('span', { class: 'counter counter-urgent' }, unreadCount > 9 ? '9+' : String(unreadCount)) : null);
-  if (onBell) bellButton.addEventListener('click', () => onBell(bellButton));
+  const bellButton = h('button', { class: 'btn btn-icon bell-button', type: 'button', 'aria-label': 'Notifications' }, icon('bell'));
+  const setUnread = (count) => {
+    bellButton.querySelector('.counter')?.remove();
+    bellButton.setAttribute('aria-label', count ? `Notifications, ${count} unread` : 'Notifications');
+    if (count) bellButton.append(h('span', { class: 'counter counter-urgent' }, count > 9 ? '9+' : String(count)));
+  };
+  if (unreadCount === null) {
+    api.get('/notifications/mine/unread-count').then((result) => setUnread(result.unreadCount || 0)).catch(() => {});
+  } else {
+    setUnread(unreadCount);
+  }
+  bellButton.addEventListener('click', () => (onBell ? onBell(bellButton) : openNotifications({ onCountChange: setUnread })));
+  const showDetails = () => (onMyDetails ? onMyDetails() : openMyDetails());
 
   const accountButton = h('button', { class: 'btn btn-icon account-avatar-button', type: 'button', 'aria-label': `Account: ${user.fullName}` },
     h('span', { class: 'avatar' }, initials(user.fullName)));
   attachMenu(accountButton, [
-    { label: 'My details', icon: 'user-circle', onSelect: () => (onMyDetails ? onMyDetails() : openMyDetails()) },
+    { label: 'My details', icon: 'user-circle', onSelect: showDetails },
     'separator',
     { label: 'Sign out', icon: 'logout', onSelect: signOut },
   ]);
 
+  const menu = buildSideMenu(user, activeIndex, showDetails);
+  const menuButton = h('button', { class: 'btn btn-icon patient-menu-button', type: 'button', 'aria-label': 'Open menu', 'aria-controls': 'patient-menu', 'aria-expanded': 'false' }, icon('menu-2'));
+  menuButton.addEventListener('click', () => menu.open(menuButton));
+
   const topbar = h('header', { class: 'patient-topbar' },
+    menuButton,
     // The clinic logo always takes the patient home (My appointments).
     h('a', { class: 'patient-brand', href: appUrl(TABS[0].page), 'aria-label': 'Diclin, go to the home page' }, icon('dental'), 'Diclin'),
     links,
@@ -143,6 +209,7 @@ export function renderPatientShell({ user, active, unreadCount = 0, onBell, onMy
   main.before(h('a', { class: 'skip-link', href: '#main' }, 'Skip to content'));
   main.before(topbar);
   main.after(bar);
+  bar.after(menu.drawer);
 
   // Start where the visitor came from, then slide to this page's tab.
   let previous = activeIndex;
@@ -159,7 +226,7 @@ export function renderPatientShell({ user, active, unreadCount = 0, onBell, onMy
   window.addEventListener('resize', () => { if (bar.clientWidth) redraw(); });
 
   wireHideOnScroll(bar);
-  return { bellButton };
+  return { bellButton, setUnread };
 }
 
 /**

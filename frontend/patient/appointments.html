@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My appointments · Diclin</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/layout.css">
+</head>
+<body>
+<main id="main" class="patient-page">
+  <div id="family" hidden></div>
+  <h1>My appointments</h1>
+  <div id="owes"></div>
+  <div id="next"></div>
+  <section class="section">
+    <h2>Coming up</h2>
+    <div class="list-cards" id="upcoming"></div>
+    <a class="btn btn-primary" href="book.html">Book appointment</a>
+  </section>
+  <section class="section">
+    <h2>Past</h2>
+    <div class="list-cards" id="past"></div>
+  </section>
+</main>
+<script type="module" src="../js/pages/patient-appointments.js"></script>
+</body>
+</html>
