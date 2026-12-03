@@ -977,6 +977,90 @@ th[aria-sort="descending"] .table-sort .icon { transform: rotate(180deg); }
   .form-actions-sticky { --bar-bleed: var(--space-4); }
 }
 
+/* ---------- 15. Wave 3 additions (appointments) ---------- */
+/* A button that looks like a link (names that open a panel) */
+.btn-link { padding: 0; border: none; background: none; color: var(--color-link); font: inherit; text-align: left; cursor: pointer; }
+.btn-link:hover { color: var(--color-link-hover); text-decoration: underline; }
+.btn-ghost-danger { background: var(--color-surface); border-color: var(--red-300); color: var(--red-800); }
+.btn-ghost-danger:hover { background: var(--red-100); color: var(--red-800); }
+.avatar-xs { width: 24px; height: 24px; font-size: 10px; }
+.chip-dentist { height: 36px; padding-left: var(--space-1); gap: var(--space-2); }
+/* Free-time chip in the booking panel (solid when picked) */
+.chip-time { height: 36px; border-radius: var(--radius-md); font-variant-numeric: tabular-nums; }
+.chip-time[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-text-on-primary); }
+
+.cal-toolbar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; }
+.cal-nav { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.cal-range { min-width: 180px; font-weight: var(--weight-semibold); color: var(--color-text-heading); font-variant-numeric: tabular-nums; }
+.segmented { display: inline-flex; padding: 2px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); }
+.segmented button { height: 32px; padding: 0 var(--space-3); border: none; border-radius: var(--radius-sm); background: none; color: var(--color-text-secondary); font-size: var(--text-small-size); font-weight: var(--weight-medium); }
+.segmented button[aria-pressed="true"] { background: var(--blue-100); color: var(--blue-800); font-weight: var(--weight-semibold); }
+
+.cal-legend { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
+.cal-key { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-caption-size); color: var(--color-text-secondary); }
+.cal-key i { width: 12px; height: 12px; border: 1px solid; border-radius: 3px; }
+.key-approved { background: var(--blue-100); border-color: var(--blue-400); }
+.key-pending { background: var(--amber-100); border-color: var(--amber-600); border-style: dashed !important; }
+.key-done { background: var(--slate-100); border-color: var(--slate-300); }
+.key-free { background: var(--color-surface); border-color: var(--color-primary); border-style: dashed !important; }
+.cal-hours { margin-left: auto; }
+
+/* Week / day grid: one column of times, one per day; cells placed with grid-row / grid-column */
+.cal-head { display: grid; padding: var(--space-1) 0; border-bottom: 1px solid var(--color-border); }
+.cal-day { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--space-2) var(--space-1); border: none; border-radius: var(--radius-md); background: none; color: var(--color-text-secondary); font-size: var(--text-caption-size); font-weight: var(--weight-medium); }
+.cal-day:hover { background: var(--color-surface-hover); }
+.cal-day-num { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; font-weight: var(--weight-semibold); color: var(--color-text-heading); }
+.cal-day.is-today { color: var(--color-primary); }
+.cal-day.is-today .cal-day-num { background: var(--color-primary); color: var(--color-text-on-primary); }
+.cal-grid { display: grid; grid-auto-rows: 48px; gap: 1px; background: var(--color-border); }
+.cal-grid-day { grid-auto-rows: 56px; }
+.cal-time { grid-column: 1; padding: var(--space-1) var(--space-2) 0 0; background: var(--color-surface); color: var(--color-text-muted); font-size: var(--text-caption-size); text-align: right; font-variant-numeric: tabular-nums; }
+.cal-cell { min-width: 0; padding: 2px; background: var(--color-surface); }
+.cal-past, .cal-closed { background: var(--slate-50); }
+.cal-off { display: flex; align-items: center; justify-content: center; background: var(--slate-50); color: var(--color-text-muted); font-size: var(--text-small-size); font-weight: var(--weight-medium); }
+.cal-free { display: flex; align-items: center; justify-content: center; gap: var(--space-1); width: 100%; height: 100%; border: 1px dashed transparent; border-radius: var(--radius-sm); background: none; color: var(--color-text-muted); font-size: var(--text-caption-size); font-weight: var(--weight-medium); }
+.cal-free:hover, .cal-free:focus-visible { border-color: var(--color-primary); background: var(--blue-100); color: var(--blue-800); }
+
+/* An appointment block (grid and phone list) */
+.appt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; height: 100%; min-width: 0; padding: 5px var(--space-2); border: 1px solid; border-radius: var(--radius-sm); overflow: hidden; font-size: var(--text-caption-size); line-height: var(--text-caption-line); text-align: left; }
+.appt strong { max-width: 100%; overflow: hidden; font-size: var(--text-small-size); font-weight: var(--weight-semibold); text-overflow: ellipsis; white-space: nowrap; }
+.appt-reason { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.appt-flag { font-weight: var(--weight-semibold); }
+.appt-approved { background: var(--blue-100); border-color: var(--blue-400); color: var(--blue-800); }
+.appt-approved:hover { background: var(--blue-200); }
+.appt-pending { background: var(--amber-100); border-color: var(--amber-600); border-style: dashed; color: var(--amber-800); }
+.appt-pending:hover { background: #FFE9C2; }
+.appt-done { background: var(--slate-100); border-color: var(--slate-300); color: var(--slate-700); }
+.appt-done:hover { background: var(--slate-200); }
+
+/* Phone: day strip + list */
+.day-strip { display: flex; gap: 2px; padding: var(--space-1); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.day-strip-btn { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border: none; border-radius: 10px; background: none; color: var(--color-text-secondary); font-size: 11px; font-weight: var(--weight-medium); }
+.day-strip-btn b { font-size: 16px; font-weight: var(--weight-semibold); color: var(--color-text-heading); }
+.day-strip-btn.is-off, .day-strip-btn.is-off b { color: var(--color-text-muted); }
+.day-strip-btn[aria-pressed="true"] { background: var(--color-primary); color: var(--blue-200); }
+.day-strip-btn[aria-pressed="true"] b { color: var(--color-text-on-primary); }
+.agenda { display: flex; flex-direction: column; gap: var(--space-2); }
+.agenda-row { display: flex; gap: 10px; align-items: stretch; }
+.agenda-time { width: 44px; flex-shrink: 0; padding-top: 10px; color: var(--color-text-muted); font-size: var(--text-caption-size); font-variant-numeric: tabular-nums; }
+.agenda-row .appt { padding: 10px var(--space-3); border-radius: 10px; font-size: var(--text-small-size); }
+.agenda-row .appt strong { font-size: 14px; }
+.agenda-free { flex: 1; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 var(--space-3); border: 1px dashed var(--blue-400); border-radius: 10px; background: var(--color-surface); color: var(--color-primary); font-size: var(--text-small-size); font-weight: var(--weight-medium); }
+@media (max-width: 639px) {
+  .cal-hours { margin-left: 0; }
+  .cal-legend .cal-key:last-of-type { display: none; }
+}
+
+/* Public schedule (no sign-in) */
+.key-open { background: var(--blue-100); border-color: var(--blue-400); }
+.key-closed { background: var(--slate-50); border-color: var(--color-border); }
+.cal-grid-public { grid-auto-rows: 40px; }
+.cal-open { display: flex; align-items: center; justify-content: center; height: 100%; border: 1px solid var(--blue-400); border-radius: var(--radius-sm); background: var(--blue-100); color: var(--blue-800); font-size: var(--text-caption-size); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; text-decoration: none; }
+.cal-open:hover, .cal-open:focus-visible { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-text-on-primary); }
+.cal-booked { display: flex; align-items: center; justify-content: center; height: 100%; border-radius: var(--radius-sm); background: var(--slate-100); color: var(--color-text-secondary); font-size: var(--text-caption-size); }
+.day-free { color: var(--green-800); font-weight: var(--weight-medium); }
+.day-full { color: var(--red-800); font-weight: var(--weight-medium); }
+
 @media (prefers-reduced-motion: reduce) {
   .skeleton { animation: none; }
   .btn.is-loading::before { animation-duration: 1.5s; }

@@ -4,6 +4,7 @@
 //      GET /invoices/balance?patientId=, GET /notifications?patientId= (secretary/admin),
 //      POST /patients/{id}/login, PUT /patients/{id}/password, PUT /patients/{id}/notification-phone,
 //      PUT /patients/{id}/guardian, POST /patients/{id}/archive | restore.
+//      Booking and the appointment panel come from ui/appointments.js.
 //
 // Rules shown in the UI:
 //   - medical history sits above the tabs so the dentist sees it first
@@ -32,6 +33,7 @@ import { formDialog, reasonDialog } from '../ui/dialog.js';
 import { field, passwordField } from '../ui/forms.js';
 import { showToast } from '../ui/toast.js';
 import { skeletonRows, emptyState, showLoadError } from '../ui/states.js';
+import { openAppointmentDrawer, openBookingDrawer } from '../ui/appointments.js';
 
 const user = await requireRole(['Secretary', 'Dentist', 'Admin']);
 renderStaffShell({ user, active: 'patients' });
@@ -122,7 +124,7 @@ function renderHeader() {
       moreButton);
   }
   if (!patient.isArchived) {
-    actions.append(h('button', { class: 'btn btn-primary', type: 'button', disabled: true, title: 'Booking comes with the Appointments screen' },
+    actions.append(h('button', { class: 'btn btn-primary', type: 'button', onclick: () => openBookingDrawer({ patient, onSaved: () => load() }) },
       icon('calendar-plus'), 'Book appointment'));
   }
 
@@ -246,7 +248,14 @@ function appointmentsTab() {
   return tableCard(['When', 'Dentist', 'Reason', 'Status'], list.map((appointment) => {
     const note = appointment.cancellationReason || appointment.rejectionReason;
     return h('tr', {},
-      h('td', { class: 'tabular' }, `${formatShortDate(appointment.date)} ${appointment.date.slice(0, 4)} · ${formatTime(appointment.startTime)}`),
+      h('td', { class: 'tabular' }, h('button', {
+        class: 'btn-link', type: 'button',
+        onclick: () => openAppointmentDrawer(appointment, {
+          patientLink: false,
+          onChanged: () => load(),
+          onMove: (moving) => openBookingDrawer({ appointment: moving, onSaved: () => load() }),
+        }),
+      }, `${formatShortDate(appointment.date)} ${appointment.date.slice(0, 4)} · ${formatTime(appointment.startTime)}`)),
       h('td', {}, appointment.dentistName),
       h('td', {}, appointment.reason || h('span', { class: 'text-muted' }, '—')),
       h('td', {}, badge(APPOINTMENT_STATUS[appointment.status] || [appointment.status, 'badge-neutral']),

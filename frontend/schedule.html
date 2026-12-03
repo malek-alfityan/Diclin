@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free times · Diclin</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/layout.css">
+</head>
+<body class="app-public">
+<header class="public-header">
+  <div class="public-header-inner">
+    <a class="public-brand" href="schedule.html">
+      <span class="public-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" class="icon"><use href="icons/icons.svg#i-dental"></use></svg></span>
+      <span>Diclin</span>
+    </a>
+    <a class="btn btn-primary" href="login.html">Sign in</a>
+  </div>
+</header>
+<main id="main" class="public-page">
+  <div class="page-header-text">
+    <h1>Free times at the clinic</h1>
+    <p class="page-subtitle" style="max-width: 640px">See when each dentist is free over the next weeks. To book a time, sign in to your patient account or call reception.</p>
+  </div>
+
+  <div class="chip-row" role="group" aria-label="Dentist" id="dentist-chips"></div>
+
+  <div class="cal-toolbar">
+    <div class="cal-nav">
+      <button class="btn btn-icon btn-ghost" type="button" id="go-prev" aria-label="Earlier week"></button>
+      <button class="btn btn-icon btn-ghost" type="button" id="go-next" aria-label="Later week"></button>
+      <span class="cal-range" id="range-label" aria-live="polite"></span>
+    </div>
+    <div class="cal-legend">
+      <span class="cal-key"><i class="key-open"></i>Free</span>
+      <span class="cal-key"><i class="key-done"></i>Booked</span>
+      <span class="cal-key"><i class="key-closed"></i>Day off or passed</span>
+    </div>
+  </div>
+
+  <div id="schedule-area"></div>
+
+  <div class="card public-cta">
+    <div>
+      <div style="font-weight: var(--weight-semibold); color: var(--color-text-heading)">Found a time?</div>
+      <div class="text-small text-secondary">Click it to sign in and book. New patients: ask reception to register you first.</div>
+    </div>
+    <a class="btn btn-secondary" href="login.html">Sign in to book</a>
+  </div>
+</main>
+<script type="module" src="js/pages/schedule.js"></script>
+</body>
+</html>

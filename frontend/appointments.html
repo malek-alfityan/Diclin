@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appointments · Diclin</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/layout.css">
+</head>
+<body>
+<main id="main" class="page">
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Appointments</h1>
+      <p class="page-subtitle" id="page-subtitle">Pick a dentist, then click a free time to book it.</p>
+    </div>
+    <div class="page-actions" id="page-actions"></div>
+  </div>
+
+  <section class="section">
+    <div class="tabs" role="tablist" aria-label="Appointments" id="tabs"></div>
+    <div id="schedule-panel" role="tabpanel" aria-labelledby="tab-schedule" style="display: flex; flex-direction: column; gap: var(--space-4)">
+      <div class="cal-toolbar">
+        <div class="chip-row" role="group" aria-label="Dentist" id="dentist-chips"></div>
+        <div class="cal-nav">
+          <button class="btn btn-secondary" type="button" id="go-today">Today</button>
+          <div style="display: flex">
+            <button class="btn btn-icon btn-ghost" type="button" id="go-prev" aria-label="Previous week"></button>
+            <button class="btn btn-icon btn-ghost" type="button" id="go-next" aria-label="Next week"></button>
+          </div>
+          <span class="cal-range" id="range-label" aria-live="polite"></span>
+          <div class="segmented" role="group" aria-label="View" id="view-switch">
+            <button type="button" data-view="week" aria-pressed="true">Week</button>
+            <button type="button" data-view="day" aria-pressed="false">Day</button>
+          </div>
+        </div>
+      </div>
+      <div class="cal-legend" id="legend">
+        <span class="cal-key"><i class="key-approved"></i>Approved</span>
+        <span class="cal-key"><i class="key-pending"></i>Pending — needs approval</span>
+        <span class="cal-key"><i class="key-done"></i>Completed</span>
+        <span class="cal-key"><i class="key-free"></i>Free — click to book</span>
+        <span class="text-caption text-muted cal-hours" id="hours-note"></span>
+      </div>
+      <div id="schedule-area"></div>
+    </div>
+    <div id="requests-panel" role="tabpanel" aria-labelledby="tab-requests" hidden style="display: flex; flex-direction: column; gap: var(--space-3)">
+      <p class="text-secondary">Patients asked for these times in the app. Approve to confirm and send reminders, or reject with a reason.</p>
+      <div id="requests-area"></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="js/pages/appointments.js"></script>
+</body>
+</html>
