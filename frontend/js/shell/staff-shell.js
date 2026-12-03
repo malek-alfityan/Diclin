@@ -22,6 +22,7 @@ import { formatShortDate, todayIso, initials } from '../core/format.js';
 import { h } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { attachMenu } from '../ui/menu.js';
+import { openMyAccount } from '../ui/account.js';
 
 const NAV_ITEMS = {
   dashboard:        { label: 'Dashboard',       icon: 'layout-dashboard', page: 'dashboard.html' },
@@ -108,7 +109,7 @@ function buildTopbar(user) {
     icon('chevron-down', { size: 'sm' }));
 
   const accountItems = [
-    { label: 'My account', icon: 'user-circle', onSelect: () => window.dispatchEvent(new CustomEvent('diclin:open-account')) },
+    { label: 'My account', icon: 'user-circle', onSelect: () => openMyAccount(user) },
   ];
   if (user.role === 'Dentist') accountItems.push({ label: 'Working hours', icon: 'clock', href: appUrl('working-hours.html') });
   accountItems.push('separator', { label: 'Sign out', icon: 'logout', onSelect: signOut });

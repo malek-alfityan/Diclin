@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff · Diclin</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/layout.css">
+</head>
+<body>
+<main id="main" class="page">
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Staff</h1>
+      <p class="page-subtitle">Dentists, secretaries and admins who can sign in to Diclin.</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-primary" type="button" id="add-staff"></button>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="tabs" role="tablist" aria-label="Role" id="role-tabs"></div>
+    <div style="display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between">
+      <form class="input-group" role="search" id="search-form" style="flex: 1 1 260px; max-width: 360px">
+        <input class="input" type="search" name="search" id="search" placeholder="Name or phone" aria-label="Search staff">
+      </form>
+      <div class="chip-row" role="group" aria-label="Status" id="status-chips"></div>
+    </div>
+    <div id="list-area"></div>
+  </section>
+</main>
+<script type="module" src="js/pages/staff.js"></script>
+</body>
+</html>

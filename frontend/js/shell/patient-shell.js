@@ -26,6 +26,7 @@ import { initials } from '../core/format.js';
 import { h } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { attachMenu } from '../ui/menu.js';
+import { openMyDetails } from '../ui/account.js';
 
 const TABS = [
   { key: 'appointments', label: 'Appointments', icon: 'calendar',      page: 'patient/appointments.html' },
@@ -126,7 +127,7 @@ export function renderPatientShell({ user, active, unreadCount = 0, onBell, onMy
   const accountButton = h('button', { class: 'btn btn-icon account-avatar-button', type: 'button', 'aria-label': `Account: ${user.fullName}` },
     h('span', { class: 'avatar' }, initials(user.fullName)));
   attachMenu(accountButton, [
-    { label: 'My details', icon: 'user-circle', onSelect: () => (onMyDetails ? onMyDetails() : window.dispatchEvent(new CustomEvent('diclin:open-account'))) },
+    { label: 'My details', icon: 'user-circle', onSelect: () => (onMyDetails ? onMyDetails() : openMyDetails()) },
     'separator',
     { label: 'Sign out', icon: 'logout', onSelect: signOut },
   ]);

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working hours · Diclin</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/layout.css">
+<style>
+  /* Page-only layout: one row per day. */
+  .day-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: var(--space-4); align-items: center; padding: var(--space-3) 0; border-top: 1px solid var(--color-border); }
+  .day-row:first-child { border-top: none; }
+  .day-times { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .day-times .input { width: 132px; }
+  .day-off { color: var(--color-text-muted); }
+  @media (max-width: 639px) { .day-row { grid-template-columns: 1fr; gap: var(--space-2); } }
+</style>
+</head>
+<body>
+<main id="main" class="page">
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Working hours</h1>
+      <p class="page-subtitle">Patients and reception can only book inside these hours.</p>
+    </div>
+  </div>
+
+  <form id="hours-form" class="section" novalidate style="max-width: 720px">
+    <div class="card" id="slot-card"></div>
+    <div class="card" id="days-card" aria-label="Weekly schedule"></div>
+    <div class="form-actions btn-row" style="justify-content: flex-end">
+      <button class="btn btn-secondary" type="button" id="reset-button">Undo changes</button>
+      <button class="btn btn-primary" type="submit" id="save-button">Save working hours</button>
+    </div>
+  </form>
+</main>
+<script type="module" src="js/pages/working-hours.js"></script>
+</body>
+</html>
