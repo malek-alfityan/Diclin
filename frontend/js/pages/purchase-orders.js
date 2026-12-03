@@ -1,6 +1,6 @@
 // purchase-orders.js — Purchase orders (docs/SCREENS.md §4 #19). All staff. Wave 6 of phase 4.
 // Design: "Wave 6 · Purchase orders" board in the Diclin prototype canvas.
-// Page address: purchase-orders.html[?open=<orderId>][?new=low]
+// Page address: purchase-orders.html[#waiting | #ordered][?open=<orderId>][?new=low]
 // API: GET /purchase-orders (status, searchTerm), GET /purchase-orders/{id}, POST /purchase-orders,
 //      PUT /purchase-orders/{id}, POST /purchase-orders/{id}/status, POST /purchase-orders/{id}/receive,
 //      GET /inventory (items for the order lines and the low-stock list).
@@ -54,7 +54,7 @@ const TABS = {
   Received: ['Received', ['Received']],
   Cancelled: ['Cancelled', ['Cancelled']],
 };
-const filters = { tab: 'all', searchTerm: '', pageNumber: 1 };
+const filters = { tab: location.hash === '#waiting' ? 'Submitted' : location.hash === '#ordered' ? 'Ordered' : 'all', searchTerm: '', pageNumber: 1 };
 const counts = {};
 let items = [];          // active inventory items, for the order lines
 let allItems = [];       // every item, archived too: names for the list (its lines come without names)

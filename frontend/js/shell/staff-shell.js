@@ -28,6 +28,7 @@ const NAV_ITEMS = {
   dashboard:        { label: 'Dashboard',       icon: 'layout-dashboard', page: 'dashboard.html' },
   queue:            { label: 'Queue',           icon: 'list-numbers',     page: 'queue.html' },
   myDay:            { label: 'My day',          icon: 'sun',              page: 'my-day.html' },
+  myIncome:         { label: 'My income',       icon: 'receipt',          page: 'my-income.html' },
   appointments:     { label: 'Appointments',    icon: 'calendar',         page: 'appointments.html' },
   patients:         { label: 'Patients',        icon: 'users',            page: 'patients.html' },
   invoices:         { label: 'Invoices',        icon: 'file-invoice',     page: 'invoices.html' },
@@ -42,8 +43,8 @@ const NAV_ITEMS = {
 
 const MENU_BY_ROLE = {
   Secretary: ['queue', 'appointments', 'patients', 'invoices', 'todaysCash', 'inventory', 'purchaseOrders', 'notifications'],
-  Dentist: ['myDay', 'appointments', 'patients', 'invoices', 'inventory', 'purchaseOrders'],
-  HeadDentist: ['myDay', 'dashboard', 'appointments', 'patients', 'invoices', 'inventory', 'purchaseOrders'],
+  Dentist: ['myDay', 'myIncome', 'appointments', 'patients', 'invoices', 'inventory', 'purchaseOrders'],
+  HeadDentist: ['myDay', 'myIncome', 'dashboard', 'appointments', 'patients', 'invoices', 'inventory', 'purchaseOrders'],
   Admin: ['dashboard', '#Operations', 'queue', 'appointments', 'patients', '#Finance', 'invoices', 'cashBook',
           '#Stock', 'inventory', 'purchaseOrders', '#Admin', 'notifications', 'staff', 'settings'],
 };
