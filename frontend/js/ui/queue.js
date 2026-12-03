@@ -25,6 +25,13 @@ export const lengthLabel = (minutes) => (minutes < 60 ? `${minutes} minutes` : m
 
 export const minutesAgo = (moment) => Math.max(0, Math.round((Date.now() - new Date(moment).getTime()) / 60000));
 export const clock = (moment) => (moment ? new Date(moment).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }) : '');
+/** Like clock, but a moment from another day also shows its date: "02:02" today, "1 Jan, 03:00" otherwise. */
+export const clockOrDate = (moment) => {
+  if (!moment) return '';
+  const date = new Date(moment);
+  if (date.toDateString() === new Date().toDateString()) return clock(moment);
+  return `${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${clock(moment)}`;
+};
 /** Wait shown under a waiting patient: "Next in line", "~25 min wait", "~1 h 10 min wait". */
 export const waitText = (minutes) => (minutes == null ? '' : minutes <= 0 ? 'Next in line' : minutes < 60 ? `~${minutes} min wait` : `~${Math.floor(minutes / 60)} h ${minutes % 60} min wait`);
 

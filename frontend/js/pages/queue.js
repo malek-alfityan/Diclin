@@ -33,7 +33,7 @@ import { showToast } from '../ui/toast.js';
 import { showLoadError } from '../ui/states.js';
 import { loadDentists } from '../ui/appointments.js';
 import { openInvoiceDrawer, openTodaysServicesDrawer } from '../ui/billing.js';
-import { callDialog, clock, delayNoticeDialog, lengthLabel, LENGTHS, minutesAgo, waitText } from '../ui/queue.js';
+import { callDialog, clock, clockOrDate, delayNoticeDialog, lengthLabel, LENGTHS, minutesAgo, waitText } from '../ui/queue.js';
 
 const user = await requireRole(['Secretary', 'Admin', 'Dentist']);
 renderStaffShell({ user, active: 'queue' });
@@ -100,7 +100,7 @@ function renderRooms() {
       h('div', { class: 'room-card-top' }, h('span', {}, icon('door'), ' ', room.name), h('span', { class: `badge ${tone}` }, label)),
       h('span', { class: 'text-small text-secondary' },
         patient ? `${patient.patientName} · ${shortName(patient.dentistName)}` : room.status === 'Sterilizing' ? 'Being cleaned after the last patient' : 'Free for the next patient'),
-      h('span', { class: 'text-caption text-muted' }, `Since ${clock(room.statusChangedAt)}`),
+      h('span', { class: 'text-caption text-muted' }, `Since ${clockOrDate(room.statusChangedAt)}`),
       room.status === 'Sterilizing'
         ? h('button', { class: 'btn btn-secondary btn-sm', type: 'button', style: 'align-self: flex-start; margin-top: var(--space-1)',
           onclick: (event) => run(event.currentTarget, () => api.post(`/rooms/${room.id}/status`, { newStatus: 'Available' }), `${room.name} is ready`) }, icon('check', { size: 'sm' }), 'Room is ready')
