@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory · Diclin</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/layout.css">
+</head>
+<body>
+<main id="main" class="page">
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Inventory</h1>
+      <p class="page-subtitle">Clinic materials and how much is left. Deliveries come in from Purchase orders.</p>
+    </div>
+    <div class="page-actions" id="page-actions"></div>
+  </div>
+
+  <div id="low-banner"></div>
+
+  <section class="section">
+    <div class="tabs" role="tablist" aria-label="Inventory" id="tabs"></div>
+    <div id="filters" style="display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center"></div>
+    <div id="list-area"></div>
+  </section>
+</main>
+<script type="module" src="js/pages/inventory.js"></script>
+</body>
+</html>
