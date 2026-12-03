@@ -71,11 +71,14 @@ export function showFieldErrors(form, fields) {
     const wrapper = form.querySelector(`.field[data-field="${CSS.escape(name)}"]`);
     if (wrapper) {
       matched = true;
-      const control = wrapper.querySelector('input, select, textarea');
-      const errorId = `${control.id}-error`;
+      // a choice made with chips or a picker has buttons, not an input: the first one gets the focus
+      const control = wrapper.querySelector('input, select, textarea') || wrapper.querySelector('button');
+      const errorId = `${control?.id || `field-${name}`}-error`;
       wrapper.classList.add('has-error');
-      control.setAttribute('aria-invalid', 'true');
-      control.setAttribute('aria-describedby', [control.getAttribute('aria-describedby'), errorId].filter(Boolean).join(' '));
+      if (control) {
+        control.setAttribute('aria-invalid', 'true');
+        control.setAttribute('aria-describedby', [control.getAttribute('aria-describedby'), errorId].filter(Boolean).join(' '));
+      }
       wrapper.append(h('p', { class: 'field-error', id: errorId }, message));
       firstControl = firstControl || control;
     } else if (name === '_form') {
