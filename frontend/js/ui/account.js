@@ -77,8 +77,8 @@ export function openMyAccount(user) {
         h('h3', {}, 'Details'),
         detailsList([['Name', user.fullName], ['Role', roleText(user)]]),
         h('p', { class: 'text-small text-secondary' }, user.role === 'Admin'
-          ? 'Change your name, phone number or email from Staff.' // an admin edits their own row there
-          : 'Ask the admin to change your name, phone number or email.')),
+          ? ['Change your name, phone number or email from ', h('a', { href: 'staff.html' }, 'Staff'), '.'] // an admin edits their own row there
+          :'Ask the admin to change your name, phone number or email.')),
     ],
   });
 }
