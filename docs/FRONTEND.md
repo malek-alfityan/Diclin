@@ -10,13 +10,20 @@
 
 ## 1. التشغيل
 
-الواجهة ملفات ثابتة؛ أي خادم بسيط يكفي. من مجلد المشروع:
+الواجهة ملفات ثابتة؛ أي خادم بسيط يكفي. الطريقة المعتمدة: **Live Server في VS Code**.
+
+1. افتح مجلد المشروع `diclin_proj` في VS Code (إضافة Live Server من Ritwick Dey مثبّتة).
+2. اضغط **Go Live** في الشريط السفلي. يفتح المتصفح وحده على `http://localhost:5500/`، و`index.html` يحوّلك إلى صفحة الدخول أو إلى صفحتك الرئيسية.
+
+الإعدادات في [.vscode/settings.json](../.vscode/settings.json): الجذر `frontend`، المنفذ 5500، العنوان `localhost`. **لا تغيّرها** — الـ API يقبل هذا العنوان فقط (`Cors:AllowedOrigins`). إن كان المنفذ 5500 مشغولاً (مثلاً بخادم Python أدناه) لا يبدأ Live Server أو تصل الطلبات للخادم الآخر: أوقف الخادم الآخر أولاً، ولا تشغّل الطريقتين معاً.
+
+بديل دون VS Code (من مجلد المشروع، ثم افتح `http://localhost:5500/` **بكلمة `localhost` وليس `127.0.0.1`**):
 
 ```powershell
 python -m http.server 5500 --bind 127.0.0.1 -d frontend
 ```
 
-ثم افتح `http://localhost:5500/` — **بكلمة `localhost` وليس `127.0.0.1`**، لأن الـ API يقبل هذا العنوان بالضبط. (أو Live Server من VS Code على المجلد `frontend`، وهو يستعمل 5500 أيضاً.)
+الروابط تبقى بامتداد `.html` (`/login.html`) في الطريقتين؛ كلا الخادمين لا يدعم الروابط بدونه.
 
 **الربط بالـ API:**
 - العنوان الافتراضي `http://localhost:5009/api/v1` في [js/core/config.js](../frontend/js/core/config.js). لتغييره لصفحة دون تعديل الكود: `<meta name="diclin-api" content="https://…/api/v1">`.

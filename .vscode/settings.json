@@ -1,0 +1,8 @@
+{
+  // Live Server ("Go Live" in the status bar) serves the front end:
+  // - root: the frontend folder, so http://localhost:5500/ opens frontend/index.html
+  // - port 5500 + host localhost: the address the API allows in Cors:AllowedOrigins
+  "liveServer.settings.root": "/frontend",
+  "liveServer.settings.port": 5500,
+  "liveServer.settings.host": "localhost"
+}
