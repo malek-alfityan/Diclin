@@ -1,4 +1,4 @@
-// patient-book.js — Book appointment (docs/SCREENS.md §3 #2). Wave 5 of phase 4.
+// patient-book.js — Book appointment (docs/en/SCREENS.md §3 #2). Wave 5 of phase 4.
 // Design: "Wave 5 · Book appointment (patient, phone)" board in the Diclin prototype canvas.
 // Page address: patient/book.html[?dentistId=3&patientId=12]  ("Change time" passes both)
 // API: GET /patients/me/family, GET /dentists, GET /dentists/{id}/working-hours,

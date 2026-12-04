@@ -1,4 +1,4 @@
-// invoices.js — Invoices list (docs/SCREENS.md §4 #13). All staff. Wave 4 of phase 4.
+// invoices.js — Invoices list (docs/en/SCREENS.md §4 #13). All staff. Wave 4 of phase 4.
 // Design: "Wave 4 · Invoices" board in the Diclin prototype canvas.
 // Page address: invoices.html[#review][?open=<invoiceId>]
 // API: GET /invoices (paged: searchTerm, dentistId, hasBalance, reviewStatus, fromDate, toDate), GET /dentists,

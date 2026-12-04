@@ -1,4 +1,4 @@
-// states.js — the shared loading, empty and error states (docs/SCREENS.md §11).
+// states.js — the shared loading, empty and error states (docs/en/SCREENS.md §11).
 // Used by: every list page.
 //
 //   tbody.replaceChildren(...skeletonRows(5, 4));                    // while loading a table

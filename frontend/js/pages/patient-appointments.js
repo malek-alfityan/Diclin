@@ -1,4 +1,4 @@
-// patient-appointments.js — My appointments, the patient's home page (docs/SCREENS.md §3 #1). Wave 5 of phase 4.
+// patient-appointments.js — My appointments, the patient's home page (docs/en/SCREENS.md §3 #1). Wave 5 of phase 4.
 // Design: "Wave 5 · My appointments (patient, phone)" board in the Diclin prototype canvas.
 // Page address: patient/appointments.html
 // API: GET /patients/me/family, GET /appointments/mine, GET /queue/me, POST /queue/arrival,

@@ -1,4 +1,4 @@
-// inventory.js — Inventory (docs/SCREENS.md §4 #18, side panels §5 #8 and #9). All staff. Wave 6 of phase 4.
+// inventory.js — Inventory (docs/en/SCREENS.md §4 #18, side panels §5 #8 and #9). All staff. Wave 6 of phase 4.
 // Design: "Wave 6 · Inventory" board, plus the Stock levels summary and Level column from
 //         "Dashboard rework · Stock" (approved 4 Dec 2026), in the Diclin prototype canvas.
 // Page address: inventory.html[#low | #history][?open=<itemId>]

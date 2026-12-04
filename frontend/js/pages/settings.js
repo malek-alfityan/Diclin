@@ -1,4 +1,4 @@
-// settings.js — Settings page (docs/SCREENS.md §4 #23). Admin only. Wave 1 of phase 4.
+// settings.js — Settings page (docs/en/SCREENS.md §4 #23). Admin only. Wave 1 of phase 4.
 // Two tabs: Services & prices, Rooms. The open tab is kept in the address (#services / #rooms).
 // API: GET /services?includeInactive=true, POST /services, PUT /services/{id},
 //      GET /rooms?includeInactive=true, POST /rooms, PUT /rooms/{id}.

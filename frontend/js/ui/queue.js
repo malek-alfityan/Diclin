@@ -1,4 +1,4 @@
-// queue.js — dialogs and helpers shared by the Queue board and My day (docs/SCREENS.md §4 #8, #9).
+// queue.js — dialogs and helpers shared by the Queue board and My day (docs/en/SCREENS.md §4 #8, #9).
 // Design: "Wave 4 · Queue" and "Wave 4 · My day" boards in the Diclin prototype canvas.
 // Used by: queue.html, my-day.html.
 // API: POST /queue/delay-notice, POST /queue/tickets/{id}/call, PUT /queue/tickets/{id}/estimate.

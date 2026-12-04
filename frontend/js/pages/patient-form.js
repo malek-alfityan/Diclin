@@ -1,4 +1,4 @@
-// patient-form.js — register or edit a patient (docs/SCREENS.md §4 #13). Secretary and Admin. Wave 2 of phase 4.
+// patient-form.js — register or edit a patient (docs/en/SCREENS.md §4 #13). Secretary and Admin. Wave 2 of phase 4.
 // Design: "Wave 2 · Register / edit patient" board in the Diclin prototype canvas.
 // API: POST /patients (register), PUT /patients/{id} (edit), GET /patients/{id} (fill the form),
 //      GET /patients?searchTerm= (find the guardian).

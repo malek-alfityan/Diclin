@@ -1,4 +1,4 @@
-// drawer.js — the side panel (docs/SCREENS.md §5): details and medium forms
+// drawer.js — the side panel (docs/en/SCREENS.md §5): details and medium forms
 // while the list stays visible behind. Built on <dialog> like the dialogs, so
 // focus stays inside and Esc closes it.
 // Used by: appointment details, booking, invoice details, inventory item, …

@@ -1,4 +1,4 @@
-// staff.js — Staff page (docs/SCREENS.md §4 #22). Admin only. Wave 1 of phase 4.
+// staff.js — Staff page (docs/en/SCREENS.md §4 #22). Admin only. Wave 1 of phase 4.
 // API: GET /users (paged), POST /users, PUT /users/{id}, POST /users/{id}/deactivate | activate,
 //      PUT /dentists/{dentistId}/head-dentist.
 //

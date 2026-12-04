@@ -1,7 +1,7 @@
 // auth.js — sign in, sign out, and the role guard every page runs first.
 // Used by: login.html, both shells, every page.   API: POST /auth/login, POST /auth/logout, GET /auth/me.
 //
-// How a page starts (docs/SCREENS.md §1–2):
+// How a page starts (docs/en/SCREENS.md §1–2):
 //   const user = await requireRole(['Secretary', 'Admin']);
 //   → not signed in        : sign-in page (comes back here after)
 //   → signed in, wrong role: the user's own home page (no error page)

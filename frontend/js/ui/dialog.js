@@ -1,4 +1,4 @@
-// dialog.js — the dialog templates (docs/SCREENS.md §6), built on the native
+// dialog.js — the dialog templates (docs/en/SCREENS.md §6), built on the native
 // <dialog> element: focus stays inside, Esc closes, the page behind is inert,
 // and focus returns to the button that opened it.
 // Used by: every page with a short action.

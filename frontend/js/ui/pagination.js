@@ -1,4 +1,4 @@
-// pagination.js — "1–20 of 248" and the page buttons under a table (docs/SCREENS.md §8, table).
+// pagination.js — "1–20 of 248" and the page buttons under a table (docs/en/SCREENS.md §8, table).
 // Used by: every paged list (patients, staff, invoices, …).
 //
 //   renderPagination(footer, pagedResult, (page) => load(page));

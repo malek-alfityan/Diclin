@@ -1,9 +1,11 @@
 # دليل الواجهة — Diclin
 
+> [English](../en/FRONTEND.md) · **العربية**
+
 كيف بُنيت الواجهة وكيف تُبنى أي صفحة جديدة. مكمّل لـ [SCREENS.md](SCREENS.md) (ماذا نبني) و[BACKEND_MAP.md](BACKEND_MAP.md) (الـ API).
 
 - **التقنية:** HTML / CSS / JavaScript عادي، ES modules من المتصفح نفسه. **بدون framework، بدون npm، بدون خطوة build.**
-- **اللغة:** كل ما يراه المستخدم بالإنجليزية، من اليسار لليمين. التعليقات في الكود بالإنجليزية. هذا الملف بالعربي مثل خرائط المشروع.
+- **اللغة:** كل ما يراه المستخدم بالإنجليزية، من اليسار لليمين. التعليقات في الكود بالإنجليزية. خيار العربية في §9.1. لهذا الملف نسخة إنجليزية في [docs/en](../en/FRONTEND.md).
 - **المرجع البصري الحي:** `frontend/design/` — افتحه قبل أن تبني أي شيء (انظر §2).
 
 ---
@@ -15,7 +17,7 @@
 1. افتح مجلد المشروع `diclin_proj` في VS Code (إضافة Live Server من Ritwick Dey مثبّتة).
 2. اضغط **Go Live** في الشريط السفلي. يفتح المتصفح وحده على `http://localhost:5500/`، و`index.html` يحوّلك إلى صفحة الدخول أو إلى صفحتك الرئيسية.
 
-الإعدادات في [.vscode/settings.json](../.vscode/settings.json): الجذر `frontend`، المنفذ 5500، العنوان `localhost`. **لا تغيّرها** — الـ API يقبل هذا العنوان فقط (`Cors:AllowedOrigins`). إن كان المنفذ 5500 مشغولاً (مثلاً بخادم Python أدناه) لا يبدأ Live Server أو تصل الطلبات للخادم الآخر: أوقف الخادم الآخر أولاً، ولا تشغّل الطريقتين معاً.
+الإعدادات في [.vscode/settings.json](../../.vscode/settings.json): الجذر `frontend`، المنفذ 5500، العنوان `localhost`. **لا تغيّرها** — الـ API يقبل هذا العنوان فقط (`Cors:AllowedOrigins`). إن كان المنفذ 5500 مشغولاً (مثلاً بخادم Python أدناه) لا يبدأ Live Server أو تصل الطلبات للخادم الآخر: أوقف الخادم الآخر أولاً، ولا تشغّل الطريقتين معاً.
 
 بديل دون VS Code (من مجلد المشروع، ثم افتح `http://localhost:5500/` **بكلمة `localhost` وليس `127.0.0.1`**):
 
@@ -26,7 +28,7 @@ python -m http.server 5500 --bind 127.0.0.1 -d frontend
 الروابط تبقى بامتداد `.html` (`/login.html`) في الطريقتين؛ كلا الخادمين لا يدعم الروابط بدونه.
 
 **الربط بالـ API:**
-- العنوان الافتراضي `http://localhost:5009/api/v1` في [js/core/config.js](../frontend/js/core/config.js). لتغييره لصفحة دون تعديل الكود: `<meta name="diclin-api" content="https://…/api/v1">`.
+- العنوان الافتراضي `http://localhost:5009/api/v1` في [js/core/config.js](../../frontend/js/core/config.js). لتغييره لصفحة دون تعديل الكود: `<meta name="diclin-api" content="https://…/api/v1">`.
 - الـ API لا يقبل طلبات المتصفح إلا من العناوين المكتوبة في `Cors:AllowedOrigins`، والافتراضي هناك `http://localhost:5500`. لذلك تعمل الواجهة على 5500. إن شغّلتها على منفذ آخر، أضف عنوانه هناك.
 
 ## 2. صفحات المرجع (`frontend/design/`)

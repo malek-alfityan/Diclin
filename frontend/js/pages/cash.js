@@ -1,4 +1,4 @@
-// cash.js — Today's cash (secretary) and Cash book (admin) (docs/SCREENS.md §4 #14). Wave 4 of phase 4.
+// cash.js — Today's cash (secretary) and Cash book (admin) (docs/en/SCREENS.md §4 #14). Wave 4 of phase 4.
 // Design: "Wave 4 · Today's cash / Cash book" board in the Diclin prototype canvas.
 // API: GET /payments (paged, fromDate, toDate; newest first), GET /invoices/{id} (patient name of each invoice);
 //      the invoice panel is ui/billing.js.

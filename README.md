@@ -1,11 +1,22 @@
 # Diclin — dental clinic backend
 
+> **English** · [العربية](README.ar.md)
+
 ASP.NET Core 10 REST API for a dental clinic: patients and families, appointments, the waiting queue, visits and
 treatment plans, invoices and payments, inventory and purchase orders, notifications and dashboards.
 The front end (HTML / CSS / JavaScript) talks to this API with JSON and a JWT access token.
 
-- Detailed backend map (Arabic): [docs/BACKEND_MAP.md](docs/BACKEND_MAP.md) — every module, rule and endpoint.
-- Interactive API documentation: `http://localhost:5009/swagger` (development).
+## Documentation
+
+Each document has an English copy in `docs/en` and an Arabic copy in `docs/ar`.
+
+| Document | English | العربية |
+|---|---|---|
+| Backend map — every module, rule and endpoint | [docs/en/BACKEND_MAP.md](docs/en/BACKEND_MAP.md) | [docs/ar/BACKEND_MAP.md](docs/ar/BACKEND_MAP.md) |
+| Screen map — every page, who sees it and its states | [docs/en/SCREENS.md](docs/en/SCREENS.md) | [docs/ar/SCREENS.md](docs/ar/SCREENS.md) |
+| Front-end guide — structure, rules, components | [docs/en/FRONTEND.md](docs/en/FRONTEND.md) | [docs/ar/FRONTEND.md](docs/ar/FRONTEND.md) |
+
+Interactive API documentation: `http://localhost:5009/swagger` (development).
 
 ---
 

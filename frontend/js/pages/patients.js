@@ -1,4 +1,4 @@
-// patients.js — Patients list (docs/SCREENS.md §4 #11). All staff. Wave 2 of phase 4.
+// patients.js — Patients list (docs/en/SCREENS.md §4 #11). All staff. Wave 2 of phase 4.
 // Design: "Wave 2 · Patients list" board in the Diclin prototype canvas.
 // API: GET /patients and GET /patients/archive (paged, searchTerm, sortBy, sortDescending),
 //      POST /patients/{id}/restore.

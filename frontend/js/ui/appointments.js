@@ -1,4 +1,4 @@
-// appointments.js — the two appointment side panels (docs/SCREENS.md §5 #1 and #2)
+// appointments.js — the two appointment side panels (docs/en/SCREENS.md §5 #1 and #2)
 // and the small helpers every appointment screen shares.
 // Design: "Wave 3 · Appointments" board in the Diclin prototype canvas.
 // Used by: appointments.html (calendar and requests), patient.html (Book appointment).

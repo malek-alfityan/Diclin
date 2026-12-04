@@ -1,4 +1,4 @@
-// appointments.js — Appointments (docs/SCREENS.md §4 #10). Wave 3 of phase 4.
+// appointments.js — Appointments (docs/en/SCREENS.md §4 #10). Wave 3 of phase 4.
 // Design: "Wave 3 · Appointments" boards (desktop and phone) in the Diclin prototype canvas.
 // API: GET /dentists, GET /dentists/{id}/working-hours, GET /appointments (paged, by dentist and dates,
 //      or status=Pending for requests), POST /appointments/{id}/status (approve / reject),

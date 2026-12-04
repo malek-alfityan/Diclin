@@ -1,4 +1,4 @@
-// visit.js — Record visit (docs/SCREENS.md §4 #9, from My day → In my room). Dentist only. Wave 4 of phase 4.
+// visit.js — Record visit (docs/en/SCREENS.md §4 #9, from My day → In my room). Dentist only. Wave 4 of phase 4.
 // Design: "Wave 4 · Record visit" board in the Diclin prototype canvas.
 // Page address: visit.html?patientId=12[&appointmentId=34]
 // API: GET /patients/{id}, GET /services, GET /invoices (today's reception invoice of this patient and dentist),

@@ -1,4 +1,4 @@
-// billing.js — invoices and payments pieces shared by several screens (docs/SCREENS.md §5 #3).
+// billing.js — invoices and payments pieces shared by several screens (docs/en/SCREENS.md §5 #3).
 // Design: "Wave 4 · Invoices" board in the Diclin prototype canvas.
 // Used by: invoices.html (list), queue.html (Finished today → pay / enter services),
 //          visit.html (service lines), cash.html (labels).

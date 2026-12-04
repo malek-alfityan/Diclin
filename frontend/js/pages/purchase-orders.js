@@ -1,4 +1,4 @@
-// purchase-orders.js — Purchase orders (docs/SCREENS.md §4 #19). All staff. Wave 6 of phase 4.
+// purchase-orders.js — Purchase orders (docs/en/SCREENS.md §4 #19). All staff. Wave 6 of phase 4.
 // Design: "Wave 6 · Purchase orders" board in the Diclin prototype canvas.
 // Page address: purchase-orders.html[#waiting | #ordered][?open=<orderId>][?new=low]
 // API: GET /purchase-orders (status, searchTerm), GET /purchase-orders/{id}, POST /purchase-orders,

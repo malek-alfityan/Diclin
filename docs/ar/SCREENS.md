@@ -1,11 +1,13 @@
 # خريطة الواجهات — Diclin
 
+> [English](../en/SCREENS.md) · **العربية**
+
 المرجع الوحيد لبناء الواجهة: كم شاشة، لمن، ماذا فيها، بأي ترتيب نبنيها، وكيف تتصرف في كل حالة.
 كُتب من قرارات المرحلة الثانية (2.1–2.5) ومن الـ backend في [BACKEND_MAP.md](BACKEND_MAP.md) §7.
 
 - **الحالة:** معتمد — 2026-12-02. يمكن تعديل أي جزء لاحقاً؛ عدّل هنا أولاً ثم ابنِ.
-- **الألوان والخط والمسافات:** [frontend/css/tokens.css](../frontend/css/tokens.css)، ومرجعها الحي [frontend/design/tokens.html](../frontend/design/tokens.html).
-- **كيف تُبنى صفحة:** [FRONTEND.md](FRONTEND.md) — الهيكل، الطبقات، القوالب، المكوّنات، قائمة الفحص. المكوّنات حيّة في [frontend/design/components.html](../frontend/design/components.html).
+- **الألوان والخط والمسافات:** [frontend/css/tokens.css](../../frontend/css/tokens.css)، ومرجعها الحي [frontend/design/tokens.html](../../frontend/design/tokens.html).
+- **كيف تُبنى صفحة:** [FRONTEND.md](FRONTEND.md) — الهيكل، الطبقات، القوالب، المكوّنات، قائمة الفحص. المكوّنات حيّة في [frontend/design/components.html](../../frontend/design/components.html).
 - **المرحلة القادمة:** الرابعة — بناء الشاشات بترتيب §12.
 
 ---

@@ -1,4 +1,4 @@
-// working-hours.js — "My working hours" (docs/SCREENS.md §4 #15). Dentists (head dentists too).
+// working-hours.js — "My working hours" (docs/en/SCREENS.md §4 #15). Dentists (head dentists too).
 // Opened from the avatar menu, not the sidebar (set once, changed rarely).
 // API: GET /dentists/me/working-hours, PUT /dentists/me/working-hours.
 //

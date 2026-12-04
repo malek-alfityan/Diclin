@@ -1,4 +1,4 @@
-// login.js — the sign-in page (docs/SCREENS.md §4 #1). Wave 0 of phase 4.
+// login.js — the sign-in page (docs/en/SCREENS.md §4 #1). Wave 0 of phase 4.
 // Used by: everyone who is not signed in.   API: POST /auth/login.
 //
 // Design (the user's, approved in the prototype 2026-12-02): a small card with a large

@@ -25,7 +25,7 @@
     12. Dialog, drawer  .dialog, .drawer (both on <dialog>)
     13. States          .skeleton, .empty-state, .spinner
 
-   Rules (from docs/SCREENS.md and phase 3.4):
+   Rules (from docs/en/SCREENS.md and phase 3.4):
      - One .btn-primary per screen. Reject sits outlined next to Approve.
      - .btn.is-loading keeps its width and ignores clicks (no double payments).
      - Field errors: 2px red border + soft red halo + "!" icon; the error is

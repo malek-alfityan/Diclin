@@ -1,4 +1,4 @@
-// patient-record.js — Medical record (docs/SCREENS.md §3 #3). Wave 5 of phase 4. Read only.
+// patient-record.js — Medical record (docs/en/SCREENS.md §3 #3). Wave 5 of phase 4. Read only.
 // Design: "Wave 5 · Medical record (patient, phone)" board in the Diclin prototype canvas.
 // Page address: patient/record.html
 // API: GET /patients/me/family, GET /treatments/mine, GET /treatment-plans/mine,

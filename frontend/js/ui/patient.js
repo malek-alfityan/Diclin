@@ -1,4 +1,4 @@
-// patient.js — pieces shared by the four patient pages (docs/SCREENS.md §3, wave 5 of phase 4).
+// patient.js — pieces shared by the four patient pages (docs/en/SCREENS.md §3, wave 5 of phase 4).
 // Design: "Wave 5 · …(patient, phone)" boards in the Diclin prototype canvas.
 // Used by: shell/patient-shell.js (the bell), patient/appointments.html, book.html, record.html, bills.html.
 // API: GET /patients/me/family, GET /notifications/mine, POST /notifications/{id}/read,

@@ -1,4 +1,4 @@
-// my-day.js — My day, the dentist's home page (docs/SCREENS.md §4 #9). Wave 4 of phase 4.
+// my-day.js — My day, the dentist's home page (docs/en/SCREENS.md §4 #9). Wave 4 of phase 4.
 // Design: "Wave 4 · My day" board in the Diclin prototype canvas.
 // API: GET /queue/board (a dentist gets only their own patients), GET /dashboards/dentist?period=Daily,
 //      GET /patients/{id} (medical history of the patient in the room), GET /treatment-plans,

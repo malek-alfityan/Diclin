@@ -1,4 +1,4 @@
-// patient.js — the patient record (docs/SCREENS.md §4 #12). All staff. Wave 2 of phase 4.
+// patient.js — the patient record (docs/en/SCREENS.md §4 #12). All staff. Wave 2 of phase 4.
 // Design: "Wave 2 · Patient record" board in the Diclin prototype canvas.
 // API: GET /patients/{id} (the whole file: dependents, appointments, visits, plans, invoices),
 //      GET /invoices/balance?patientId=, GET /notifications?patientId= (secretary/admin),

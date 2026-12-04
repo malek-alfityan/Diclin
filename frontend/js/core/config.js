@@ -11,7 +11,7 @@
 //                  (handy for staging) — no code change needed.
 // LIVE_SERVER_PORT = the port of the separate development server (Live Server).
 // CURRENCY       = label printed after every amount ("1,250.00 JD").
-// HOME_BY_ROLE   = the first page after sign-in for each role (docs/SCREENS.md §2).
+// HOME_BY_ROLE   = the first page after sign-in for each role (docs/en/SCREENS.md §2).
 // ROLE_LABEL     = how a role is written in the UI ("Secretary").
 
 const metaApi = document.querySelector('meta[name="diclin-api"]');

@@ -11,7 +11,7 @@
 //   </script>
 //
 // ─ Value reference ─
-// NAV_ITEMS          = every menu entry: key, label, icon, page file (docs/SCREENS.md §9)
+// NAV_ITEMS          = every menu entry: key, label, icon, page file (docs/en/SCREENS.md §9)
 // MENU_BY_ROLE       = which keys each role sees, in order; strings starting with "#" are group titles
 // active             = key of the current page, marked with aria-current="page"
 // setNavCounter(k,n) = shows n on the "k" item (amber = waits for you); 0 hides it

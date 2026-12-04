@@ -1,4 +1,4 @@
-// patient-bills.js — Bills & payments (docs/SCREENS.md §3 #4). Wave 5 of phase 4. Read only:
+// patient-bills.js — Bills & payments (docs/en/SCREENS.md §3 #4). Wave 5 of phase 4. Read only:
 // patients pay at the clinic desk.
 // Design: "Wave 5 · Bills & payments (patient, phone)" board in the Diclin prototype canvas.
 // Page address: patient/bills.html[?open=invoiceId]  (Medical record → "See the invoice")

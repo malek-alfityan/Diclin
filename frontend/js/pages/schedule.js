@@ -1,4 +1,4 @@
-// schedule.js — the public schedule (docs/SCREENS.md §4 #2). No sign-in. Wave 3 of phase 4.
+// schedule.js — the public schedule (docs/en/SCREENS.md §4 #2). No sign-in. Wave 3 of phase 4.
 // Design: "Wave 3 · Public schedule" board in the Diclin prototype canvas.
 // API: GET /schedule?fromDate=&toDate= (anonymous) → every slot of every active dentist, booked or free.
 //

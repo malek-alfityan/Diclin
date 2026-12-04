@@ -1,4 +1,4 @@
-// dashboard.js — Dashboard (docs/SCREENS.md §4 #9). Admin (home page) and head dentist. Wave 7 of phase 4.
+// dashboard.js — Dashboard (docs/en/SCREENS.md §4 #9). Admin (home page) and head dentist. Wave 7 of phase 4.
 // Design: "Wave 7 · Dashboard" board in the Diclin prototype canvas.
 // Design: "Dashboard rework · Income today" and "Dashboard rework · Stock" boards (approved 4 Dec 2026).
 // API: GET /dashboards/clinic (?period=Daily|Weekly|Monthly or ?fromDate=&toDate=),

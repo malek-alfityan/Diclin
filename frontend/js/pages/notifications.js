@@ -1,4 +1,4 @@
-// notifications.js — Notifications (docs/SCREENS.md §4 #21). Secretary and admin. Wave 7 of phase 4.
+// notifications.js — Notifications (docs/en/SCREENS.md §4 #21). Secretary and admin. Wave 7 of phase 4.
 // Design: "Wave 7 · Notifications" board in the Diclin prototype canvas.
 // Page address: notifications.html[#recall]
 // API: GET /notifications (patientId, type, status, fromDate, toDate, paged, newest first), POST /notifications,

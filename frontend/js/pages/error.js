@@ -1,4 +1,4 @@
-// error.js — one page for two problems (docs/SCREENS.md §4 #24):
+// error.js — one page for two problems (docs/en/SCREENS.md §4 #24):
 //   notfound   = the address points to no page (a mistyped or edited URL)
 //   unexpected = the server failed (HTTP 500) or the page itself crashed while loading
 // Not here:

@@ -1,5 +1,5 @@
 // account.js — the "My account" panel (staff) and "My details" panel (patient),
-// opened from the avatar menu of both shells (docs/SCREENS.md §5 #12).
+// opened from the avatar menu of both shells (docs/en/SCREENS.md §5 #12).
 // Used by: shell/staff-shell.js, shell/patient-shell.js.
 // API: POST /auth/change-password (staff only), GET /patients/me (patient).
 //
@@ -8,7 +8,7 @@
 //
 // Known gap: GET /auth/me gives a staff member only name, role and head-dentist,
 // so phone / email / hire date can't be shown here yet (only the admin endpoint
-// /users/{id} has them). Noted in docs/SCREENS.md §13.
+// /users/{id} has them). Noted in docs/en/SCREENS.md §13.
 //
 // ─ Value reference ─
 // user          = the signed-in user from auth.js

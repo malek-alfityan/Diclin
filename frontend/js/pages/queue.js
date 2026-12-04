@@ -1,4 +1,4 @@
-// queue.js — Queue board, the secretary's home page (docs/SCREENS.md §4 #8). Wave 4 of phase 4.
+// queue.js — Queue board, the secretary's home page (docs/en/SCREENS.md §4 #8). Wave 4 of phase 4.
 // Design: "Wave 4 · Queue (secretary)" board in the Diclin prototype canvas.
 // API: GET /queue/board[?dentistId=], GET /dentists, POST /queue/check-in, POST /queue/tickets/{id}/confirm | leave |
 //      call | start | done | requeue, PUT /queue/tickets/{id}/position, POST /queue/delay-notice,
