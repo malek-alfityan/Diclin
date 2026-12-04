@@ -12,12 +12,6 @@
      (Patient → My appointments, Secretary → Queue, Dentist → My day, Admin → Dashboard)
      and everyone else to the sign-in page. Nothing is shown here. -->
 <noscript><p style="padding: 24px">Diclin needs JavaScript. Turn it on and reload the page.</p></noscript>
-<script type="module">
-  import { currentUser, homeUrlFor } from './js/core/auth.js';
-  import { appUrl } from './js/core/config.js';
-
-  const user = currentUser();
-  location.replace(user ? homeUrlFor(user) : appUrl('login.html'));
-</script>
+<script type="module" src="js/pages/index.js"></script>
 </body>
 </html>

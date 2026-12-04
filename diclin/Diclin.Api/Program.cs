@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Diclin.Api.ErrorHandling;
+using Diclin.Api.FrontEnd;
 using Diclin.Api.HealthChecks;
 using Diclin.Api.OpenApi;
 using Diclin.Api.Security;
@@ -86,6 +87,9 @@ try
     if (!app.Environment.IsDevelopment())
         app.UseHsts();
     app.UseHttpsRedirection();
+
+    // The HTML/CSS/JS front end on the same address as the API (http://localhost:5009/); public files, before authentication
+    app.UseDiclinFrontEnd();
 
     // CORS before authentication, so browser preflight (OPTIONS) requests are answered without a token
     app.UseCors(CorsSetup.PolicyName);

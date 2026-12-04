@@ -26,6 +26,16 @@
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
   </ItemGroup>
 
+  <!-- The HTML/CSS/JS front end goes into wwwroot of a published build (FrontEnd/FrontEndHosting.cs serves it).
+       In development it is read straight from the repository's frontend folder. The design gallery is not published. -->
+  <Target Name="CopyFrontEndToPublish" AfterTargets="Publish">
+    <ItemGroup>
+      <FrontEndFile Include="..\..\frontend\**\*" Exclude="..\..\frontend\design\**" />
+    </ItemGroup>
+    <Copy SourceFiles="@(FrontEndFile)" DestinationFiles="@(FrontEndFile->'$(PublishDir)wwwroot\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
   <ItemGroup>
     <ProjectReference Include="..\Diclin.Application\Diclin.Application.csproj" />
     <ProjectReference Include="..\Diclin.Infrastructure\Diclin.Infrastructure.csproj" />

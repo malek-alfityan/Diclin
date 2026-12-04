@@ -60,14 +60,17 @@ Every controller starts with a summary and a "value reference" block that explai
      ```powershell
      -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 48 | ForEach-Object { [char]$_ })
      ```
-   - `Cors:AllowedOrigins` — the address of your front end (default: VS Code Live Server on `http://localhost:5500`).
+   - `Cors:AllowedOrigins` — only needed when the pages come from another address, such as VS Code Live Server on
+     `http://localhost:5500` (the default). Pages served by the API itself need no entry.
 4. Run the API (Visual Studio: set **Diclin.Api** as startup project, profile **http**, F5), or:
    ```powershell
    dotnet run --project diclin\Diclin.Api --launch-profile http
    ```
    On the first start in Development the API creates the `DiclinDb` database, applies every migration and creates the
    admin from `SeedAdmin`.
-5. Open `http://localhost:5009/swagger`, call `POST /api/v1/auth/login` with the admin phone and password, press
+5. Open `http://localhost:5009/` (Visual Studio opens it on F5): the API also serves the front end, so the pages and
+   the API share one address and one port. Sign in with the admin phone and password.
+6. For the API alone, open `http://localhost:5009/swagger`, call `POST /api/v1/auth/login` with the admin phone and password, press
    **Authorize** and paste the `accessToken`.
 
 Ready-made requests for Visual Studio are in `diclin\Diclin.Api\Diclin.Api.http` (choose the `dev` environment; the
@@ -77,7 +80,8 @@ admin credentials go in `diclin\Diclin.Api\http-client.env.json.user`, which Git
 
 | Topic | How it works |
 |---|---|
-| Base URL | `http://localhost:5009/api/v1/...` (the version is part of the URL) |
+| Pages | served by the API from the `frontend` folder on `http://localhost:5009/` (a published build: from `wwwroot`; `FrontEnd:RootPath` overrides) |
+| Base URL | `/api/v1/...` on the same address (the version is part of the URL); from Live Server (:5500) the pages call `http://localhost:5009/api/v1` |
 | Sign in | `POST /api/v1/auth/login` `{ "phoneNumber", "password" }` → `accessToken`, `refreshToken`, `user` (role, ids) |
 | Calls | header `Authorization: Bearer <accessToken>` |
 | Token expired (401) | `POST /api/v1/auth/refresh` `{ "refreshToken" }` → new pair (the old refresh token stops working) |
@@ -86,7 +90,8 @@ admin credentials go in `diclin\Diclin.Api\http-client.env.json.user`, which Git
 | Errors | always the same body: `{ title, status, detail, errorCode, traceId, errors? }` (400 validation, 401, 403, 404, 409 conflict, 422 business rule, 429 too many logins) |
 | Enums | sent and received as text: `"Approved"`, `"Cash"`, `"PendingConfirmation"` |
 | Dates / times | dates `yyyy-MM-dd`; times sent as `HH:mm` (answers show `HH:mm:ss`); moments are UTC and end with `Z` (`"2026-11-30T10:14:34Z"`), so `new Date(value)` in JavaScript shows the right local time |
-| CORS | the front-end address must be listed in `Cors:AllowedOrigins`; cookies are not used |
+| CORS | not needed for pages served by the API; another front-end address (Live Server) must be listed in `Cors:AllowedOrigins`; cookies are not used |
+| Security policy | pages may load scripts, styles, fonts, images and API calls only from the same site (no inline scripts); `/design` exists in Development only |
 
 Swagger shows every endpoint with its fields, descriptions, allowed roles (lock icon) and possible errors.
 
@@ -123,7 +128,8 @@ speed check with a large data set: [tests/perf/README.md](tests/perf/README.md).
 | `Jwt:SecretKey` | appsettings.Development.json / environment | signing key, 32+ characters, required at startup |
 | `Jwt:Issuer`, `Jwt:Audience`, `AccessTokenMinutes`, `RefreshTokenMinutes` | appsettings.json | token settings (15 / 60 minutes) |
 | `SeedAdmin` | appsettings.Development.json | first admin, created in Development only |
-| `Cors:AllowedOrigins` | appsettings*.json | front-end addresses; `*` is refused |
+| `Cors:AllowedOrigins` | appsettings*.json | other front-end addresses (Live Server); `*` is refused |
+| `FrontEnd:RootPath` | appsettings*.json (optional) | folder with the front end; empty = `wwwroot`, else the repository's `frontend` |
 | `Notifications:WorkerEnabled`, `DispatchIntervalSeconds` | appsettings*.json | background sending of reminders / SMS |
 | `AutoMapper:LicenseKey` | appsettings / environment | optional AutoMapper license key (a warning is logged without it) |
 

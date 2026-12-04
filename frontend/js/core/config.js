@@ -3,16 +3,23 @@
 // Used by: core/api.js, core/auth.js, core/format.js, shells.
 //
 // ─ Value reference ─
-// API_BASE_URL   = root of the backend API including the version, e.g. "http://localhost:5009/api/v1".
+// API_BASE_URL   = root of the backend API including the version.
+//                  Normally "/api/v1" on the same address as the pages: the API serves the front end
+//                  itself (http://localhost:5009/). When the pages come from VS Code Live Server
+//                  (port 5500, development), the API is still at http://localhost:5009/api/v1.
 //                  A page may override it with <meta name="diclin-api" content="https://…/api/v1">
 //                  (handy for staging) — no code change needed.
+// LIVE_SERVER_PORT = the port of the separate development server (Live Server).
 // CURRENCY       = label printed after every amount ("1,250.00 JD").
 // HOME_BY_ROLE   = the first page after sign-in for each role (docs/SCREENS.md §2).
 // ROLE_LABEL     = how a role is written in the UI ("Secretary").
 
 const metaApi = document.querySelector('meta[name="diclin-api"]');
 
-export const API_BASE_URL = (metaApi && metaApi.content) || 'http://localhost:5009/api/v1';
+const LIVE_SERVER_PORT = '5500';
+
+export const API_BASE_URL = (metaApi && metaApi.content)
+  || (location.port === LIVE_SERVER_PORT ? 'http://localhost:5009/api/v1' : `${location.origin}/api/v1`);
 
 export const CURRENCY = 'JD';
 

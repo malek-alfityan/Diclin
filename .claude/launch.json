@@ -2,12 +2,20 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "frontend",
+      "name": "frontend-live-server",
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "5500", "--bind", "127.0.0.1"],
       "cwd": "frontend",
       "port": 5500,
       "url": "http://localhost:5500",
+      "autoPort": false
+    },
+    {
+      "name": "diclin",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "diclin/Diclin.Api", "--launch-profile", "http"],
+      "port": 5009,
+      "url": "http://localhost:5009",
       "autoPort": false
     }
   ]
