@@ -841,6 +841,7 @@
 }
 [dir="rtl"] .nav-item[aria-current="page"] { box-shadow: inset -3px 0 0 var(--color-sidebar-mark); }
 [dir="rtl"] .switch input:checked::after { transform: translateX(-16px); }
+[dir="rtl"] .select { background-position: left var(--space-3) center; }
 [dir="rtl"] .drawer { animation-name: drawer-in-rtl; }
 @keyframes drawer-in-rtl { from { transform: translateX(-100%); } }
 @media (max-width: 639px) {

@@ -21,7 +21,7 @@
 // The same English word can need two Arabic ones ("Admin" the role, "Admin" the menu
 // group). An element with data-i18n="group" looks up "group:Admin" first.
 //
-// Number runs such as "0 / 4", "1–8" or "09:00–17:00" would read backwards inside
+// Number runs such as "0 / 4", "1–8", "09:00–17:00" or "INV-20261204-0001" would read backwards inside
 // Arabic text, so they are wrapped in left-to-right isolate marks (U+2066…U+2069).
 //
 // ─ Value reference ─
@@ -102,11 +102,15 @@
     return null;
   }
 
-  function skipped(element) {
-    return !element || SKIP_TAGS[element.tagName] || (element.closest && element.closest('[translate="no"]'));
+  function optedOut(element) {
+    return !element || (element.closest && element.closest('[translate="no"]'));
   }
 
-  var NUMBER_RUN = /\d[\d:.,]*(?:\s*[\u2013\-\/]\s*\d[\d:.,]*)+/g;
+  function skipped(element) {
+    return !element || SKIP_TAGS[element.tagName] || optedOut(element);
+  }
+
+  var NUMBER_RUN = /(?:[A-Za-z]+-)?\d[\d:.,]*(?:\s*[\u2013\-\/]\s*\d[\d:.,]*)+/g;
   function isolateNumbers(text) {
     if (text.indexOf('\u2066') !== -1 || !/\d\s*[\u2013\-\/]\s*\d/.test(text)) return text;
     return text.replace(NUMBER_RUN, '\u2066$&\u2069');
@@ -138,7 +142,8 @@
   }
 
   function translateAttribute(element, name) {
-    if (skipped(element)) return;
+    // A textarea's placeholder is still translated; only its typed text is not.
+    if (optedOut(element) || element.tagName === 'SCRIPT' || element.tagName === 'STYLE') return;
     var value = element.getAttribute(name);
     if (!value) return;
     var mine = writtenAttributes.get(element);
@@ -163,8 +168,9 @@
 
   function translateTree(node) {
     if (node.nodeType === 3) { translateText(node); return; }
-    if (node.nodeType !== 1 || SKIP_TAGS[node.tagName]) return;
+    if (node.nodeType !== 1) return;
     translateElement(node);
+    if (SKIP_TAGS[node.tagName]) return;
     var walker = (node.ownerDocument || document).createTreeWalker(node, 5 /* elements and text */);
     var current = walker.nextNode();
     while (current) {
