@@ -13,16 +13,21 @@ namespace Diclin.Api.FrontEnd;
 ///   - "/" opens index.html (it sends the user to sign-in or to their home page).
 ///   - /design (the design gallery) is served in Development only.
 ///   - No folder found → a warning in the log and the API keeps working without pages.
+///   - Every file is sent with "Cache-Control: no-cache": the browser keeps its copy but asks each time
+///     (with the ETag) whether it changed, so after an update nobody runs old scripts; an unchanged file
+///     comes back as a small 304.
 /// </summary>
 // ───── Value reference ─────
 // rootPathSetting  = "FrontEnd:RootPath" from appsettings, e.g. "C:\\sites\\diclin" (empty = automatic)
 // frontEndRoot     = the full path of the folder that holds index.html
 // fileProvider     = reads the files from frontEndRoot for the default-file and static-file middlewares
 // DesignPath       = the URL of the design gallery, hidden outside Development
+// CacheControl     = "no-cache" on every front-end file (keep, but check with the server before use)
 public static class FrontEndHosting
 {
     public const string RootPathSetting = "FrontEnd:RootPath";
     public static readonly PathString DesignPath = "/design";
+    public const string CacheControl = "no-cache";
 
     public static WebApplication UseDiclinFrontEnd(this WebApplication app)
     {
@@ -47,7 +52,11 @@ public static class FrontEndHosting
 
         var fileProvider = new PhysicalFileProvider(frontEndRoot);
         app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = fileProvider });
-        app.UseStaticFiles(new StaticFileOptions { FileProvider = fileProvider });
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            FileProvider = fileProvider,
+            OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = CacheControl,
+        });
 
         app.Logger.LogInformation("Front end served from {FrontEndRoot}", frontEndRoot);
         return app;
