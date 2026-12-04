@@ -1,4 +1,5 @@
-﻿### =====================================================================
+﻿@Diclin.Api_HostAddress = http://localhost:5009
+### =====================================================================
 ### Diclin API — ready requests for Visual Studio (Endpoints Explorer / .http)
 ### 1) Run Diclin.Api (profile "http" → http://localhost:5009).
 ### 2) Click "Send request" above "Login as admin" first: the token is reused by every request below.
@@ -81,3 +82,7 @@ Content-Type: application/json
   "dateOfBirth": "1995-05-20",
   "gender": "Male"
 }
+
+GET {{Diclin.Api_HostAddress}}/api/v1/appointments
+
+###
