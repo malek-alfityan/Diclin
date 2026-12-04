@@ -32,7 +32,6 @@ diclin/
 ├── Diclin.Application      DTOs, business services (all rules), AutoMapper profiles, interfaces
 ├── Diclin.Infrastructure   EF Core (SQL Server), repositories, migrations, JWT, SMS sender, background worker
 ├── Diclin.Api              REST controllers (no business logic), security, Swagger, versioning, health checks
-├── Diclin.Web              MVC portals (skeleton, kept for later)
 ├── Diclin.Application.Tests  AutoMapper profile tests
 └── Diclin.Api.Tests        permission audit of every endpoint
 tests/e2e                   17 end-to-end suites + one-command runner
@@ -54,7 +53,6 @@ Every controller starts with a summary and a "value reference" block that explai
 2. Create the local settings (never committed to Git):
    ```powershell
    Copy-Item diclin\Diclin.Api\appsettings.Development.example.json diclin\Diclin.Api\appsettings.Development.json
-   Copy-Item diclin\Diclin.Web\appsettings.Development.example.json diclin\Diclin.Web\appsettings.Development.json
    ```
 3. Edit `diclin\Diclin.Api\appsettings.Development.json`:
    - `SeedAdmin` — the first admin account (phone and a strong password: 8+ characters with upper, lower, digit and symbol).

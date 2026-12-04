@@ -17,7 +17,7 @@ namespace Diclin.Infrastructure;
 
 /// <summary>
 /// Single entry point for registering the Infrastructure layer.
-/// Used by: Diclin.Api and Diclin.Web (Program.cs).
+/// Used by: Diclin.Api (Program.cs).
 /// Used for: Registering the DbContext, repositories, unit of work, password hashing and JWT tokens, and preparing the database at startup.
 /// </summary>
 public static class DependencyInjection

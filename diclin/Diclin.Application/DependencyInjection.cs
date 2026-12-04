@@ -14,7 +14,7 @@ namespace Diclin.Application;
 
 /// <summary>
 /// Single entry point for registering the Application layer.
-/// Used by: Diclin.Api and Diclin.Web (Program.cs).
+/// Used by: Diclin.Api (Program.cs).
 /// Used for: Registering AutoMapper profiles (Mapping/) and business services (Services/).
 /// </summary>
 public static class DependencyInjection

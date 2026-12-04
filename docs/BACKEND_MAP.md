@@ -10,11 +10,11 @@
 ## 1. الطبقات واتجاه الاعتماد
 
 ```
-            ┌──────────────┐        ┌──────────────┐
-            │  Diclin.Api  │        │  Diclin.Web  │   ← العرض: REST API  /  بوابات MVC
-            └──────┬───────┘        └──────┬───────┘
-                   │  يستدعي الـ Services فقط │
-                   ▼                        ▼
+            ┌──────────────┐
+            │  Diclin.Api  │   ← العرض: REST API (الواجهة في frontend/ تستدعيه)
+            └──────┬───────┘
+                   │  يستدعي الـ Services فقط
+                   ▼
             ┌─────────────────────────────────────┐
             │         Diclin.Application          │   ← DTOs، Services، واجهات، Mapping، استثناءات
             └──────────────┬──────────────────────┘
@@ -30,7 +30,7 @@
 
 | القاعدة | السبب |
 |---|---|
-| الـ Controller لا يلمس `DbContext` ولا الـ Repository | كل منطق العمل في الـ Service، فيُختبر ويُعاد استخدامه من الـ API والـ MVC |
+| الـ Controller لا يلمس `DbContext` ولا الـ Repository | كل منطق العمل في الـ Service، فيُختبر ويُعاد استخدامه من أي واجهة (الـ API الآن، تطبيق لاحقاً) |
 | الـ Application لا يعرف EF Core ولا HTTP | يمكن تغيير قاعدة البيانات أو الواجهة بدون لمس القواعد |
 | الـ Service لا يرجع Entity أبداً، بل DTO | لا تخرج بيانات حساسة (مثل `PasswordHash`) بالخطأ |
 | الأخطاء تُرمى كاستثناءات، لا `try/catch` في الـ Controllers | معالجة مركزية واحدة (القسم 4) |
@@ -75,7 +75,6 @@ diclin/
 │   ├── Diclin.Api.http  طلبات جاهزة للتجربة من Visual Studio (+ http-client.env.json)
 │   └── Program.cs
 │
-├── Diclin.Web/          بوابات MVC (Areas: Admin, Dentist, Secretary, Patient)
 ├── Diclin.Application.Tests/   اختبارات الـ Mapping
 └── Diclin.Api.Tests/           تدقيق صلاحيات كل Endpoint (بدون تشغيل خادم)
 
@@ -131,7 +130,7 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 | — | 429 | `too_many_requests` | تجاوز حد محاولات الدخول |
 | أي خطأ آخر | 500 | `server_error` | رسالة عامة فقط؛ التفاصيل في `Logs/` مع نفس الـ `traceId` |
 
-**السجلات:** `Diclin.Api/Logs/diclin-api-YYYYMMDD.log` و`Diclin.Web/Logs/...` — ملف يومي، آخر 14 يوماً، غير مرفوع على Git.
+**السجلات:** `Diclin.Api/Logs/diclin-api-YYYYMMDD.log` — ملف يومي، آخر 14 يوماً، غير مرفوع على Git.
 
 ---
 
@@ -479,7 +478,7 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 - **كل النصوص بالإنجليزية.**
 
 **الإرسال في الخلفية (`NotificationDispatcher` + `NotificationDispatchWorker`):**
-- مهمة خلفية في **الـ API فقط** (حتى لا تُرسل بوابات MVC نفس الرسالة مرتين) كل `Notifications:DispatchIntervalSeconds` (60 ثانية، وفي التطوير 10)؛ `WorkerEnabled=false` يوقفها.
+- مهمة خلفية في **الـ API فقط** (حتى لا يرسل أي مشروع آخر يُضاف لاحقاً نفس الرسالة مرتين) كل `Notifications:DispatchIntervalSeconds` (60 ثانية، وفي التطوير 10)؛ `WorkerEnabled=false` يوقفها.
 - كل دورة: الإشعارات المجدولة التي حان وقتها (50 كحد): داخل التطبيق ← Sent. SMS ← إلى **رقم الإشعارات وقت الإرسال** (للطفل: رقم وليّ أمره) ويُحفظ الرقم المستخدم.
 - فشل الإرسال ← إعادة المحاولة **3 مرات** بفارق 5 دقائق ثم Failed مع السبب. بدون رقم ← Failed.
 - تذكير موعد أُلغي أو بدأ ← **Cancelled** ولا يُرسل.
@@ -529,7 +528,7 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 - **[README.md](../README.md)** في جذر المستودع (بالإنجليزية، للـ GitHub): ما هو المشروع، الطبقات، المتطلبات، **خطوات أول تشغيل على جهاز جديد** (نسخ ملفات الإعدادات، توليد مفتاح الـ JWT، التشغيل، Swagger)، **دليل الربط مع الواجهة** (تسجيل الدخول والتجديد، الأخطاء، الـ Paging، الـ Enums، التواريخ، CORS)، Health، الاختبارات، مرجع الإعدادات، السجلات، والمؤجَّل.
 - **جُرّبت خطوات الـ README على نسخة نظيفة** من المستودع وقاعدة بيانات جديدة فارغة: الـ API أنشأ القاعدة وطبّق كل الـ Migrations وأنشأ الـ Admin، وتسجيل الدخول نجح.
 - **إصلاح وُجد أثناء كتابة دليل الواجهة:** التواريخ مع الوقت كانت تخرج من الـ API **بدون `Z`** (مثل `2026-11-29T19:02:23`)، فتقرأها JavaScript كتوقيت محلي ← فرق 3 ساعات في الأردن. أُضيف `UtcDateTimeConverter` لكل حقول `DateTime` (بما فيها الاختيارية): تُقرأ من القاعدة كـ UTC فتخرج `...Z`. بدون تغيير في الجداول. أُعيد تشغيل كل الاختبارات بعده.
-- **القرارات المعلّقة:** طلب المستخدم إبقاء كل شيء كما هو — Diclin.Web يبقى، لا إبطال للزيارات حالياً، قاعدة الـ 24 ساعة على المؤكد فقط، وتواريخ الإنشاء/التعديل تبقى تُضبط في الـ Services.
+- **القرارات المعلّقة:** طلب المستخدم إبقاء كل شيء كما هو — لا إبطال للزيارات حالياً، قاعدة الـ 24 ساعة على المؤكد فقط، وتواريخ الإنشاء/التعديل تبقى تُضبط في الـ Services.
 
 ### ✅ المرحلة 8.3 — الأداء مع بيانات كبيرة (`tests/perf`)
 
@@ -642,10 +641,9 @@ AuthService.LoginAsync        القواعد: التحقق من كلمة الم�
 | الأمر | الوظيفة |
 |---|---|
 | `dotnet run --project diclin/Diclin.Api` | تشغيل الـ API على `http://localhost:5009` — صفحة التوثيق: `/swagger` |
-| `dotnet run --project diclin/Diclin.Web` | تشغيل البوابات على `http://localhost:5084` |
 | `dotnet test diclin/Diclin.Application.Tests` | اختبارات الـ Mapping |
 | `powershell -ExecutionPolicy Bypass -File tests\e2e\run_all.ps1` | **كل الاختبارات الشاملة** (16 مجموعة + الإنتاج + الوحدة) |
 | `dotnet ef migrations add <Name> --project diclin/Diclin.Infrastructure --startup-project diclin/Diclin.Api --output-dir Data/Migrations` | Migration جديد |
 | `sqllocaldb stop MSSQLLocalDB -k` ثم `sqllocaldb start MSSQLLocalDB` | إذا علقت LocalDB (SQL error 121) |
 
-**أول تشغيل على جهاز جديد:** انسخ `appsettings.Development.example.json` إلى `appsettings.Development.json` في `Diclin.Api` و`Diclin.Web` واملأ `SeedAdmin` و`Jwt:SecretKey` (32 حرفاً على الأقل). عنوان واجهتك (إن لم يكن Live Server على 5500) يُضاف في `Cors:AllowedOrigins`.
+**أول تشغيل على جهاز جديد:** انسخ `appsettings.Development.example.json` إلى `appsettings.Development.json` في `Diclin.Api` واملأ `SeedAdmin` و`Jwt:SecretKey` (32 حرفاً على الأقل). عنوان واجهتك (إن لم يكن Live Server على 5500) يُضاف في `Cors:AllowedOrigins`.
