@@ -7,12 +7,14 @@
 //   - the admin and the head dentist both see all the money (clinic owner's decision, 4 Dec 2026);
 //     if the backend sends no money (another role), the money parts are left out
 //   - only the admin approves purchase orders, so that card says "your approval" to the admin only
-//   - "Owed by patients" is everything unpaid today, whatever the period
+//   - "Income today" is always today's money (todayCashBox), whatever the period; the details are in the Cash book
 //
 // ─ Value reference ─
-// data            = ClinicDashboardDto of the chosen period
-// data.money      = null when the caller may not see the money
-// DECISIONS       = the "Waiting for a decision" cards: [field, label, note, link, warn when more than 0]
+// data              = ClinicDashboardDto of the chosen period
+// data.money        = null when the caller may not see the money (then "Income today" is left out)
+// data.todayCashBox = today's payments: net, refunded, paymentCount, byMethod [{ paymentMethod, amount }]
+// DECISIONS         = the "Waiting for a decision" cards: [field, label, note, link, warn when more than 0]
+// DONUT_COLORS      = donut slice per payment method, in PAYMENT_METHOD order (Cash, Card, Bank transfer)
 
 import { api } from '../core/api.js';
 import { requireRole, HEAD_DENTIST } from '../core/auth.js';
@@ -39,6 +41,8 @@ const DECISIONS = [
   ['dueForCheckupRecall', 'Due for a check-up', 'No visit for 6 months', 'notifications.html#recall', false],
 ];
 
+const DONUT_COLORS = ['var(--blue-800)', 'var(--blue-500)', 'var(--blue-400)'];
+
 const plural = (count, word) => `${formatNumber(count)} ${word}${count === 1 ? '' : 's'}`;
 const net = (cashBox) => cashBox.net ?? (cashBox.collected - cashBox.refunded);
 
@@ -47,9 +51,6 @@ function linkCard(href, value, label, note, tone = '') {
     h('span', { class: 'stat-card-value' }, value),
     h('span', { class: 'dash-card-label' }, label),
     h('span', { class: 'stat-card-note' }, note));
-}
-function sectionHead(title, link, linkText) {
-  return h('div', { class: 'dash-head' }, h('h2', {}, title), link ? h('a', { href: link, class: 'text-small' }, linkText) : null);
 }
 
 function nowSection(now) {
@@ -82,37 +83,39 @@ function appointmentsCard(data) {
       h('div', { class: 'dash-number' }, formatNumber(value)), h('div', { class: 'text-small text-secondary' }, label)))));
 }
 
-function todayBoxCard(cashBox) {
-  const parts = cashBox.byMethod.filter((method) => method.amount).map((method) => `${PAYMENT_METHOD[method.paymentMethod] || method.paymentMethod} ${formatMoney(method.amount)}`);
-  return h('section', { class: 'stat-card stat-card-net', style: 'flex-direction: row; align-items: center; gap: var(--space-4)' },
-    h('div', { style: 'flex: 1; display: flex; flex-direction: column; gap: 2px' },
-      h('span', { class: 'stat-card-label' }, 'In the box today'),
-      h('span', { class: 'stat-card-value' }, formatMoney(net(cashBox))),
-      h('span', { class: 'stat-card-note' }, [...parts, plural(cashBox.paymentCount, 'payment')].join(' · '))),
-    isAdmin ? h('a', { class: 'btn btn-secondary', href: 'cash.html' }, 'Cash book') : null);
-}
-
-function moneySection(money) {
-  const payments = money.payments;
-  const collected = payments.collected;
-  const card = (label, value, note, extra = '') => h('div', { class: `stat-card${extra}` },
-    h('span', { class: 'stat-card-label' }, label), h('span', { class: 'stat-card-value' }, formatMoney(value)), h('span', { class: 'stat-card-note' }, note));
-  return h('section', { class: 'section', 'aria-labelledby': 'money-title' },
-    sectionHead(`Money · ${picker.label()}`, isAdmin ? 'cash.html' : null, 'Open the cash book'),
-    h('div', { class: 'dash-money' },
-      card('Collected', collected, plural(payments.paymentCount, 'payment')),
-      card('Refunded', payments.refunded, 'Given back', payments.refunded > 0 ? ' stat-card-refund' : ''),
-      card('Billed', money.billed, 'Invoices issued in the period'),
-      card('Owed by patients', money.outstanding, 'All unpaid invoices today', ' dash-card-warn'),
-      h('div', { class: 'stat-card', style: 'gap: var(--space-2)' },
-        h('div', { style: 'display: flex; justify-content: space-between' }, h('span', { class: 'stat-card-label' }, 'Net received'), h('strong', { class: 'tabular' }, formatMoney(net(payments)))),
-        Object.entries(PAYMENT_METHOD).map(([key, label]) => {
-          const amount = payments.byMethod.find((method) => method.paymentMethod === key)?.amount || 0;
-          const share = collected > 0 ? Math.max(0, Math.min(100, Math.round((amount / collected) * 100))) : 0;
-          return h('div', { class: 'dash-method' }, h('span', {}, label),
-            h('span', { class: 'dash-bar', role: 'img', 'aria-label': `${share}%` }, h('i', { style: `width: ${share}%` })),
-            h('span', { class: 'tabular', style: 'text-align: right' }, formatMoney(amount)));
-        }))));
+// "Income today": a donut of today's payments by method, with the net in the middle.
+// The admin opens the Cash book from it; the head dentist has no Cash book, so the card is not a link.
+function incomeTodayCard(cashBox) {
+  const amounts = Object.keys(PAYMENT_METHOD).map((key) => Math.max(0, cashBox.byMethod.find((method) => method.paymentMethod === key)?.amount || 0));
+  const gross = amounts.reduce((sum, amount) => sum + amount, 0);
+  let end = 0;
+  const stops = amounts.map((amount, index) => {
+    const from = end;
+    end = index === amounts.length - 1 ? 100 : end + (gross ? (amount / gross) * 100 : 0);
+    return `${DONUT_COLORS[index]} ${from}% ${end}%`;
+  });
+  const summary = gross
+    ? Object.values(PAYMENT_METHOD).map((label, index) => `${label} ${formatMoney(amounts[index])}`).join(', ')
+    : 'No payments yet today';
+  const footer = [plural(cashBox.paymentCount, 'payment'), cashBox.refunded > 0 ? `${formatMoney(cashBox.refunded)} refunded` : null].filter(Boolean).join(' · ');
+  const body = [
+    h('div', { class: 'card-header', style: 'margin: 0' }, h('h3', {}, 'Income today'),
+      isAdmin ? h('span', { class: 'dash-income-go' }, 'Cash book', h('span', { 'aria-hidden': 'true' }, '›')) : null),
+    h('div', { class: 'dash-income' },
+      h('div', { class: 'dash-donut', role: 'img', 'aria-label': summary, style: gross ? `background: conic-gradient(${stops.join(', ')})` : '' },
+        h('span', { class: 'dash-donut-value' }, formatMoney(net(cashBox)).replace(/ \S+$/, '')),
+        h('span', { class: 'dash-donut-unit' }, formatMoney(0).split(' ').pop())),
+      h('div', { class: 'dash-income-side' },
+        gross
+          ? h('div', { class: 'dash-legend' }, Object.values(PAYMENT_METHOD).map((label, index) => h('div', {},
+            h('i', { style: `background: ${DONUT_COLORS[index]}` }), h('span', {}, label),
+            h('span', { class: `tabular${amounts[index] ? '' : ' text-muted'}` }, formatMoney(amounts[index])))))
+          : h('p', { class: 'text-secondary', style: 'margin: 0' }, 'No payments yet today.'),
+        h('div', { class: 'dash-income-foot' }, footer))),
+  ];
+  return isAdmin
+    ? h('a', { class: 'card dash-card dash-income-card', href: 'cash.html', 'aria-label': `Income today ${formatMoney(net(cashBox))}. Open the Cash book` }, body)
+    : h('section', { class: 'card dash-income-card' }, body);
 }
 
 function dentistsSection(data) {
@@ -150,8 +153,7 @@ async function load() {
       nowSection(data.now),
       decisionsSection(data),
       h('div', { class: 'dash-period' }, picker.element),
-      h('div', { class: 'dash-pair' }, appointmentsCard(data), data.money ? todayBoxCard(data.todayCashBox) : null),
-      data.money ? moneySection(data.money) : null,
+      h('div', { class: 'dash-pair' }, appointmentsCard(data), data.money ? incomeTodayCard(data.todayCashBox) : null),
       dentistsSection(data));
   } catch (error) {
     if (request === loading) showLoadError(box, error, load);

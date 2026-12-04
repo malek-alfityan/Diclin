@@ -1172,9 +1172,19 @@ a.dash-card:hover { border-color: var(--blue-300); box-shadow: 0 4px 16px rgba(0
 .dash-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--space-6); align-items: start; }
 .dash-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--space-3); }
 .dash-number { font-size: var(--text-h2-size); line-height: var(--text-h2-line); font-weight: var(--weight-semibold); color: var(--color-text-heading); font-variant-numeric: var(--numeric-tabular); }
-.dash-money { display: grid; grid-template-columns: repeat(4, minmax(150px, 1fr)) minmax(260px, 1.4fr); gap: var(--space-4); }
-@media (max-width: 1100px) { .dash-money { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } }
-.dash-method { display: grid; grid-template-columns: 96px 1fr 96px; gap: var(--space-2); align-items: center; font-size: var(--text-small-size); }
+.dash-income-card { display: flex; flex-direction: column; gap: var(--space-4); }
+.dash-income-go { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-link); font-size: var(--text-small-size); font-weight: var(--weight-medium); }
+.dash-income { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); }
+.dash-donut { position: relative; flex-shrink: 0; width: 140px; height: 140px; border-radius: 50%; background: var(--slate-100); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.dash-donut::before { content: ""; position: absolute; inset: 16px; border-radius: 50%; background: var(--color-surface); }
+.dash-donut > span { position: relative; }
+.dash-donut-value { font-size: var(--text-h2-size); line-height: var(--text-h2-line); font-weight: var(--weight-semibold); color: var(--color-text-heading); font-variant-numeric: var(--numeric-tabular); }
+.dash-donut-unit { font-size: var(--text-caption-size); color: var(--color-text-muted); }
+.dash-income-side { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: var(--space-3); }
+.dash-legend { display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-small-size); }
+.dash-legend > div { display: grid; grid-template-columns: 12px 1fr auto; gap: var(--space-2); align-items: center; }
+.dash-legend i { width: 10px; height: 10px; border-radius: 3px; }
+.dash-income-foot { padding-top: var(--space-2); border-top: 1px solid var(--color-border); font-size: var(--text-caption-size); color: var(--color-text-muted); }
 .dash-bar { height: 8px; border-radius: var(--radius-full); background: var(--blue-50); overflow: hidden; }
 .dash-bar i { display: block; height: 100%; background: var(--blue-400); border-radius: inherit; }
 
