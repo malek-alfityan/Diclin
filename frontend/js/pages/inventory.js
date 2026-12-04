@@ -11,11 +11,15 @@
 //     (Used −, Damaged or expired −, Correction ±) or a delivery received on a purchase order
 //   - Damaged and Correction need a reason; stock never goes below 0
 //   - an archived item is hidden from the lists and from new purchase orders; it can be restored
+//   - Low and Out rows have a tick; "Prepare order (N)" opens a new purchase order for the ticked items
+//     (ui/stock-order.js: the secretary sends it for approval, the admin can send and approve, a dentist saves a draft)
 //
 // ─ Value reference ─
 // filters.tab   = 'items' | 'low' | 'history'
 // TYPES         = stock movement type → [label, badge class]
 // counts        = active items, low-stock items (Out included) and Out items (tab counts and the Stock levels summary)
+// lowList       = every active Low or Out item (for the counts and for "Prepare order")
+// unticked      = ids of Low / Out items the user unticked; all are ticked by default, kept while the page is open
 // allItems      = every item (also archived), for the History item filter
 
 import { api } from '../core/api.js';
@@ -31,7 +35,8 @@ import { renderPagination } from '../ui/pagination.js';
 import { emptyState, showLoadError, skeletonRows } from '../ui/states.js';
 import { showToast } from '../ui/toast.js';
 import { addDays, fetchAllPages } from '../ui/appointments.js';
-import { STOCK_STATE, stockState, levelBar } from '../ui/stock.js';
+import { STOCK_STATE, stockState, levelBar, byUrgency } from '../ui/stock.js';
+import { openStockOrder } from '../ui/stock-order.js';
 
 const user = await requireRole(['Secretary', 'Dentist', 'Admin']);
 renderStaffShell({ user, active: 'inventory' });
@@ -50,6 +55,9 @@ const filters = {
 };
 const counts = { items: null, low: null, out: null };
 let allItems = [];
+let lowList = [];
+const unticked = new Set();
+const ticked = () => lowList.filter((item) => !unticked.has(item.id));
 const listArea = document.getElementById('list-area');
 const filtersBox = document.getElementById('filters');
 
@@ -80,6 +88,12 @@ function renderTabs() {
   }, label, counts[key] == null ? null : h('span', { class: 'tab-count' }, formatNumber(counts[key])))));
 }
 
+// Keep the row ticks and the summary button in step after a change.
+function syncTicks() {
+  listArea.querySelectorAll('input[data-tick]').forEach((input) => { input.checked = !unticked.has(Number(input.dataset.tick)); });
+  renderStockSummary();
+}
+
 // Stock levels: one bar split into Stocked / Low / Out (active items), with the count of each.
 function renderStockSummary() {
   const box = document.getElementById('stock-summary');
@@ -92,9 +106,18 @@ function renderStockSummary() {
         h('span', { class: 'text-small text-secondary' }, need
           ? `${formatNumber(counts.items)} items · ${formatNumber(need)} need ordering`
           : `All ${formatNumber(counts.items)} items are above their minimum`)),
-      need ? h('a', { class: 'btn btn-secondary btn-sm', href: 'purchase-orders.html?new=low' }, 'Order low-stock items') : null),
+      need ? h('div', { class: 'chip-row', style: 'align-items: center' },
+        h('button', { class: 'btn-link text-small', type: 'button', onclick: () => {
+          const clear = ticked().length === lowList.length;
+          lowList.forEach((item) => (clear ? unticked.add(item.id) : unticked.delete(item.id)));
+          syncTicks();
+        } }, ticked().length === lowList.length ? 'Clear all' : 'Select all'),
+        h('button', { class: 'btn btn-primary btn-sm', type: 'button', disabled: !ticked().length,
+          onclick: () => openStockOrder([...ticked()].sort(byUrgency), { role: user.role, onDone: () => { unticked.clear(); load(); } }) },
+        icon('truck-delivery', { size: 'sm' }), ticked().length ? `Prepare order (${ticked().length})` : 'Prepare order')) : null),
     h('div', { class: 'stock-seg', role: 'img', 'aria-label': parts.map(([key, count]) => `${count} ${STOCK_STATE[key].label.toLowerCase()}`).join(', ') },
       parts.map(([key, count]) => (count ? h('i', { style: `flex: ${count} 0 0; background: ${STOCK_STATE[key].color}` }) : null))),
+    need ? h('p', { class: 'text-caption text-secondary', style: 'margin: 0' }, 'Low and Out items are ticked. Untick what you do not need, then press Prepare order.') : null,
     h('div', { class: 'stock-keys' }, parts.map(([key, count]) => h('span', { class: 'stock-key' },
       h('i', { style: `background: ${STOCK_STATE[key].color}` }), `${key === 'ok' ? 'Stocked' : key === 'low' ? 'Low' : 'Out'} ${formatNumber(count)}`)))));
 }
@@ -149,16 +172,26 @@ function pager(page) {
   return footer;
 }
 
+// A tick for a Low or Out item (active only); nothing for the others.
+function tickBox(item) {
+  if (!item.isActive || stockState(item) === 'ok' || !lowList.some((low) => low.id === item.id)) return null;
+  const input = h('input', { type: 'checkbox', dataset: { tick: item.id }, checked: !unticked.has(item.id), 'aria-label': `Order ${item.name}` });
+  input.addEventListener('change', () => { if (input.checked) unticked.delete(item.id); else unticked.add(item.id); renderStockSummary(); });
+  return h('label', { class: 'check', style: 'justify-content: center' }, input);
+}
+
 function itemsTable(page) {
   return h('div', { class: 'table-wrap' },
     h('table', { class: 'table' },
       h('thead', {}, h('tr', {},
+        h('th', { scope: 'col', style: 'width: 40px' }, h('span', { class: 'visually-hidden' }, 'Order')),
         h('th', { scope: 'col' }, 'Item'),
         h('th', { scope: 'col', style: 'width: 22%' }, 'Level ', h('span', { class: 'text-secondary', style: 'font-weight: var(--weight-regular)' }, '(line = minimum)')),
         ['In stock', 'Minimum', 'Price'].map((label) => h('th', { scope: 'col', class: 'num' }, label)),
         h('th', { scope: 'col' }, 'Last change'),
         h('th', { scope: 'col' }, h('span', { class: 'visually-hidden' }, 'Actions')))),
-      h('tbody', {}, page.items.map((item) => h('tr', { dataset: { href: '1' }, onclick: (event) => { if (!event.target.closest('a, button')) openItem(item.id); } },
+      h('tbody', {}, page.items.map((item) => h('tr', { dataset: { href: '1' }, onclick: (event) => { if (!event.target.closest('a, button, input, .tick-cell')) openItem(item.id); } },
+        h('td', { class: 'tick-cell' }, tickBox(item)),
         h('td', {}, h('span', { class: 'chip-row', style: 'align-items: center' },
           h('button', { class: 'btn-link', type: 'button', onclick: () => openItem(item.id) }, item.name), stockBadge(item))),
         h('td', {}, item.isActive ? levelBar(item) : null),
@@ -195,7 +228,7 @@ async function load() {
   const request = ++loading;
   replaceChildren(listArea, h('div', { class: 'table-wrap' }, h('table', { class: 'table' }, h('tbody', {}, skeletonRows(6, 6)))));
   try {
-    const [page, itemsCount, lowList] = await Promise.all([
+    const [page, itemsCount, lowItems] = await Promise.all([
       filters.tab === 'history'
         ? api.get('/inventory/movements', { inventoryItemId: filters.itemId, movementType: filters.movementType, ...dateRange(), pageNumber: filters.pageNumber, pageSize: PAGE_SIZE })
         : api.get('/inventory', { searchTerm: filters.searchTerm, lowStockOnly: filters.tab === 'low', includeInactive: filters.tab === 'items' && filters.includeInactive, sortBy: 'name', pageNumber: filters.pageNumber, pageSize: PAGE_SIZE }),
@@ -204,6 +237,7 @@ async function load() {
     ]);
     if (request !== loading) return;
     counts.items = itemsCount.totalCount;
+    lowList = lowItems.filter((item) => item.isActive !== false);
     counts.low = lowList.length;
     counts.out = lowList.filter((item) => stockState(item) === 'out').length;
     renderTabs();

@@ -1197,6 +1197,8 @@ a.dash-card:hover { border-color: var(--blue-300); box-shadow: 0 4px 16px rgba(0
 .stock-status { display: flex; align-items: center; gap: var(--space-2); padding: 10px var(--space-3); border-radius: var(--radius-md); font-size: var(--text-body-size); font-weight: var(--weight-medium); }
 .stock-status-ok { background: var(--status-success-bg); color: var(--status-success-text); }
 .stock-status-warn { background: var(--status-warning-bg); color: var(--status-warning-text); }
+.stock-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px 56px; gap: var(--space-3); align-items: center; min-height: 32px; font-size: var(--text-small-size); }
+.dash-period-top { padding-top: 0; border-top: none; }
 .stock-pick { display: grid; grid-template-columns: 20px minmax(0, 1fr) 80px 56px; gap: var(--space-3); align-items: center; min-height: 36px; margin: 0 calc(-1 * var(--space-2)); padding: 2px var(--space-2); border-radius: var(--radius-md); font-size: var(--text-small-size); cursor: pointer; }
 .stock-pick:hover { background: var(--color-surface-hover); }
 .stock-pick input { width: 16px; height: 16px; margin: 0; accent-color: var(--blue-700); cursor: pointer; }
