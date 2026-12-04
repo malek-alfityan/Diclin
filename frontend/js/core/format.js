@@ -7,15 +7,24 @@
 //   times   "10:30:00" / "10:30"    → formatTime      → "10:30"
 //   moments "2026-12-02T08:14:34Z"  → formatDateTime  → "2 Dec 2026, 10:14" (local clock)
 //
+// In Arabic (window.DiclinI18n, set by core/i18n.js) dates use Arabic month and day
+// names as said in Jordan ("2 كانون الأول 2026") with Western digits, and amounts end
+// in "د.أ.". Numbers keep the English grouping (1,250.00) in both languages.
+//
 // ─ Value reference ─
-// LOCALE  = "en-GB": English text with day-month order (2 Dec 2026), 24-hour clock
+// IS_ARABIC   = the page is in Arabic
+// LOCALE      = "en-GB": English text with day-month order (2 Dec 2026), 24-hour clock;
+//               "ar-JO-u-nu-latn" in Arabic: Jordanian Arabic names, digits 0–9
+// MONEY_LABEL = CURRENCY ("JD") in English, "د.أ." in Arabic
 
 import { CURRENCY } from './config.js';
 
-const LOCALE = 'en-GB';
+const IS_ARABIC = Boolean(window.DiclinI18n && window.DiclinI18n.isArabic);
+const LOCALE = IS_ARABIC ? 'ar-JO-u-nu-latn' : 'en-GB';
+const MONEY_LABEL = IS_ARABIC ? 'د.أ.' : CURRENCY;
 
-const moneyFormat = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const numberFormat = new Intl.NumberFormat(LOCALE);
+const moneyFormat = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const numberFormat = new Intl.NumberFormat('en-GB');
 const dateFormat = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
 const shortDateFormat = new Intl.DateTimeFormat(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });
 const timeFormat = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -24,7 +33,7 @@ const timeFormat = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2
 export function formatMoney(amount) {
   const value = Number(amount) || 0;
   const text = moneyFormat.format(Math.abs(value));
-  return `${value < 0 ? '−' : ''}${text} ${CURRENCY}`;
+  return `${value < 0 ? '−' : ''}${text} ${MONEY_LABEL}`;
 }
 
 export function formatNumber(value) {
@@ -61,9 +70,9 @@ export function formatDateTime(isoMoment) {
 export function formatRelative(isoMomentOrDate) {
   const then = isoMomentOrDate instanceof Date ? isoMomentOrDate : new Date(isoMomentOrDate);
   const minutes = Math.round((Date.now() - then.getTime()) / 60000);
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes} min ago`;
-  if (minutes < 24 * 60) return `${Math.round(minutes / 60)} h ago`;
+  if (minutes < 1) return IS_ARABIC ? 'الآن' : 'just now';
+  if (minutes < 60) return IS_ARABIC ? `قبل ${minutes} دقيقة` : `${minutes} min ago`;
+  if (minutes < 24 * 60) return IS_ARABIC ? `قبل ${Math.round(minutes / 60)} ساعة` : `${Math.round(minutes / 60)} h ago`;
   return dateFormat.format(then);
 }
 
@@ -74,6 +83,9 @@ export function todayIso() {
   const day = String(now.getDate()).padStart(2, '0');
   return `${now.getFullYear()}-${month}-${day}`;
 }
+
+/** The page language, for the few places that build text by rules (lists, plurals). */
+export const PAGE_LOCALE = IS_ARABIC ? 'ar' : 'en';
 
 /** "Sara Mohammad" → "SM" for avatars. */
 export function initials(fullName) {

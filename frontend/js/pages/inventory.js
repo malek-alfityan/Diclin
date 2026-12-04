@@ -119,7 +119,7 @@ function renderStockSummary() {
       parts.map(([key, count]) => (count ? h('i', { style: `flex: ${count} 0 0; background: ${STOCK_STATE[key].color}` }) : null))),
     need ? h('p', { class: 'text-caption text-secondary', style: 'margin: 0' }, 'Low and Out items are ticked. Untick what you do not need, then press Prepare order.') : null,
     h('div', { class: 'stock-keys' }, parts.map(([key, count]) => h('span', { class: 'stock-key' },
-      h('i', { style: `background: ${STOCK_STATE[key].color}` }), `${key === 'ok' ? 'Stocked' : key === 'low' ? 'Low' : 'Out'} ${formatNumber(count)}`)))));
+      h('i', { style: `background: ${STOCK_STATE[key].color}` }), key === 'ok' ? 'Stocked' : key === 'low' ? 'Low' : 'Out', ' ', formatNumber(count))))));
 }
 
 let searchTimer;
@@ -297,10 +297,10 @@ async function openItem(itemId) {
         : h('p', { class: 'text-small text-secondary' }, 'No changes yet.'))));
 
   const actions = item.isActive
-    ? [h('button', { class: 'btn btn-ghost-danger', type: 'button', style: 'margin-right: auto', onclick: () => archive(item, drawer) }, 'Archive'),
+    ? [h('button', { class: 'btn btn-ghost-danger', type: 'button', style: 'margin-inline-end: auto', onclick: () => archive(item, drawer) }, 'Archive'),
       h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => { drawer.close(); openItemForm(item); } }, 'Edit'),
       h('button', { class: 'btn btn-primary', type: 'button', onclick: async () => { if (await changeStock(item)) { drawer.close(); openItem(item.id); } } }, 'Change stock')]
-    : [h('span', { class: 'text-small text-secondary', style: 'margin-right: auto; align-self: center' }, 'Archived: hidden from lists and new orders.'),
+    : [h('span', { class: 'text-small text-secondary', style: 'margin-inline-end: auto; align-self: center' }, 'Archived: hidden from lists and new orders.'),
       h('button', { class: 'btn btn-primary', type: 'button', onclick: () => setActive(item, true, drawer) }, 'Restore')];
   drawer.element.querySelector('.drawer-footer')?.remove();
   drawer.element.append(h('div', { class: 'drawer-footer' }, actions));

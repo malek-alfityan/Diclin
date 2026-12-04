@@ -161,7 +161,7 @@ export async function openBookingDrawer({ appointment = null, patient = null, de
           class: 'pick-row', type: 'button',
           onclick: () => { state.patient = candidate; markDirty(); renderPatient(); },
         }, h('span', { class: 'avatar' }, initials(candidate.fullName)),
-          h('span', { style: 'flex: 1; min-width: 0; text-align: left' },
+          h('span', { style: 'flex: 1; min-width: 0; text-align: start' },
             h('span', { style: 'display: block; font-weight: var(--weight-medium)' }, candidate.fullName),
             h('span', { class: 'text-caption text-muted' }, `#${candidate.id} · ${candidate.phoneNumber || `Through ${candidate.guardianName || 'the guardian'}`}`))))
           : h('p', { class: 'text-small text-secondary', style: 'padding: var(--space-2) 0' }, 'No patient matches.'));
@@ -420,7 +420,7 @@ export function openAppointmentDrawer(appointment, { onChanged, onMove, patientL
       h('button', { class: 'btn btn-approve', type: 'button', onclick: (event) => changeStatus('Approved', null, event.currentTarget, `Approved · ${a.patientName} gets a message`) }, 'Approve'));
   } else if (a.status === 'Approved') {
     actions.push(
-      h('button', { class: 'btn btn-ghost-danger', type: 'button', style: 'margin-right: auto', onclick: () => askReason('cancel') }, 'Cancel appointment'),
+      h('button', { class: 'btn btn-ghost-danger', type: 'button', style: 'margin-inline-end: auto', onclick: () => askReason('cancel') }, 'Cancel appointment'),
       h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => { drawer.close(); onMove && onMove(a); } }, 'Move'),
       h('button', {
         class: 'btn btn-primary', type: 'button', disabled: !canComplete,

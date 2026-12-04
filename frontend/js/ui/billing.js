@@ -82,7 +82,7 @@ export function serviceLines({ services, lines = [], onChange = () => {}, toothC
         const service = byId(row.serviceId);
         const select = h('select', { class: 'select', 'aria-label': 'Service' },
           services.map((option) => h('option', { value: option.id, selected: option.id === row.serviceId }, `${option.name} · ${priceText(option.price)}`)));
-        const priceInput = h('input', { class: 'input', inputmode: 'decimal', value: row.price, 'aria-label': 'Price', style: 'text-align: right' });
+        const priceInput = h('input', { class: 'input', inputmode: 'decimal', value: row.price, 'aria-label': 'Price', style: 'text-align: end' });
         const listHint = h('p', { class: 'field-help' });
         const showHint = () => {
           const current = byId(row.serviceId);
@@ -184,13 +184,19 @@ function printInvoice(invoice) {
   invoice.items.forEach((item) => {
     const tr = add(table, 'tr');
     add(tr, 'td', item.toothNumber ? `${item.serviceName} · tooth ${item.toothNumber}` : item.serviceName, 'padding: 6px 0; border-bottom: 1px solid #ddd');
-    add(tr, 'td', formatMoney(item.price), 'text-align: right; border-bottom: 1px solid #ddd');
+    add(tr, 'td', formatMoney(item.price), 'text-align: end; border-bottom: 1px solid #ddd');
   });
   [['Total', invoice.totalAmount], ['Paid', invoice.paidAmount], ['Owes', invoice.remainingAmount]].forEach(([label, value]) => {
     const tr = add(table, 'tr');
     add(tr, 'td', label, 'padding: 6px 0; font-weight: 600');
-    add(tr, 'td', formatMoney(value), 'text-align: right; font-weight: 600');
+    add(tr, 'td', formatMoney(value), 'text-align: end; font-weight: 600');
   });
+  if (window.DiclinI18n.isArabic) {
+    doc.documentElement.lang = 'ar';
+    doc.documentElement.dir = 'rtl';
+    window.DiclinI18n.translateTree(doc.documentElement);
+    doc.title = window.DiclinI18n.t(doc.title);
+  }
   win.print();
 }
 
@@ -405,7 +411,7 @@ export async function openTodaysServicesDrawer({ user, finished = [], onSaved = 
           replaceChildren(results, page.items.length ? page.items.map((candidate) => h('button', {
             class: 'pick-row', type: 'button', onclick: () => { state.patient = candidate; state.ticket = null; dirty = true; renderPatient(); },
           }, h('span', { class: 'avatar' }, initials(candidate.fullName)),
-            h('span', { style: 'flex: 1; text-align: left' }, candidate.fullName, h('span', { class: 'text-caption text-muted', style: 'display: block' }, `#${candidate.id}`))))
+            h('span', { style: 'flex: 1; text-align: start' }, candidate.fullName, h('span', { class: 'text-caption text-muted', style: 'display: block' }, `#${candidate.id}`))))
             : h('p', { class: 'text-small text-secondary' }, 'No patient matches.'));
         } catch (error) { replaceChildren(results, h('p', { class: 'text-small text-secondary' }, error.message)); }
       };

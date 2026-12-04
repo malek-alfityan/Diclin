@@ -108,7 +108,7 @@
   box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 .nav-item .counter {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .sidebar-footer {
@@ -168,8 +168,8 @@
 .topbar-search > .icon { color: var(--blue-200); }
 .topbar-search:focus-within > .icon { color: var(--color-text-muted); }
 .topbar-search-results {
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   top: calc(100% + var(--space-1));
 }
 .topbar-account {
@@ -186,12 +186,12 @@
   border-radius: var(--radius-full);
   background: transparent;
   color: var(--white);
-  text-align: left;
+  text-align: start;
 }
 .account-button:hover { background: rgb(255 255 255 / 0.1); }
 .account-name { font-weight: var(--weight-medium); line-height: 1.2; }
 .account-role { display: block; color: var(--color-on-gradient-secondary); font-size: var(--text-caption-size); }
-.topbar-account .menu { right: 0; top: calc(100% + var(--space-2)); }
+.topbar-account .menu { inset-inline-end: 0; top: calc(100% + var(--space-2)); }
 
 .page {
   flex: 1;
@@ -230,7 +230,7 @@
   .nav-item .counter {
     position: absolute;
     top: 4px;
-    right: 2px;
+    inset-inline-end: 2px;
     min-width: 16px;
     height: 16px;
     font-size: 10px;
@@ -243,7 +243,7 @@
 @media (max-width: 639px) {
   .sidebar {
     position: fixed;
-    left: 0;
+    inset-inline-start: 0;
     top: 0;
     z-index: var(--z-drawer);
     width: min(280px, 85vw);
@@ -264,7 +264,7 @@
     clip: auto;
   }
   .nav-item { justify-content: flex-start; width: auto; padding: 0 var(--space-3); }
-  .nav-item .counter { position: static; margin-left: auto; }
+  .nav-item .counter { position: static; margin-inline-start: auto; }
   .sidebar-scrim {
     position: fixed;
     inset: 0;
@@ -351,7 +351,7 @@
   display: none;
   align-self: stretch;
   gap: var(--space-6);
-  margin-left: var(--space-8);
+  margin-inline-start: var(--space-8);
 }
 .patient-link {
   display: flex;
@@ -371,7 +371,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  margin-left: auto;
+  margin-inline-start: auto;
   position: relative;
 }
 .patient-menu-button,
@@ -392,7 +392,7 @@
 .bell-button .counter {
   position: absolute;
   top: 2px;
-  right: 0;
+  inset-inline-end: 0;
   min-width: 18px;
   height: 18px;
   font-size: 10px;
@@ -404,7 +404,7 @@
   position: fixed;
   top: 0;
   bottom: 0;
-  left: 0;
+  inset-inline-start: 0;
   z-index: var(--z-drawer);
   display: flex;
   flex-direction: column;
@@ -437,7 +437,7 @@
   background: none;
   font: inherit;
   font-weight: var(--weight-medium);
-  text-align: left;
+  text-align: start;
 }
 .patient-drawer .nav-item[aria-current="page"] {
   background: var(--color-sidebar-item-active-bg);
@@ -468,8 +468,8 @@
 /* Bottom tab bar with the valley (phones only). */
 .tabbar {
   position: fixed;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   bottom: 0;
   z-index: var(--z-topbar);
   height: calc(var(--bottombar-height) + env(safe-area-inset-bottom));
@@ -496,8 +496,8 @@
 }
 .tabbar-bg-fill {
   position: absolute;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   bottom: 0;
   height: env(safe-area-inset-bottom);
   background: var(--color-surface);
@@ -505,7 +505,7 @@
 .tabbar-orb {
   position: absolute;
   top: calc(-1 * var(--bottombar-orb-overhang));
-  left: 0;
+  inset-inline-start: 0;
   width: 25%;
   display: flex;
   justify-content: center;
@@ -828,3 +828,34 @@
   .public-page { padding: var(--space-5) var(--space-4) var(--space-8); }
   .public-page h1 { font-size: 24px; line-height: 32px; }
 }
+
+/* =====================================================================
+   Right to left (Arabic option, 2026-12-04). Spacing and sides use logical
+   properties (margin-inline-start, inset-inline-end…), so most of the layout
+   mirrors by itself; these rules cover what logical properties can't:
+   slides, inset shadows, gradients and arrow-shaped icons.
+   ===================================================================== */
+[dir="rtl"] {
+  --gradient-topbar: linear-gradient(270deg, var(--blue-800), var(--blue-700)); /* dark at the start = right */
+  --gradient-hero: linear-gradient(225deg, var(--blue-800), var(--blue-700));
+}
+[dir="rtl"] .nav-item[aria-current="page"] { box-shadow: inset -3px 0 0 var(--color-sidebar-mark); }
+[dir="rtl"] .switch input:checked::after { transform: translateX(-16px); }
+[dir="rtl"] .drawer { animation-name: drawer-in-rtl; }
+@keyframes drawer-in-rtl { from { transform: translateX(-100%); } }
+@media (max-width: 639px) {
+  [dir="rtl"] .sidebar:not(.is-open) { transform: translateX(100%); }
+}
+[dir="rtl"] .patient-drawer:not(.is-open) { transform: translateX(100%); }
+/* Arrows and other icons that point along the line turn around. */
+[dir="rtl"] .icon:has(use[href$="#i-chevron-left"]),
+[dir="rtl"] .icon:has(use[href$="#i-chevron-right"]),
+[dir="rtl"] .icon:has(use[href$="#i-arrow-back-up"]),
+[dir="rtl"] .icon:has(use[href$="#i-logout"]),
+[dir="rtl"] .icon:has(use[href$="#i-door-enter"]),
+[dir="rtl"] .icon:has(use[href$="#i-truck-delivery"]),
+[dir="rtl"] .icon:has(use[href$="#i-send"]) { transform: scaleX(-1); }
+/* Arabic letters join; spacing between letters breaks the words apart. */
+[lang="ar"] body, [lang="ar"] body * { letter-spacing: normal !important; text-transform: none !important; }
+/* Phone numbers, codes and amounts typed by people read left to right in both languages. */
+[dir="rtl"] input[type="tel"], [dir="rtl"] input[inputmode="numeric"], [dir="rtl"] input[inputmode="decimal"] { direction: ltr; text-align: end; }

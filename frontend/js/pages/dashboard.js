@@ -151,7 +151,7 @@ function stockCard() {
         return h('div', { class: 'stock-row' },
           h('span', { class: 'stock-pick-name' }, stockDot(state), h('span', {}, item.name)),
           levelBar(item),
-          h('span', { class: 'tabular', style: `text-align: right; font-weight: var(--weight-semibold); color: ${STOCK_STATE[state].text}` },
+          h('span', { class: 'tabular', style: `text-align: end; font-weight: var(--weight-semibold); color: ${STOCK_STATE[state].text}` },
             `${formatNumber(item.quantity)} / ${formatNumber(item.minimumQuantity)}`));
       }),
       lowItems.length > STOCK_LIST

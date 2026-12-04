@@ -30,7 +30,7 @@ export const clockOrDate = (moment) => {
   if (!moment) return '';
   const date = new Date(moment);
   if (date.toDateString() === new Date().toDateString()) return clock(moment);
-  return `${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${clock(moment)}`;
+  return `${date.toLocaleDateString(window.DiclinI18n && window.DiclinI18n.isArabic ? 'ar-JO-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short' })}, ${clock(moment)}`;
 };
 /** Wait shown under a waiting patient: "Next in line", "~25 min wait", "~1 h 10 min wait". */
 export const waitText = (minutes) => (minutes == null ? '' : minutes <= 0 ? 'Next in line' : minutes < 60 ? `~${minutes} min wait` : `~${Math.floor(minutes / 60)} h ${minutes % 60} min wait`);

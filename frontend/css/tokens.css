@@ -233,7 +233,9 @@
   --gradient-login:  linear-gradient(135deg, var(--blue-900) 0%, var(--blue-800) 55%, var(--blue-700) 100%); /* login side panel */
 
   /* ---------- 4. Type ---------- */
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Latin letters and all digits come from Inter; Arabic letters fall through to the first
+     Arabic font the device has (Arabic option, 2026-12-04). */
+  --font-sans: "Inter", "IBM Plex Sans Arabic", "Segoe UI", "Noto Sans Arabic", "Geeza Pro", Tahoma, system-ui, -apple-system, Roboto, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
 
   --weight-regular:  400;  /* text */

@@ -14,7 +14,7 @@
 
 import { api } from '../core/api.js';
 import { requireRole } from '../core/auth.js';
-import { formatDate, formatMoney } from '../core/format.js';
+import { formatDate, formatMoney, PAGE_LOCALE } from '../core/format.js';
 import { renderPatientShell } from '../shell/patient-shell.js';
 import { h, replaceChildren } from '../ui/dom.js';
 import { openDrawer } from '../ui/drawer.js';
@@ -67,7 +67,7 @@ function renderBalance() {
   const owed = people.reduce((total, member) => total + Math.max(0, (balances.get(member.patientId) || {}).remaining || 0), 0);
   const open = people.reduce((total, member) => total + ((balances.get(member.patientId) || {}).openInvoices || 0), 0);
   const label = who === null
-    ? `${new Intl.ListFormat('en', { type: 'conjunction' }).format(family.map((member) => whoText(member.patientId, family)))} owe`
+    ? `${new Intl.ListFormat(PAGE_LOCALE, { type: 'conjunction' }).format(family.map((member) => whoText(member.patientId, family)))} owe`
     : `${whoText(who, family)} ${people[0] && people[0].isSelf ? 'owe' : 'owes'}`;
   replaceChildren(balanceBox, h('section', { class: 'balance-hero' },
     h('div', { class: 'balance-hero-label' }, label),

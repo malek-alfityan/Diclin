@@ -24,6 +24,10 @@ import { APP_ROOT } from '../core/config.js';
 import { h, replaceChildren } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { showFieldErrors, clearFieldErrors, withLoading } from '../ui/forms.js';
+import { languageSwitch } from '../ui/language.js';
+
+// English / العربية in the top corner (approved "Arabic option · Sign in" board).
+document.getElementById('main').prepend(languageSwitch({ extraClass: 'lang-switch-corner' }));
 
 const params = new URLSearchParams(location.search);
 const form = document.getElementById('sign-in-form');

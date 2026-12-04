@@ -34,6 +34,7 @@ import { attachMenu } from '../ui/menu.js';
 import { openMyDetails } from '../ui/account.js';
 import { api } from '../core/api.js';
 import { openNotifications } from '../ui/patient.js';
+import { languageSwitch } from '../ui/language.js';
 
 const TABS = [
   { key: 'appointments', label: 'Appointments', menuLabel: 'My appointments',  icon: 'calendar',      page: 'patient/appointments.html' },
@@ -70,13 +71,18 @@ function buildTabbar(activeIndex) {
 
   let currentX = null;
   let frame = null;
-  const centerOf = (index) => bar.clientWidth * (index + 0.5) / TABS.length;
+  // Right-to-left (Arabic): the first tab sits on the right, so the valley and circle count from there.
+  const rtl = document.documentElement.dir === 'rtl';
+  const centerOf = (index) => {
+    const x = bar.clientWidth * (index + 0.5) / TABS.length;
+    return rtl ? bar.clientWidth - x : x;
+  };
   const draw = (cx) => path.setAttribute('d', valleyPath(bar.clientWidth, bar.clientHeight, cx));
 
   function moveTo(index, animate) {
     const target = centerOf(index);
     orb.style.transition = animate ? '' : 'none';
-    orb.style.transform = `translateX(${index * 100}%)`;
+    orb.style.transform = `translateX(${(rtl ? -index : index) * 100}%)`;
     if (!animate || currentX === null || reduceMotion.matches) {
       currentX = target;
       draw(target);
@@ -132,6 +138,7 @@ function buildSideMenu(user, activeIndex, showDetails) {
       h('div', { class: 'patient-drawer-user' }, h('span', { class: 'avatar' }, initials(user.fullName)),
         h('span', {}, h('span', { class: 'patient-drawer-name' }, user.fullName), h('span', { class: 'sidebar-brand-sub' }, 'Patient'))),
       h('button', { class: 'nav-item', type: 'button', onclick: () => { close(); showDetails(); } }, icon('user-circle'), h('span', { class: 'nav-label' }, 'My details')),
+      languageSwitch({ withLabel: true, extraClass: 'lang-switch-dark' }),
       h('button', { class: 'nav-item', type: 'button', onclick: signOut }, icon('logout'), h('span', { class: 'nav-label' }, 'Sign out'))));
 
   let scrim = null;
@@ -189,6 +196,8 @@ export function renderPatientShell({ user, active, unreadCount = null, onBell, o
     h('span', { class: 'avatar' }, initials(user.fullName)));
   attachMenu(accountButton, [
     { label: 'My details', icon: 'user-circle', onSelect: showDetails },
+    'separator',
+    { element: languageSwitch({ withLabel: true }) },
     'separator',
     { label: 'Sign out', icon: 'logout', onSelect: signOut },
   ]);

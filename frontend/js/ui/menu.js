@@ -10,11 +10,16 @@
 // Keyboard: Enter/Space opens, ↑/↓ move, Esc closes and returns focus to the button.
 //
 // ─ Value reference ─
-// items        = objects { label, icon?, href?, onSelect? } or the string 'separator'
+// items        = objects { label, icon?, href?, onSelect? }, the string 'separator',
+//                or { element } — a ready-made block shown as is (the language switch);
+//                its buttons join the ↑/↓ order
+// FOCUSABLE    = what ↑/↓ move between
 // openMenu     = the menu element while open, else null
 
 import { h } from './dom.js';
 import { icon } from './icons.js';
+
+const FOCUSABLE = '.menu-item, .lang-option';
 
 export function attachMenu(button, items) {
   let openMenu = null;
@@ -37,6 +42,7 @@ export function attachMenu(button, items) {
   function open() {
     openMenu = h('div', { class: 'menu', role: 'menu' }, items.map((item) => {
       if (item === 'separator') return h('div', { class: 'menu-separator', role: 'separator' });
+      if (item.element) return item.element;
       const tag = item.href ? 'a' : 'button';
       return h(tag, {
         class: 'menu-item',
@@ -52,7 +58,7 @@ export function attachMenu(button, items) {
     }));
 
     openMenu.addEventListener('keydown', (event) => {
-      const entries = [...openMenu.querySelectorAll('.menu-item')];
+      const entries = [...openMenu.querySelectorAll(FOCUSABLE)];
       const index = entries.indexOf(document.activeElement);
       if (event.key === 'ArrowDown') { event.preventDefault(); entries[(index + 1) % entries.length].focus(); }
       if (event.key === 'ArrowUp') { event.preventDefault(); entries[(index - 1 + entries.length) % entries.length].focus(); }

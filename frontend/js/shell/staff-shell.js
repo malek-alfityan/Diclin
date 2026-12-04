@@ -1,6 +1,6 @@
 // staff-shell.js — the staff frame around every staff page (phase 3.3):
-// navy sidebar (left) with the role's menu, gradient top bar with the date,
-// patient search and account menu, and the offline banner.
+// navy sidebar (left; right in Arabic) with the role's menu, gradient top bar with the date,
+// patient search and account menu (with the English / العربية switch), and the offline banner.
 // Used by: every staff page (queue, my-day, appointments, …).
 //
 // A page writes only its own content:
@@ -23,6 +23,7 @@ import { h } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { attachMenu } from '../ui/menu.js';
 import { openMyAccount } from '../ui/account.js';
+import { languageSwitch } from '../ui/language.js';
 
 const NAV_ITEMS = {
   dashboard:        { label: 'Dashboard',       icon: 'layout-dashboard', page: 'dashboard.html' },
@@ -60,7 +61,7 @@ function buildSidebar(user, active) {
   const nav = h('nav', { 'aria-label': 'Main' });
   menuFor(user).forEach((entry) => {
     if (entry.startsWith('#')) {
-      nav.append(h('div', { class: 'nav-group-label' }, entry.slice(1)));
+      nav.append(h('div', { class: 'nav-group-label', 'data-i18n': 'group' }, entry.slice(1)));
       return;
     }
     const item = NAV_ITEMS[entry];
@@ -113,7 +114,7 @@ function buildTopbar(user) {
     { label: 'My account', icon: 'user-circle', onSelect: () => openMyAccount(user) },
   ];
   if (user.role === 'Dentist') accountItems.push({ label: 'Working hours', icon: 'clock', href: appUrl('working-hours.html') });
-  accountItems.push('separator', { label: 'Sign out', icon: 'logout', onSelect: signOut });
+  accountItems.push('separator', { element: languageSwitch({ withLabel: true }) }, 'separator', { label: 'Sign out', icon: 'logout', onSelect: signOut });
 
   const account = h('div', { class: 'topbar-account' }, accountButton);
   attachMenu(accountButton, accountItems);

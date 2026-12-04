@@ -36,7 +36,7 @@ export function openStockOrder(picked, { role, onDone = () => {} }) {
   const send = SEND[role];
   const lines = picked.map((item) => ({
     item,
-    input: h('input', { class: 'input', inputmode: 'numeric', value: String(lowQty(item)), style: 'width: 96px; text-align: right', 'aria-label': `Amount of ${item.name}` }),
+    input: h('input', { class: 'input', inputmode: 'numeric', value: String(lowQty(item)), style: 'width: 96px; text-align: end', 'aria-label': `Amount of ${item.name}` }),
   }));
   const errorBox = h('p', { class: 'field-error', role: 'alert', hidden: true });
   const body = h('div', { class: 'section', style: 'gap: var(--space-4)' },
@@ -54,7 +54,7 @@ export function openStockOrder(picked, { role, onDone = () => {} }) {
   const drawer = openDrawer({
     title: 'New purchase order',
     body: [body],
-    actions: [h('button', { class: 'btn btn-secondary', type: 'button', style: 'margin-right: auto', onclick: () => drawer.close() }, 'Cancel'), draftButton, sendButton],
+    actions: [h('button', { class: 'btn btn-secondary', type: 'button', style: 'margin-inline-end: auto', onclick: () => drawer.close() }, 'Cancel'), draftButton, sendButton],
     isDirty: () => dirty,
   });
 

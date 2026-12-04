@@ -121,7 +121,7 @@ a:hover {
 /* Skip link: the first Tab on any page jumps straight to the content. */
 .skip-link {
   position: absolute;
-  left: var(--space-4);
+  inset-inline-start: var(--space-4);
   top: -100px;
   z-index: var(--z-toast);
   padding: var(--space-2) var(--space-4);

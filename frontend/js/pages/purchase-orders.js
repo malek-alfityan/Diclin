@@ -238,7 +238,7 @@ function showOrder(drawer, order) {
   const canCancel = isStaff && ['Draft', 'Submitted', 'Ordered'].includes(st);
   const canEdit = st === 'Draft' && (isStaff || own);
   setFooter(drawer, [
-    canCancel ? button('Cancel order', 'btn-ghost-danger', () => cancelOrder(drawer, order), { style: 'margin-right: auto' }) : null,
+    canCancel ? button('Cancel order', 'btn-ghost-danger', () => cancelOrder(drawer, order), { style: 'margin-inline-end: auto' }) : null,
     canEdit ? button('Edit', 'btn-secondary', () => { drawer.close(); openOrderForm(order, order.items); }) : null,
     st === 'Draft' && isStaff ? button('Send for approval', 'btn-primary', () => changeStatus(drawer, order, 'Submitted', 'sent for approval')) : null,
     st === 'Submitted' && isStaff ? button('Return to draft', 'btn-secondary', () => changeStatus(drawer, order, 'Draft', 'returned to draft')) : null,

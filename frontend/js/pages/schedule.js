@@ -22,6 +22,10 @@ import { h, replaceChildren } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { emptyState, showLoadError } from '../ui/states.js';
 import { addDays, isPast, toMinutes, toTime } from '../ui/appointments.js';
+import { languageSwitch } from '../ui/language.js';
+
+// English / العربية beside Sign in, for visitors who are not signed in.
+document.querySelector('.public-header-inner .btn-primary').before(languageSwitch({ extraClass: 'public-lang' }));
 
 const MAX_WEEK = 3;
 const state = { week: 0, dentistId: null };

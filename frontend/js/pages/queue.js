@@ -313,7 +313,7 @@ function openCheckIn() {
         replaceChildren(results, page.items.length ? page.items.map((candidate) => h('button', {
           class: 'pick-row', type: 'button', onclick: () => { state2.patient = candidate; renderPatient(); },
         }, h('span', { class: 'avatar' }, initials(candidate.fullName)),
-          h('span', { style: 'flex: 1; text-align: left' }, candidate.fullName,
+          h('span', { style: 'flex: 1; text-align: start' }, candidate.fullName,
             h('span', { class: 'text-caption text-muted', style: 'display: block' }, `#${candidate.id} · ${candidate.phoneNumber || `Through ${candidate.guardianName || 'the guardian'}`}`))))
           : h('p', { class: 'text-small text-secondary' }, 'No patient matches.'));
       } catch (error) { replaceChildren(results, h('p', { class: 'text-small text-secondary' }, error.message)); }

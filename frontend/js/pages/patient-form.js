@@ -100,7 +100,7 @@ function renderLogin() {
     replaceChildren(loginBox,
       h('div', { style: 'display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3)' },
         h('span', {}, saved.hasLogin ? h('span', { class: 'badge badge-success' }, 'Can sign in') : h('span', { class: 'badge badge-neutral' }, 'No login'),
-          h('span', { class: 'text-small text-secondary', style: 'margin-left: var(--space-2)' }, saved.hasLogin ? `with ${saved.phoneNumber}` : 'Sign-in is set from the patient record')),
+          h('span', { class: 'text-small text-secondary', style: 'margin-inline-start: var(--space-2)' }, saved.hasLogin ? `with ${saved.phoneNumber}` : 'Sign-in is set from the patient record')),
         h('a', { class: 'btn btn-secondary btn-sm', href: `patient.html?id=${saved.id}` }, saved.hasLogin ? 'Set new password' : 'Enable sign-in')));
     return;
   }

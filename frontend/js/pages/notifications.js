@@ -86,7 +86,7 @@ function patientPicker({ id, onPick, placeholder = 'Name or phone' }) {
         replaceChildren(results, page.items.length ? page.items.map((patient) => h('button', {
           class: 'pick-row', type: 'button', onclick: () => { results.hidden = true; onPick(patient); },
         }, h('span', { class: 'avatar' }, initials(patient.fullName)),
-          h('span', { style: 'flex: 1; min-width: 0; text-align: left' },
+          h('span', { style: 'flex: 1; min-width: 0; text-align: start' },
             h('span', { style: 'display: block; font-weight: var(--weight-medium)' }, patient.fullName),
             h('span', { class: 'text-caption text-muted' }, `#${patient.id} · SMS to ${patient.notificationPhoneNumber || '—'}`))))
           : h('p', { class: 'text-small text-secondary', style: 'padding: var(--space-2)' }, 'No patient matches.'));
@@ -186,7 +186,7 @@ async function loadHistory() {
 
 function openNote(note) {
   const footer = [
-    note.status === 'Scheduled' ? h('button', { class: 'btn btn-ghost-danger', type: 'button', style: 'margin-right: auto', onclick: async () => { if (await stopNote(note)) drawer.close(); } }, 'Stop it') : null,
+    note.status === 'Scheduled' ? h('button', { class: 'btn btn-ghost-danger', type: 'button', style: 'margin-inline-end: auto', onclick: async () => { if (await stopNote(note)) drawer.close(); } }, 'Stop it') : null,
     note.status === 'Failed' ? h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { drawer.close(); openMessageForm({ patient: { id: note.patientId, fullName: note.patientName, notificationPhoneNumber: note.sentToPhoneNumber }, channels: [note.channel], message: note.message }); } }, 'Send again') : null,
     h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => drawer.close() }, 'Close'),
   ].filter(Boolean);
