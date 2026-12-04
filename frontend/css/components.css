@@ -1184,6 +1184,24 @@ a.dash-card:hover { border-color: var(--blue-300); box-shadow: 0 4px 16px rgba(0
 .dash-legend { display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-small-size); }
 .dash-legend > div { display: grid; grid-template-columns: 12px 1fr auto; gap: var(--space-2); align-items: center; }
 .dash-legend i { width: 10px; height: 10px; border-radius: 3px; }
+/* Stock levels (Dashboard Stock card, Inventory) */
+.stock-level { position: relative; display: block; height: 8px; border-radius: var(--radius-full); background: var(--slate-100); }
+.stock-level i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radius-full); }
+.stock-level b { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 1px; background: var(--slate-700); }
+.stock-dot { display: inline-block; flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; }
+.stock-seg { display: flex; gap: 2px; height: 16px; border-radius: var(--radius-full); overflow: hidden; background: var(--slate-100); }
+.stock-seg i { display: block; height: 100%; }
+.stock-keys { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.stock-key { display: inline-flex; align-items: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius-full); background: var(--color-surface); font-size: var(--text-small-size); font-weight: var(--weight-medium); font-variant-numeric: var(--numeric-tabular); }
+.stock-key i { width: 10px; height: 10px; border-radius: 3px; }
+.stock-status { display: flex; align-items: center; gap: var(--space-2); padding: 10px var(--space-3); border-radius: var(--radius-md); font-size: var(--text-body-size); font-weight: var(--weight-medium); }
+.stock-status-ok { background: var(--status-success-bg); color: var(--status-success-text); }
+.stock-status-warn { background: var(--status-warning-bg); color: var(--status-warning-text); }
+.stock-pick { display: grid; grid-template-columns: 20px minmax(0, 1fr) 80px 56px; gap: var(--space-3); align-items: center; min-height: 36px; margin: 0 calc(-1 * var(--space-2)); padding: 2px var(--space-2); border-radius: var(--radius-md); font-size: var(--text-small-size); cursor: pointer; }
+.stock-pick:hover { background: var(--color-surface-hover); }
+.stock-pick input { width: 16px; height: 16px; margin: 0; accent-color: var(--blue-700); cursor: pointer; }
+.stock-pick-name { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.stock-pick-name span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .dash-income-foot { padding-top: var(--space-2); border-top: 1px solid var(--color-border); font-size: var(--text-caption-size); color: var(--color-text-muted); }
 .dash-bar { height: 8px; border-radius: var(--radius-full); background: var(--blue-50); overflow: hidden; }
 .dash-bar i { display: block; height: 100%; background: var(--blue-400); border-radius: inherit; }

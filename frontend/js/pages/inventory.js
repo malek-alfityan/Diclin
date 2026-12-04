@@ -1,11 +1,12 @@
 // inventory.js — Inventory (docs/SCREENS.md §4 #18, side panels §5 #8 and #9). All staff. Wave 6 of phase 4.
-// Design: "Wave 6 · Inventory" board in the Diclin prototype canvas.
+// Design: "Wave 6 · Inventory" board, plus the Stock levels summary and Level column from
+//         "Dashboard rework · Stock" (approved 4 Dec 2026), in the Diclin prototype canvas.
 // Page address: inventory.html[#low | #history][?open=<itemId>]
 // API: GET /inventory (searchTerm, lowStockOnly, includeInactive), GET /inventory/{id}, POST /inventory,
 //      PUT /inventory/{id} (also archive / restore), POST /inventory/{id}/adjustments, GET /inventory/movements.
 //
 // Rules shown in the UI (the backend checks them again):
-//   - Low stock = quantity at or below the item's minimum
+//   - Low stock = quantity at or below the item's minimum; Out of stock = 0 left (ui/stock.js)
 //   - the quantity is typed only when an item is added; later it changes through Change stock
 //     (Used −, Damaged or expired −, Correction ±) or a delivery received on a purchase order
 //   - Damaged and Correction need a reason; stock never goes below 0
@@ -14,7 +15,7 @@
 // ─ Value reference ─
 // filters.tab   = 'items' | 'low' | 'history'
 // TYPES         = stock movement type → [label, badge class]
-// counts        = number of active items and of low-stock items (tab counts and the banner)
+// counts        = active items, low-stock items (Out included) and Out items (tab counts and the Stock levels summary)
 // allItems      = every item (also archived), for the History item filter
 
 import { api } from '../core/api.js';
@@ -30,6 +31,7 @@ import { renderPagination } from '../ui/pagination.js';
 import { emptyState, showLoadError, skeletonRows } from '../ui/states.js';
 import { showToast } from '../ui/toast.js';
 import { addDays, fetchAllPages } from '../ui/appointments.js';
+import { STOCK_STATE, stockState, levelBar } from '../ui/stock.js';
 
 const user = await requireRole(['Secretary', 'Dentist', 'Admin']);
 renderStaffShell({ user, active: 'inventory' });
@@ -46,19 +48,18 @@ const filters = {
   searchTerm: '', includeInactive: false, pageNumber: 1,
   itemId: '', movementType: '', period: '30',
 };
-const counts = { items: null, low: null };
+const counts = { items: null, low: null, out: null };
 let allItems = [];
 const listArea = document.getElementById('list-area');
 const filtersBox = document.getElementById('filters');
 
 const unitText = (count, unit) => `${formatNumber(count)}${unit ? ` ${unit}` : ''}`;
-const isLow = (item) => item.isActive && item.quantity <= item.minimumQuantity;
 function stockBadge(item) {
   if (!item.isActive) return h('span', { class: 'badge badge-neutral' }, 'Archived');
-  if (item.quantity === 0) return h('span', { class: 'badge badge-danger' }, 'Out of stock');
-  if (isLow(item)) return h('span', { class: 'badge badge-danger' }, 'Low stock');
-  return null;
+  const state = STOCK_STATE[stockState(item)];
+  return state.badge ? h('span', { class: `badge ${state.badge}` }, state.label) : null;
 }
+const qtyStyle = (item) => (item.isActive && stockState(item) !== 'ok' ? `color: ${STOCK_STATE[stockState(item)].text}; font-weight: var(--weight-semibold)` : '');
 const changeText = (change) => h('span', { class: 'tabular', style: `font-weight: var(--weight-semibold); color: var(--status-${change > 0 ? 'success' : 'danger'}-text)` },
   `${change > 0 ? '+' : '−'}${formatNumber(Math.abs(change))}`);
 const typeBadge = (type) => { const [label, cls] = TYPES[type] || [type, 'badge-neutral']; return h('span', { class: `badge ${cls}` }, label); };
@@ -79,13 +80,23 @@ function renderTabs() {
   }, label, counts[key] == null ? null : h('span', { class: 'tab-count' }, formatNumber(counts[key])))));
 }
 
-function renderLowBanner() {
-  const box = document.getElementById('low-banner');
-  if (!counts.low) { replaceChildren(box); return; }
-  replaceChildren(box, h('div', { class: 'banner banner-warning' }, icon('alert-triangle'),
-    h('span', { class: 'banner-text' }, h('strong', { style: 'font-weight: var(--weight-semibold)' },
-      `${counts.low} item${counts.low === 1 ? ' is' : 's are'} at or below the minimum. `), 'Order them before they run out.'),
-    h('a', { class: 'btn btn-secondary btn-sm', href: 'purchase-orders.html?new=low' }, 'Order low-stock items')));
+// Stock levels: one bar split into Stocked / Low / Out (active items), with the count of each.
+function renderStockSummary() {
+  const box = document.getElementById('stock-summary');
+  if (!counts.items) { replaceChildren(box); return; }
+  const parts = [['ok', counts.items - counts.low], ['low', counts.low - counts.out], ['out', counts.out]];
+  const need = counts.low;
+  replaceChildren(box, h('section', { class: 'card', style: 'display: flex; flex-direction: column; gap: var(--space-3)', 'aria-labelledby': 'levels-title' },
+    h('div', { style: 'display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3)' },
+      h('div', {}, h('h2', { id: 'levels-title', class: 'card-title', style: 'margin: 0' }, 'Stock levels'),
+        h('span', { class: 'text-small text-secondary' }, need
+          ? `${formatNumber(counts.items)} items · ${formatNumber(need)} need ordering`
+          : `All ${formatNumber(counts.items)} items are above their minimum`)),
+      need ? h('a', { class: 'btn btn-secondary btn-sm', href: 'purchase-orders.html?new=low' }, 'Order low-stock items') : null),
+    h('div', { class: 'stock-seg', role: 'img', 'aria-label': parts.map(([key, count]) => `${count} ${STOCK_STATE[key].label.toLowerCase()}`).join(', ') },
+      parts.map(([key, count]) => (count ? h('i', { style: `flex: ${count} 0 0; background: ${STOCK_STATE[key].color}` }) : null))),
+    h('div', { class: 'stock-keys' }, parts.map(([key, count]) => h('span', { class: 'stock-key' },
+      h('i', { style: `background: ${STOCK_STATE[key].color}` }), `${key === 'ok' ? 'Stocked' : key === 'low' ? 'Low' : 'Out'} ${formatNumber(count)}`)))));
 }
 
 let searchTimer;
@@ -143,13 +154,15 @@ function itemsTable(page) {
     h('table', { class: 'table' },
       h('thead', {}, h('tr', {},
         h('th', { scope: 'col' }, 'Item'),
+        h('th', { scope: 'col', style: 'width: 22%' }, 'Level ', h('span', { class: 'text-secondary', style: 'font-weight: var(--weight-regular)' }, '(line = minimum)')),
         ['In stock', 'Minimum', 'Price'].map((label) => h('th', { scope: 'col', class: 'num' }, label)),
         h('th', { scope: 'col' }, 'Last change'),
         h('th', { scope: 'col' }, h('span', { class: 'visually-hidden' }, 'Actions')))),
       h('tbody', {}, page.items.map((item) => h('tr', { dataset: { href: '1' }, onclick: (event) => { if (!event.target.closest('a, button')) openItem(item.id); } },
         h('td', {}, h('span', { class: 'chip-row', style: 'align-items: center' },
           h('button', { class: 'btn-link', type: 'button', onclick: () => openItem(item.id) }, item.name), stockBadge(item))),
-        h('td', { class: 'num', style: isLow(item) ? 'color: var(--status-danger-text); font-weight: var(--weight-semibold)' : '' }, unitText(item.quantity, item.unit)),
+        h('td', {}, item.isActive ? levelBar(item) : null),
+        h('td', { class: 'num', style: qtyStyle(item) }, unitText(item.quantity, item.unit)),
         h('td', { class: 'num text-secondary' }, formatNumber(item.minimumQuantity)),
         h('td', { class: 'num money' }, formatMoney(item.price)),
         h('td', { class: 'text-secondary tabular' }, formatDateTime(item.updatedAt)),
@@ -182,18 +195,19 @@ async function load() {
   const request = ++loading;
   replaceChildren(listArea, h('div', { class: 'table-wrap' }, h('table', { class: 'table' }, h('tbody', {}, skeletonRows(6, 6)))));
   try {
-    const [page, itemsCount, lowCount] = await Promise.all([
+    const [page, itemsCount, lowList] = await Promise.all([
       filters.tab === 'history'
         ? api.get('/inventory/movements', { inventoryItemId: filters.itemId, movementType: filters.movementType, ...dateRange(), pageNumber: filters.pageNumber, pageSize: PAGE_SIZE })
         : api.get('/inventory', { searchTerm: filters.searchTerm, lowStockOnly: filters.tab === 'low', includeInactive: filters.tab === 'items' && filters.includeInactive, sortBy: 'name', pageNumber: filters.pageNumber, pageSize: PAGE_SIZE }),
       api.get('/inventory', { pageNumber: 1, pageSize: 1 }),
-      api.get('/inventory', { lowStockOnly: true, pageNumber: 1, pageSize: 1 }),
+      fetchAllPages('/inventory', { lowStockOnly: true, sortBy: 'name' }),
     ]);
     if (request !== loading) return;
     counts.items = itemsCount.totalCount;
-    counts.low = lowCount.totalCount;
+    counts.low = lowList.length;
+    counts.out = lowList.filter((item) => stockState(item) === 'out').length;
     renderTabs();
-    renderLowBanner();
+    renderStockSummary();
     if (!page.items.length) {
       replaceChildren(listArea, h('div', { class: 'card' }, emptyState(
         filters.tab === 'history'
@@ -229,7 +243,7 @@ async function openItem(itemId) {
   drawer.body.replaceChildren(h('div', { class: 'section', style: 'gap: var(--space-5)' },
     badge ? h('div', {}, badge) : null,
     h('dl', { class: 'details' },
-      h('dt', {}, 'In stock'), h('dd', { style: isLow(item) ? 'color: var(--status-danger-text); font-weight: var(--weight-semibold)' : 'font-weight: var(--weight-semibold)' }, unitText(item.quantity, item.unit)),
+      h('dt', {}, 'In stock'), h('dd', { style: qtyStyle(item) || 'font-weight: var(--weight-semibold)' }, unitText(item.quantity, item.unit)),
       h('dt', {}, 'Minimum'), h('dd', {}, unitText(item.minimumQuantity, item.unit), h('span', { class: 'text-caption text-secondary', style: 'display: block' }, 'Low stock shows at this number or below')),
       h('dt', {}, 'Price per unit'), h('dd', {}, formatMoney(item.price), h('span', { class: 'text-caption text-secondary', style: 'display: block' }, 'Updated from the last delivery')),
       h('dt', {}, 'Last change'), h('dd', {}, formatDateTime(item.updatedAt))),
